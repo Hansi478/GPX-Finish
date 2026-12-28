@@ -6,7 +6,7 @@ iPhone-App für Scriptable: lädt eine Route, verwaltet Checkpoints und gibt sie
 
 1. Scriptable aus dem App Store laden.
 2. `GPX-Finish.scriptable` auf dem iPhone herunterladen und mit Scriptable öffnen.
-3. Ein älteres Skript „DURA Karte“ in Scriptable löschen. Gespeicherte Checkpoints und Offline-Karten bleiben erhalten.
+3. Ein älteres Skript dieser App in Scriptable löschen. Gespeicherte Checkpoints und Offline-Karten bleiben erhalten.
 
 Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier eine neuere Version liegt. Abschalten lässt sich das in den Optionen.
 

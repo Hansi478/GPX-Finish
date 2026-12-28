@@ -2,13 +2,15 @@
 // pflegt ihre Checkpoints und gibt sie als neue Route an COROS oder das Teilen-Menü weiter.
 // Vorhandene Routen und Dateien werden nur gelesen. Karte und Punkte: OpenStreetMap. Umwege: BRouter.
 const HTML = %%HTML%%;
-const SEITE = "https://dura-karte.invalid/";
+const SEITE = "https://gpx-finish.invalid/";
 const VERSION = "%%VERSION%%";
 
 // ---------------------------------------------------------------- Ablage auf dem iPhone
-// Ordner und Schlüsselbund-Fach tragen noch den früheren Namen, damit vorhandene Daten erhalten bleiben
 const fm = FileManager.local();
-const ordner = fm.joinPath(fm.libraryDirectory(), "DURA Karte");
+let ordner = fm.joinPath(fm.libraryDirectory(), "GPX-Finish");
+// Daten aus der Zeit vor der Umbenennung einmalig übernehmen; klappt das nicht, am alten Ort weiterarbeiten
+const FRUEHER = "DURA Karte", ordnerAlt = fm.joinPath(fm.libraryDirectory(), FRUEHER);
+if (!fm.fileExists(ordner) && fm.fileExists(ordnerAlt)) try { fm.move(ordnerAlt, ordner); } catch (e) { ordner = ordnerAlt; }
 if (!fm.fileExists(ordner)) fm.createDirectory(ordner, true);
 const pfad = id => fm.joinPath(ordner, String(id).replace(/[^\w-]/g, "") + ".json");
 function lies(id) { try { return JSON.parse(fm.readString(pfad(id))) || {}; } catch (e) { return {}; } }
@@ -69,8 +71,9 @@ async function ortung() {
 }
 
 // ---------------------------------------------------------------- COROS: Anmeldung und Zugriff nach der Entwickler-Anleitung von COROS
-const START = "https://mcp.coros.com", RUECK = "http://127.0.0.1:43123/callback", UMFANG = "openid offline_access mcp.tools", FACH = "DURA Karte COROS";
+const START = "https://mcp.coros.com", RUECK = "http://127.0.0.1:43123/callback", UMFANG = "openid offline_access mcp.tools", FACH = "GPX-Finish COROS", FACH_ALT = FRUEHER + " COROS";
 let konto = null, bereit = false, nr = 0, zuletzt = [];
+try { if (!Keychain.contains(FACH) && Keychain.contains(FACH_ALT)) { Keychain.set(FACH, Keychain.get(FACH_ALT)); Keychain.remove(FACH_ALT); } } catch (e) {}
 try { if (Keychain.contains(FACH)) konto = JSON.parse(Keychain.get(FACH)); } catch (e) {}
 function merkeKonto(k) { konto = k; bereit = false; if (k) Keychain.set(FACH, JSON.stringify(k)); else if (Keychain.contains(FACH)) Keychain.remove(FACH); }
 const formular = o => Object.entries(o).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v)).join("&");

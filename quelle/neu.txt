@@ -1,1 +1,1 @@
-Erste Fassung unter dem Namen GPX-Finish
+Alter Name DURA Karte überall durch GPX-Finish ersetzt, gespeicherte Daten ziehen um
