@@ -1,6 +1,6 @@
 {
-  "version": "0.0.1",
-  "neu": "Erste Fassung unter dem Namen GPX-Finish",
-  "stand": "cf5ab6002c9228789841146c049d873c5e7ae75a",
-  "sha256": "ORnm3Sfgr8qb7XyqfWkmQ-QloK98WtbmlNcSKpqKI4E"
+  "version": "0.0.2",
+  "neu": "Alter Name DURA Karte überall durch GPX-Finish ersetzt, gespeicherte Daten ziehen um",
+  "stand": "d85e21c7d066c5eb3ae8a99bc5a2ba5071478906",
+  "sha256": "U2HzXTXyqFO3Ra5iLfZYsYsy8TQwGW4pHbd0YwNG1FI"
 }
