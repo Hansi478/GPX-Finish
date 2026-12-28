@@ -1,0 +1,22 @@
+// Fahrzeit aus Leistung, Gewicht, Strecke und Steigung. Wind auf Wunsch. Ohne Ampeln und Müdigkeit
+const Fahrzeit=(()=>{
+const RAD={rennrad:[.005,.35,50],gravel:[.008,.40,42],touren:[.007,.50,40]};
+function tempo(watt,kg,steig,rad,gegen=0){
+  const[cr,cw,vmax]=RAD[rad]||RAD.rennrad,w=Math.atan(steig),F=kg*9.81*(Math.sin(w)+cr*Math.cos(w));let a=.3,b=vmax/3.6;
+  for(let i=0;i<30;i++){const v=(a+b)/2;v*(F+.6125*cw*(v+gegen)*Math.abs(v+gegen))>watt*.97?b=v:a=v}return Math.max(a,.9); // unter 3 km/h wird geschoben
+}
+// Alle 50 m Zeit und Höhenmeter aufsummiert; Höhen vorher geglättet, damit Messrauschen nicht als Anstieg zählt
+// wind(meter,sekunden) liefert {v km/h, r Richtung, aus der er weht} in 10 m Höhe; am Rad kommen etwa 60 % an
+// ab: Meter, ab denen gefahren wird; davor vergeht keine Zeit
+function rechne(P,at,watt,kg,rad,wind,ab=0){
+  const T=P[P.length-1].d,n=Math.max(1,Math.round(T/50)),s=T/n,H=[],G=[];for(let i=0;i<=n;i++)H.push(at(P,i*s).ele);const hoch=H.every(Number.isFinite);
+  const S=[0];for(const h of H)S.push(S[S.length-1]+(hoch?h:0));for(let i=0;i<=n;i++){const r=Math.min(3,i,n-i);G.push((S[i+r+1]-S[i-r])/(2*r+1))}
+  const zeit=[0],hm=[0],geg=[0];let luecke=0;let tief=G[0],oben=G[0];
+  for(let i=1;i<=n;i++){const teil=Math.max(0,Math.min(1,(i*s-ab)/s));let g=0;if(wind&&teil){const o=wind((i-.5)*s,zeit[i-1]);if(o){const a=at(P,(i-1)*s),b=at(P,i*s),k=Math.atan2((b.lon-a.lon)*Math.cos(a.lat*Math.PI/180),b.lat-a.lat);g=o.v*Math.cos(o.r*Math.PI/180-k)}else luecke++}geg.push(geg[i-1]+g*s);
+    zeit.push(zeit[i-1]+teil*s/tempo(watt,kg,Math.max(-.2,Math.min(.2,(G[i]-G[i-1])/s)),rad,g/3.6*.6));
+    // Anstiege erst ab 2 m zählen
+    let p=0;if(G[i]>oben){oben=G[i]}if(oben-tief>=2&&G[i]>=oben){p=oben-tief;tief=oben}else if(oben-G[i]>=2||G[i]<tief){tief=oben=G[i]}hm.push(hm[i-1]+p)}
+  const bei=A=>d=>{const x=Math.max(0,Math.min(n,d/s)),i=Math.min(n-1,Math.floor(x));return A[i]+(A[i+1]-A[i])*(x-i)};return{zeit:bei(zeit),hm:bei(hm),geg:bei(geg),luecke:luecke/n,hoch};
+}
+return{tempo,rechne};
+})();

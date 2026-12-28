@@ -1,0 +1,671 @@
+{
+const $=i=>document.getElementById(i),esc=Core.esc,rad=Math.PI/180;
+const nf=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),km=m=>nf.format(m/1000),strecke=m=>m<995?`${Math.max(10,Math.round(m/10)*10)}\u00a0m`:`${km(m)}\u00a0km`;
+const TYP={racebike:'Rennrad',mtb_easy:'Gravel',mtb:'Mountainbike',mtb_advanced:'Mountainbike',touringbicycle:'Tourenrad',e_racebike:'E-Rennrad',e_mtb_easy:'E-Gravel',e_mtb:'E-Mountainbike',e_touringbicycle:'E-Bike',cycling:'Fahrrad',gravel_cycling:'Gravel',road_biking:'Rennrad',mountain_biking:'Mountainbike',running:'Laufen',jogging:'Laufen',hike:'Wandern',hiking:'Wandern',walking:'Gehen'};
+// Mitteilungen an die Scriptable-App, sie holt sie regelmäßig ab
+const post=window.__post=[],huelle=()=>window.__huelle===1;
+
+// ---------------------------------------------------------------- Zeichen
+const FARBE={w:'#0a6db4',t:'#3b4a63',e:'#b0215a',b:'#7a4a1e',l:'#6d3bbd',k:'#4b5563',c:'#0b6b5d',h:'#0b6b5d',r:'#0e7490',a:'#c81e1e',d:'#20262e',v:'#5c6b12',x:'#1b1f1a'};
+const WORT={s:'Shelter',w:'Wasser',e:'Essen',b:'Bäcker',l:'Laden',t:'WC',c:'Camping',h:'Hotel',k:'Tanken',r:'Fahrrad',a:'Apotheke',d:'Bahnhof',v:'Sehen',m:'Halt'};
+const EINZELN={s:'Shelter',w:'Wasser',e:'Essen',b:'Bäcker',l:'Laden',t:'WC',c:'Camping',h:'Hotel',k:'Tankstelle',r:'Fahrrad',a:'Apotheke',d:'Bahnhof',v:'Rastplatz',m:'Haltestelle',x:'Eigener Punkt'};
+const UNTER={cemetery:'Friedhof',grave_yard:'Friedhof',drinking_water:'Trinkwasser',picnic_site:'Rastplatz',viewpoint:'Aussicht',museum:'Museum',castle:'Schloss',swimming_area:'Badestelle',cafe:'Café',ice_cream:'Eis',fast_food:'Imbiss',biergarten:'Biergarten',hostel:'Herberge',guest_house:'Pension',hospital:'Klinik',bicycle_repair_station:'Radstation',butcher:'Fleischer',beverages:'Getränke'};
+const INNEN={x:'<path d="M7 21V4h11l-3 4 3 4H7"/>',e:'<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3M7.5 3v18M17 21V3c-2.5 1.5-3.5 5-3.5 9H17"/>',b:'<path d="M6 19h12a1 1 0 0 0 1-1v-6c1.500-.7 2-1.800 2-3 0-2-1.500-4-4-4H7C4.500 5 3 7 3 9c0 1.200.5 2.300 2 3v6a1 1 0 0 0 1 1ZM9.500 9v3M14.500 9v3"/>',l:'<path d="M2.500 4h3l2.600 11h9.800l2.200-8H6.400"/><path d="M9.500 19.500h.01M16.500 19.500h.01" stroke-width="4"/>',w:'<path d="M12 3c3.500 4.300 6 7.700 6 11a6 6 0 0 1-12 0c0-3.300 2.500-6.700 6-11Z" fill="#fff"/>',k:'<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3.500 21h12M7.500 8h4M14 12h1.500a1.500 1.500 0 0 1 1.500 1.500V17a1.500 1.500 0 0 0 3 0V9l-3-3"/>',c:'<path d="M12 5 3 20h18ZM12 12l-4 8M12 12l4 8"/>',h:'<path d="M3 5v15M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7v6"/><path d="M7 12.300h.01" stroke-width="4.500"/>',r:'<circle cx="6" cy="16.500" r="3.700"/><circle cx="18" cy="16.500" r="3.700"/><path d="M6 16.500 9.500 9h5.500l3 7.500M9.500 9l4 7.500 2.500-6M8 6.500h3M14.500 6.500h2"/>',a:'<path d="M12 4.500v15M4.500 12h15" stroke-width="5"/>',d:'<path d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2ZM5 11h14M8 18l-2 3M16 18l2 3"/><path d="M8.700 14.600h.01M15.300 14.600h.01" stroke-width="3.400"/>',v:'<path d="m12 3.500 2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6-4.400-4.200 6-.8Z" fill="#fff"/>',t:'<path d="m1.800 7 2.300 10L6.800 9l2.700 8L11.800 7M21.500 9.200A4.300 4.300 0 0 0 18 7.300c-2.500 0-4 2-4 4.700s1.500 4.700 4 4.700a4.300 4.300 0 0 0 3.500-1.900"/>'};
+const svg=(k,g=28)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${g}" height="${g}" viewBox="0 0 28 28" aria-hidden="true">${k==='s'?'<rect x="1.500" y="1.500" width="25" height="25" rx="6" fill="#ffd21f" stroke="#000" stroke-width="2"/><g transform="translate(5 4.600) scale(.75)"><path d="M3 11.500 12 4l9 7.500M5.500 10v10.500M18.500 10v10.500M5.500 15.500h13" fill="none" stroke="#000" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round"/></g>':k==='m'?'<circle cx="14" cy="14" r="12" fill="#ffd21f" stroke="#0a6b34" stroke-width="3"/><path d="M10 8.500v11M18 8.500v11M10 14h8" fill="none" stroke="#0a6b34" stroke-width="3.200"/>':`<circle cx="14" cy="14" r="12.500" fill="${FARBE[k]}" stroke="#fff" stroke-width="2"/><g transform="translate(6.200 6.200) scale(.65)" fill="none" stroke="#fff" stroke-width="2.700" stroke-linejoin="round" stroke-linecap="round">${INNEN[k]}</g>`}</svg>`;
+const FAHNE='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 14V2.500h8.500l-2 3 2 3H4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const KREUZ=(g=22)=>`<svg width="${g}" height="${g}" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4 18 18M18 4 4 18" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></svg>`;
+const PFEIL='<svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M11.500 2.500 3 11l8.500 8.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BILDER={};for(const k of['s','m',...Object.keys(FARBE)]){const i=new Image();i.onload=()=>{BILDER[k]=i;neuMalen()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(k,96))}
+
+// ---------------------------------------------------------------- Zustand
+let S=null,PUNKTE=[],ORTE=new Map(),AUS=new Set(['m']),A={art:'tour'},ORT=null,FOLGT=false,OFFEN=-1,OPT={km:true,rad:'',watt:150,fahrer:80,pause:0,start:'08:00',weite:2,auto:true,wind:true,rnr:0,raeder:[{n:'Rennrad',kg:9,a:'rennrad'},{n:'Gravelbike',kg:11,a:'gravel'},{n:'Tourenrad',kg:15,a:'touren'}],gep:[{n:'Trinken, Werkzeug',kg:2,an:true},{n:'Gepäck',kg:5,an:false}]},GEL=new Set(),MEHR=[],HIER=false;
+const V={x:.5,y:.5,s:2**17};let B=0,H=0,q=1,angefasst=false;
+const zoom=()=>Math.log2(V.s/512),X=x=>(x-V.x)*V.s+B/2,Y=y=>(y-V.y)*V.s+H/2;
+const T=()=>Core.total(S.points),stelle=d=>{const p=Core.at(S.points,d);return[Karte.nx(p.lon),Karte.ny(p.lat)]};
+const nameVon=(p)=>{if(p.k==='x')return p.ort||'Punkt';const w=p.k==='s'||p.k==='m'?(p.n||EINZELN[p.k]):(p.n||UNTER[p.u]||EINZELN[p.k]),o=p.ort||'';let n=w;if(o&&!w.toLowerCase().includes(o.toLowerCase())&&(w+' '+o).length<=24)n=w+' '+o;return n.length<=24?n:n.slice(0,24).replace(/\s+\S*$/,'')||n.slice(0,24)};
+
+// ---------------------------------------------------------------- Ausschnitt
+const oben=()=>$('leiste').getBoundingClientRect().bottom+4,unten=()=>$('blatt').getBoundingClientRect().top;
+function passe(L,rand=34){
+  let a=1,b=1,c=0,d=0;for(const[x,y]of L){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+  const o=oben(),u=unten(),s=Math.min((B-2*rand)/Math.max(1e-9,c-a),(u-o-2*rand)/Math.max(1e-9,d-b),512*2**15);
+  return{s,x:(a+c)/2,y:(b+d)/2-((o+u)/2-H/2)/s};
+}
+let flug=0;
+function fliege(z,ms=420){
+  cancelAnimationFrame(flug);const a={...V},t0=performance.now();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)ms=0;
+  const f=t=>{const u=ms?Math.min(1,(t-t0)/ms):1,e=1-(1-u)**3;V.s=a.s*(z.s/a.s)**e;const k=Math.abs(z.s-a.s)<1?e:(1/V.s-1/a.s)/(1/z.s-1/a.s);V.x=a.x+(z.x-a.x)*k;V.y=a.y+(z.y-a.y)*k;schiebe();if(u<1)flug=requestAnimationFrame(f);else ruhe()};flug=requestAnimationFrame(f);
+}
+const mitte=(x,y,s=V.s)=>({x,y:y-((oben()+unten())/2-H/2)/s,s});
+
+// ---------------------------------------------------------------- Zeichnen
+const RAND=80,grund=$('grund'),gg=grund.getContext('2d',{alpha:false}),og=$('oben').getContext('2d');let G0=null,gemalt=0,wartet=0;
+function groesse(){B=innerWidth;H=innerHeight;q=Math.min(3,devicePixelRatio||1);for(const[c,w,h]of[[grund,B+2*RAND,H+2*RAND],[$('oben'),B,H]]){c.width=w*q;c.height=h*q;c.style.width=w+'px';c.style.height=h+'px'}}
+function maleGrund(){
+  const r=Karte.zeichne(gg,B+2*RAND,H+2*RAND,V.x,V.y,V.s,q);G0={...V};gemalt=performance.now();lege();
+  for(const o of r.orte){const k=o.n+Math.round(o.x*4000);if(!ORTE.has(k))ORTE.set(k,o)}
+  return r.fehlt;
+}
+function lege(){if(!G0)return;const k=V.s/G0.s;grund.style.transform=`translate(${X(G0.x)-k*(B+2*RAND)/2}px,${Y(G0.y)-k*(H+2*RAND)/2}px) scale(${k})`}
+function schiebe(){lege();neuMalen()}
+let bewegt=false;
+function ruhe(){bewegt=false;if(!S||B<50||H<50)return;maleGrund();ordne();neuMalen();zeigeHier()}
+Karte.wenn(()=>{if(bewegt||wartet||!S||B<50)return;wartet=setTimeout(()=>{wartet=0;if(bewegt)return;maleGrund();ordne();neuMalen()},Math.max(60,160-(performance.now()-gemalt)))});
+// Kacheln im Ausschnitt, für die noch keine Punkte geladen sind
+function offen(){
+  const n=16384,z=1/V.s,x0=V.x-B/2*z,x1=V.x+B/2*z,y0=V.y+(oben()-H/2)*z,y1=V.y+(unten()-H/2)*z,L=[];if((x1-x0)*(y1-y0)*n*n>90)return[];
+  for(let x=Math.floor(x0*n);x<=Math.floor(x1*n);x++)for(let y=Math.floor(y0*n);y<=Math.floor(y1*n);y++)if(!GEL.has(x+'/'+y))L.push([x,y]);return L;
+}
+function zeigeHier(){const e=$('hier');e.disabled=HIER;e.textContent=HIER?'Punkte werden geladen …':'Punkte hier laden';e.hidden=!HIER&&(!PUNKTE.length||!offen().length)}
+async function ladeHier(){
+  const L=offen(),s=S,P=S.points;if(!L.length||HIER)return;HIER=true;zeigeHier();if(OFFP)await OFFP;const r=await Karte.sammle(L,P,1e9,a=>balken(Math.max(.02,a)));HIER=false;balken(1);if(S!==s)return;
+  if(r.fehler>=L.length){melde('Die Punkte ließen sich nicht laden. Dafür braucht das iPhone Internet.');zeigeHier();return}
+  const da=new Set(PUNKTE.map(p=>p.id)),N=r.punkte.filter(p=>!da.has(p.k+p.la+p.lo)&&!(p.k==='m'&&da.has('s'+p.la+p.lo)));if(!r.fehler)for(const[x,y]of L){GEL.add(x+'/'+y);MEHR.push([x,y])}
+  nimmPunkte([...PUNKTE,...N],r.orte,[...FLINIEN,...r.faehren]);post.push({art:'lege',id:S.id,punkte:PUNKTE.map(({x,y,id,...p})=>p),orte:[...ORTE.values()].map(o=>({n:o.n,k:o.k,la:o.la??Karte.la(o.y),lo:o.lo??Karte.lo(o.x)})),faehren:FLINIEN,mehr:MEHR});
+  zeigeHier();const w=N.filter(p=>p.k!=='m').length;melde(w?`${w} neue Punkte geladen.`:'Hier gibt es keine weiteren Punkte.');
+}
+let bild=0;function neuMalen(){if(!bild)bild=requestAnimationFrame(()=>{bild=0;if(S&&B>50)maleOben()})}
+
+// Weg der Strecke im Bild, Punkte unter 1,2 Bildpunkten Abstand fallen weg
+function weg(a,b){
+  const p=new Path2D(),W=S.welt,P=S.points;let lx=1e9,ly=1e9,drin=false,n=0;
+  const i0=a>0?S.points.findIndex(o=>o.d>=a):0,rest=b<T()?S.points.findIndex(o=>o.d>b):P.length,i1=rest<0?P.length:rest,L=[];
+  if(a>0)L.push(stelle(a));for(let i=Math.max(0,i0);i<i1;i++)L.push(W[i]);if(b<T())L.push(stelle(b));
+  let vor=null;for(const o of L){const x=X(o[0]),y=Y(o[1]),nah=x>-200&&x<B+200&&y>-200&&y<H+200;
+    if(nah||drin||(vor&&!(x<-200&&vor[0]<-200||x>B+200&&vor[0]>B+200||y<-200&&vor[1]<-200||y>H+200&&vor[1]>H+200))){if(!drin){vor?p.moveTo(...vor):p.moveTo(x,y);lx=ly=1e9}if(Math.abs(x-lx)+Math.abs(y-ly)>1.2||!nah||o===L[L.length-1]){p.lineTo(x,y);lx=x;ly=y;n++}}
+    drin=nah;vor=[x,y]}
+  return p;
+}
+function strich(p,b,f){for(const[w,c]of[[b+5.5,'#fff'],[b+2.6,'#1d1206'],[b,f]]){og.strokeStyle=c;og.lineWidth=w;og.stroke(p)}}
+const kreis=(x,y,r,f,s,w)=>{og.beginPath();og.arc(x,y,r,0,7);if(f){og.fillStyle=f;og.fill()}if(s){og.strokeStyle=s;og.lineWidth=w;og.stroke()}};
+function schrift(t,x,y,g,w,an='center',f='#1b1f1a'){og.font=`${w} ${g}px Sofia,'Helvetica Neue',Arial,sans-serif`;og.textAlign=an;og.lineJoin='round';og.strokeStyle='#fff';og.lineWidth=3.6;og.strokeText(t,x,y);og.fillStyle=f;og.fillText(t,x,y)}
+const zeichenG=()=>{const z=zoom();return z<10.2?{s:21,p:16,m:0,cp:13}:z<12.3?{s:27,p:20.5,m:15,cp:15}:{s:30,p:26,m:19,cp:16}};
+let PL=[],NA=[],WA=[],FR=[];const windFarbe=g=>g>3?'#c81e1e':g<-3?'#0a7d3c':'#5b5f66';
+function maleOben(){
+  og.setTransform(q,0,0,q,0,0);og.clearRect(0,0,B,H);og.lineJoin=og.lineCap='round';
+  for(const n of NA)if(n.unter)schrift(n.t,X(n.x)+n.dx,Y(n.y)+n.dy,n.g,n.w,n.an);
+  const b=Math.min(9,Math.max(3.6,3.6+(zoom()-9)*.85));
+  if(ORT?.m!=null&&ORT.nah){strich(weg(0,ORT.m),b,'#a9a59d');strich(weg(ORT.m,T()),b,'#ff7a00')}else strich(weg(0,T()),b,'#ff7a00');
+  // Fahrtrichtung: weiße Pfeilspitzen auf der Linie
+  {const l=b*.55+4.6;for(const f of FR){const x=X(f.x),y=Y(f.y),u=f.u,v=f.v;og.beginPath();og.moveTo(x+u*l,y+v*l);og.lineTo(x-u*l*.8-v*l*.85,y-v*l*.8+u*l*.85);og.lineTo(x-u*l*.35,y-v*l*.35);og.lineTo(x-u*l*.8+v*l*.85,y-v*l*.8-u*l*.85);og.closePath();og.strokeStyle='#1d1206';og.lineWidth=3.2;og.stroke();og.fillStyle='#fff';og.fill()}}
+  if(A.art==='punkt'){
+    const p=A.p,L=A.um?.linie,z=new Path2D();if(L)L.forEach(([a,c],i)=>i?z.lineTo(X(a),Y(c)):z.moveTo(X(a),Y(c)));else{const f=stelle(A.um?.an??p.m);z.moveTo(X(f[0]),Y(f[1]));z.lineTo(X(p.x),Y(p.y))}
+    if(L){og.strokeStyle='#fff';og.lineWidth=b+4;og.stroke(z);og.setLineDash([9,8])}else og.setLineDash([.1,7]);og.strokeStyle='#1b1f1a';og.lineWidth=L?Math.max(4,b-1):3.5;og.stroke(z);og.setLineDash([])}
+  for(const n of NA)if(!n.unter)schrift(n.t,X(n.x)+n.dx,Y(n.y)+n.dy,n.g,n.w,n.an);
+  for(const e of PL)if(BILDER[e.p.k])og.drawImage(BILDER[e.p.k],X(e.p.x)+e.dx-e.g/2,Y(e.p.y)+e.dy-e.g/2,e.g,e.g);
+  for(const w of WA){const x=X(w.x),y=Y(w.y),r=(w.r+180)*rad,u=Math.sin(r),v=-Math.cos(r),l=7;kreis(x,y,11.5,'#fff',windFarbe(w.g),2);og.strokeStyle=windFarbe(w.g);og.lineWidth=2.8;og.beginPath();og.moveTo(x-u*l,y-v*l);og.lineTo(x+u*l,y+v*l);og.moveTo(x+u*l-(u*.8-v*.75)*5.5,y+v*l-(v*.8+u*.75)*5.5);og.lineTo(x+u*l,y+v*l);og.lineTo(x+u*l-(u*.8+v*.75)*5.5,y+v*l-(v*.8-u*.75)*5.5);og.stroke()}
+  const g=zeichenG(),[sx,sy]=S.welt[0],[zx,zy]=S.welt[S.welt.length-1];
+  for(const[x,y]of Math.hypot((sx-zx)*V.s,(sy-zy)*V.s)>14?[[sx,sy],[zx,zy]]:[[sx,sy]]){const a=X(x),c=Y(y);kreis(a,c,g.cp-2,'#1b1f1a','#fff',2.5);og.strokeStyle='#fff';og.lineWidth=1.8;og.beginPath();og.moveTo(a-3.5,c+6.5);og.lineTo(a-3.5,c-6);og.lineTo(a+4.5,c-6);og.lineTo(a+2.5,c-3);og.lineTo(a+4.5,c);og.lineTo(a-3.5,c);og.stroke()}
+  for(const o of AUFF){const[wx,wy]=stelle((o[0]+o[1])/2),x=X(wx),y=Y(wy);if(x<-30||x>B+30||y<-30||y>H+30)continue;og.lineJoin='round';og.beginPath();og.moveTo(x,y-15);og.lineTo(x+16,y+12);og.lineTo(x-16,y+12);og.closePath();og.strokeStyle='#fff';og.lineWidth=7;og.stroke();og.strokeStyle='#1a1108';og.lineWidth=4;og.stroke();og.fillStyle='#ffd21f';og.fill();og.lineWidth=3;og.beginPath();og.moveTo(x,y-5);og.lineTo(x,y+3);og.moveTo(x,y+7.5);og.lineTo(x,y+7.6);og.stroke();if(zoom()>10.5)schrift('Fähre',x,y+28,15,800)}
+  S.cps.forEach((c,i)=>{if(A.art==='cp'&&A.i===i)return;marke(c,i,g.cp)});
+  if(A.art==='cp'&&S.cps[A.i]){const[x,y]=stelle(S.cps[A.i].d);kreis(X(x),Y(y),g.cp+15,'rgb(255 122 0/.3)','#ff7a00',4);marke(S.cps[A.i],A.i,g.cp+4,'#fff')}
+  if(A.art==='stelle'){const[x,y]=stelle(A.d);kreis(X(x),Y(y),g.cp+11,'rgb(255 122 0/.3)','#ff7a00',4);kreis(X(x),Y(y),9,'#fff','#1d1206',3)}
+  if(A.art==='punkt'&&BILDER[A.p.k]){const x=X(A.p.x),y=Y(A.p.y);kreis(x,y,30,'rgb(255 122 0/.3)','#ff7a00',4);og.drawImage(BILDER[A.p.k],x-20,y-20,40,40)}
+  if(ORT){const x=X(ORT.x),y=Y(ORT.y),r=Math.max(24,Math.min(400,ORT.genau*V.s/(40075016.7*Math.cos(ORT.la*rad))));kreis(x,y,r,'rgb(10 98 224/.18)');kreis(x,y,12.5,'#fff');kreis(x,y,9,'#0a62e0')}
+}
+function marke(c,i,r,f='#ff7a00'){const vorbei=ORT?.nah&&c.d<ORT.m,[x,y]=stelle(c.d),a=X(x),b=Y(y);kreis(a,b,r+1.5,'#fff');kreis(a,b,r-1,vorbei&&f!=='#fff'?'#d6d2ca':f,'#1d1206',2.2);og.fillStyle='#000';og.textAlign='center';og.font=`800 ${i>8?r*1.02:r*1.18}px Sofia,Arial,sans-serif`;og.fillText(i+1,a,b+r*.4)}
+
+// ---------------------------------------------------------------- Zeichen so verteilen, dass sich nichts überdeckt
+const RING=[];for(let x=-46;x<=46;x+=2)for(let y=-46;y<=46;y+=2){const d=Math.hypot(x,y);if(d<=46)RING.push([d,x,y])}RING.sort((a,b)=>a[0]-b[0]);
+function maske(){const M=50,C=2,w=Math.ceil((B+2*M)/C),h=Math.ceil((H+2*M)/C),a=new Uint8Array(w*h),k=(v,m)=>Math.max(0,Math.min(m,v));
+  return{kasten(x0,y0,x1,y1){const a0=k(Math.ceil((x0+M)/C),w),a1=k(Math.floor((x1+M)/C)+1,w),b0=k(Math.ceil((y0+M)/C),h),b1=k(Math.floor((y1+M)/C)+1,h);for(let y=b0;y<b1;y++)a.fill(1,y*w+a0,Math.max(y*w+a0,y*w+a1))},
+    kreis(x,y,r){const cy=Math.round((y+M)/C),e=Math.floor(r/C);for(let j=-e;j<=e;j++){const y1=cy+j;if(y1<0||y1>=h)continue;const v=Math.sqrt(r*r-j*j*C*C),a0=k(Math.ceil((x-v+M)/C),w),a1=k(Math.floor((x+v+M)/C)+1,w);if(a1>a0)a.fill(1,y1*w+a0,y1*w+a1)}},frei(x,y){const i=Math.round((x+M)/C),j=Math.round((y+M)/C);return i>=0&&j>=0&&i<w&&j<h&&!a[j*w+i]}}}
+// Pfeilspitzen alle 62 Bildpunkte, Richtung über 16 Bildpunkte gemittelt, damit Zacken nicht stören
+function richtung(fest,ob,un){
+  FR=[];let L=[];const lauf=()=>{const K=L;L=[];if(K.length<2)return;const s=[0];for(let i=1;i<K.length;i++)s.push(s[i-1]+Math.hypot(K[i][0]-K[i-1][0],K[i][1]-K[i-1][1]));const G=s[s.length-1];let j=1;
+    const bei=(w,i)=>{while(i>1&&s[i-1]>w)i--;while(i<K.length-1&&s[i]<w)i++;const t=(w-s[i-1])/(s[i]-s[i-1]||1);return[K[i-1][0]+(K[i][0]-K[i-1][0])*t,K[i-1][1]+(K[i][1]-K[i-1][1])*t,i]};
+    for(let w=24;w<G-8;){const m=bei(w,j);j=m[2];const[x,y]=m,a=bei(w-8,j),c=bei(w+8,j),dx=c[0]-a[0],dy=c[1]-a[1],d=Math.hypot(dx,dy);
+      if(d<12||x<8||x>B-8||y<ob+6||y>un-8||fest.some(f=>x+9>f[0]&&x-9<f[2]&&y+9>f[1]&&y-9<f[3])||FR.some(f=>Math.hypot(X(f.x)-x,Y(f.y)-y)<24)){w+=6;continue}
+      FR.push({x:(x-B/2)/V.s+V.x,y:(y-H/2)/V.s+V.y,u:dx/d,v:dy/d});fest.push([x-8,y-8,x+8,y+8]);w+=62}};
+  let vor=null;for(const o of S.welt){const x=X(o[0]),y=Y(o[1]);
+    if(vor){const drin=Math.max(vor[0],x)>-20&&Math.min(vor[0],x)<B+20&&Math.max(vor[1],y)>-20&&Math.min(vor[1],y)<H+20;if(drin){if(!L.length)L.push(vor);const l=L[L.length-1];if(Math.hypot(x-l[0],y-l[1])>=1.5)L.push([x,y])}else if(L.length)lauf()}
+    vor=[x,y]}lauf()}
+function ordne(){
+  PL=[];NA=[];if(!S||B<50||H<50)return;const g=zeichenG(),z=zoom(),fest=[],bei=[],ob=oben(),un=unten();
+  let lx=1e9,ly=1e9;for(const o of S.welt){const x=X(o[0]),y=Y(o[1]);if(x<-80||x>B+80||y<-80||y>H+80){lx=1e9;continue}const d=Math.hypot(x-lx,y-ly);if(d<3)continue;if(d<400)for(let t=3;t<d;t+=3)bei.push([lx+(x-lx)*t/d,ly+(y-ly)*t/d]);bei.push([x,y]);lx=x;ly=y}
+  const CP=S.cps.map(c=>{const[x,y]=stelle(c.d);return[X(x),Y(y),x,y]});for(const[x,y]of CP)fest.push([x-g.cp-3,y-g.cp-3,x+g.cp+3,y+g.cp+3]);
+  for(const o of[S.welt[0],S.welt[S.welt.length-1]])fest.push([X(o[0])-14,Y(o[1])-14,X(o[0])+14,Y(o[1])+14]);
+  if(ORT)fest.push([X(ORT.x)-16,Y(ORT.y)-16,X(ORT.x)+16,Y(ORT.y)+16]);if(A.art==='punkt')fest.push([X(A.p.x)-32,Y(A.p.y)-32,X(A.p.x)+32,Y(A.p.y)+32]);
+  for(const o of AUFF){const[x,y]=stelle((o[0]+o[1])/2);fest.push([X(x)-20,Y(y)-19,X(x)+20,Y(y)+(z>10.5?33:16)])}
+  for(const k of['ortung','rad']){const o=$(k).getBoundingClientRect();fest.push([o.left-4,o.top-4,o.right+4,o.bottom+4])}
+  WA=[];const wp=windPlan();if(wp){let weg=52,vx=null,vy=0;const ab=wp.d0;for(let i=0;i<S.welt.length;i++){const o=S.welt[i],x=X(o[0]),y=Y(o[1]);if(vx!=null&&Math.max(vx,x)>-60&&Math.min(vx,x)<B+60&&Math.max(vy,y)>-60&&Math.min(vy,y)<H+60){const l=Math.hypot(x-vx,y-vy);let s=0;while(l-s>=92-weg){s+=92-weg;weg=0;const t=s/l,px=vx+(x-vx)*t,py=vy+(y-vy)*t,d=S.points[i-1].d+(S.points[i].d-S.points[i-1].d)*t;
+      if(d<ab||px<14||px>B-14||py<ob+8||py>un-14||fest.some(f=>px+12>f[0]&&px-12<f[2]&&py+12>f[1]&&py-12<f[3])){weg=70;continue}const w=wp.bei(d);if(!w)continue;WA.push({x:o[0]+(S.welt[i-1][0]-o[0])*(1-t),y:o[1]+(S.welt[i-1][1]-o[1])*(1-t),d,...w});fest.push([px-12,py-12,px+12,py+12])}weg+=l-s}vx=x;vy=y}}
+  richtung(fest,ob,un);
+  // Namen: zuerst die Checkpoints, dann Orte
+  const trifft=(b,L)=>L.some(c=>b[0]<c[2]&&c[0]<b[2]&&b[1]<c[3]&&c[1]<b[3]),aufWeg=b=>bei.reduce((n,p)=>n+(p[0]>b[0]-3&&p[0]<b[2]+3&&p[1]>b[1]-3&&p[1]<b[3]+3?1:0),0),gez=new Set();
+  const setze=(t,wx,wy,gr,w,L,duldet,unter)=>{og.font=`${w} ${gr}px Sofia,Arial,sans-serif`;const br=og.measureText(t).width,x=X(wx),y=Y(wy);let best=null;
+    for(const[dx0,dy,an]of L){let dx=dx0,x0=x+dx-(an==='center'?br/2:an==='end'?br:0);if(an==='center'){const v=Math.max(7,Math.min(B-7-br,x0))-x0;if(Math.abs(v)<=br/2){x0+=v;dx+=v}}const b=[x0-3,y+dy-gr*.85,x0+br+3,y+dy+4];if(b[0]<4||b[2]>B-4||b[1]<ob-2||b[3]>un-18||trifft(b,fest))continue;const v=aufWeg(b);if(!best||v<best.v){best={v,b,dx,dy,an};if(!v)break}}
+    if(!best||best.v>duldet)return false;fest.push(best.b);NA.push({t,x:wx,y:wy,dx:best.dx,dy:best.dy,g:gr,w,an:best.an,unter});return true};
+  const r=g.cp+3,rundum=[[0,-r-6,'center'],[0,r+13,'center'],[r+4,5,'start'],[-r-4,5,'end'],[r,-r,'start'],[-r,-r,'end'],[r,r+8,'start'],[-r,r+8,'end']];
+  S.cps.forEach((c,i)=>{const[x,y,wx,wy]=CP[i];if(!c.name||x<0||x>B||y<ob||y>un)return;if(setze(c.name,wx,wy,14,700,rundum,2))gez.add(c.name.toLowerCase())});
+  const RG={city:0,town:1,village:2,suburb:3,hamlet:4},ab={city:0,town:0,village:10.3,suburb:11.4,hamlet:11.6},gr={city:18,town:z<10.3?16:18,village:z<12?14:15,suburb:14,hamlet:13};
+  const L=[...ORTE.values()].filter(o=>z>=ab[o.k]).map(o=>[o,X(o.x),Y(o.y)]).filter(([,x,y])=>x>0&&x<B&&y>ob&&y<un).sort((a,b)=>RG[a[0].k]-RG[b[0].k]||(a[0].r||0)-(b[0].r||0));let zahl=0;
+  for(const[o]of L){const t=o.n.replace(/\s*\(.*\)$/,'');if(gez.has(t.toLowerCase())||[...gez].some(n=>n.includes(t.toLowerCase())))continue;if(++zahl>40)break;if(setze(t,o.x,o.y,gr[o.k],o.k==='town'||o.k==='city'?800:o.k==='village'?700:600,[[0,4,'center'],[0,-16,'center'],[0,24,'center'],[24,4,'start'],[-24,4,'end'],[0,-34,'center'],[0,42,'center']],0,true))gez.add(t.toLowerCase())}
+  // Zeichen: erst Shelter, dann je Gegend von jeder Art eines, dann der Rest
+  const legeAn=(L,gz,nah,weit)=>{const m=maske();for(const b of fest)m.kasten(b[0]-gz/2,b[1]-gz/2,b[2]+gz/2,b[3]+gz/2);for(const p of bei)m.kreis(p[0],p[1],nah);
+    for(const p of L){const x=X(p.x),y=Y(p.y);if(x<-gz||x>B+gz||y<ob-30||y>un+30)continue;for(const[d,dx,dy]of RING){if(d>weit)break;const u=x+dx,v=y+dy;if(u<gz/2+2||u>B-gz/2-2||!m.frei(u,v))continue;PL.push({p,dx,dy,g:gz});m.kasten(u-gz-.8,v-gz-.8,u+gz+.8,v+gz+.8);fest.push([u-gz/2,v-gz/2,u+gz/2,v+gz/2]);break}}};
+  const sicht=p=>!AUS.has(p.k)&&!(A.art==='punkt'&&A.p===p)&&!S.cps.some(c=>c.id===p.id);
+  const nahe=z>=13.2;legeAn(PUNKTE.filter(p=>p.k==='s'&&sicht(p)).sort((a,b)=>a.ab-b.ab),g.s,nahe?g.s/2+4:g.s/2+3,nahe?16:34);
+  const F='wtbclkedhavr',ges=new Map(),folge=[];for(const p of PUNKTE)if(p.k!=='s'&&p.k!=='m'&&sicht(p)){const x=X(p.x),y=Y(p.y);if(x<-20||x>B+20||y<ob-40||y>un+40)continue;folge.push(p)}
+  folge.sort((a,b)=>a.ab-b.ab);const rang=folge.map(p=>{const k=p.k+Math.round(p.x*V.s/64)+'/'+Math.round(p.y*V.s/64),n=(ges.get(k)||0)+1;ges.set(k,n);return[n,F.indexOf(p.k),p]}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]);
+  legeAn(rang,g.p,nahe?g.p/2+4:g.p/2+3.5,nahe?18:z<10.2?30:44);
+  if(g.m&&!AUS.has('m'))legeAn(PUNKTE.filter(p=>p.k==='m'&&sicht(p)),g.m,g.m/2+4,16);
+  if(z>=13)for(const e of PL){const n=e.p.n;if(!n||n.length>26||gez.has(n+e.p.ort))continue;const h=e.g/2;if(setze(n,e.p.x,e.p.y,13,600,[[e.dx+h+4,e.dy+4.5,'start'],[e.dx-h-4,e.dy+4.5,'end'],[e.dx,e.dy+h+13,'center'],[e.dx,e.dy-h-5,'center']],0))gez.add(n+e.p.ort)}
+}
+
+// ---------------------------------------------------------------- Blätter am unteren Rand
+const nahListe=L=>L.length?`<div class="nah">${L.map(([k,t])=>`<div>${svg(k)}${t}</div>`).join('')}</div>`:'';
+const durastr=(c,i)=>esc(Core.label(S.points,c,i,OPT.km));
+function ketteHtml(){
+  const k=[0,...S.cps.map(c=>c.d),T()],f=zeitPlan();
+  return`<div class="kette" role="group" aria-label="Abstände in Kilometern und Fahrzeit in Stunden"><div class="links"><i><b>${FAHNE.replace(/16/g,'16')}</b></i><small>km<br>Std</small></div>${k.slice(1).map((d,i)=>{const n=Math.round(d/1000)-Math.round(k[i]/1000),m=Math.max(1,Math.round((f.zeit(d)-f.zeit(k[i]))/60));return`<div>${i<S.cps.length?`<button data-tu="cp" data-i="${i}" aria-label="Checkpoint ${i+1}, ${esc(S.cps[i].name||'ohne Namen')}"><b>${i+1}</b></button>`:`<i><b>${FAHNE}</b></i>`}<small>${n}<br>${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}</small></div>`}).join('')}</div>`;
+}
+const art=()=>{const t=S.type;return!t?'':TYP[t]||TYP[t.toLowerCase().replace(/\s+/g,'_')]||(/gravel/i.test(t)?'Gravel':/cycl|bike|rad/i.test(t)?'Fahrrad':t)};
+const zuKnopf=`<button class="zu" data-tu="zu" aria-label="Schließen">${KREUZ()}</button>`,titel=(h,p='',v='')=>`<div class="titel">${v}<div><h1>${h}</h1>${p?`<p>${p}</p>`:''}</div>${zuKnopf}</div>`;
+const mehrT=m=>m<0?`${strecke(-m)} kürzer`:`+ ${strecke(m)}`;
+const zweiKnoepfe=()=>`<div class="reihe"><button class="knopf hell" data-tu="liste">${S.cps.length} Checkpoint${S.cps.length===1?'':'s'}</button><button class="knopf hell" data-tu="zeiten">Zeiten</button><button class="knopf" data-tu="senden">Senden</button></div>`;
+function blatt(){
+  const e=$('blatt');if(!S){e.innerHTML='';return}
+  if(A.art==='cp'&&!S.cps[A.i])A={art:'tour'};
+  if(A.art==='tour')e.innerHTML=ORT?ortHtml():`<div class="kopf"><button class="ruck" data-tu="start" aria-label="Andere Route wählen">${PFEIL}</button><div><h1>${esc(S.name)}</h1><p>${km(T())} km${art()?', '+esc(art()):''}, ${kurz(zeitPlan().zeit(T()))} Fahrzeit</p></div></div>${ketteHtml()}${windZeile()}${faehrHtml()}${zweiKnoepfe()}`;
+  else if(A.art==='punkt'){
+    const p=A.p,n=nameVon(p),um=A.um,i=S.cps.findIndex(c=>c.id===p.id),d=um?.an??p.m,j=i<0?S.cps.filter(c=>c.d<d).length:i,c=i<0?{name:n,d}:S.cps[i],nb={};
+    for(const o of PUNKTE){if(o===p||!'wtblecs'.includes(o.k)||o.k===p.k)continue;const d=Core.hav({lat:o.la,lon:o.lo},{lat:p.la,lon:p.lo});if(d<(nb[o.k]??9000))nb[o.k]=d}
+    const zusatz=p.k==='m'?'Haltestelle mit Dach, ':p.u==='cemetery'||p.u==='grave_yard'?'Friedhof, oft mit Wasserhahn, ':p.n&&UNTER[p.u]&&!n.includes(UNTER[p.u])?UNTER[p.u]+', ':'';
+    let unten=`<p class="dura">Auf dem DURA steht ${i<0?'dann':''}<b>${durastr(c,j)}</b></p>${i<0&&um?.an!=null&&um.rest>60?`<p class="klein">Der Weg endet ${strecke(um.rest)} vor dem Punkt.</p>`:''}<div class="reihe">${i<0?'<button class="knopf" data-tu="nimm">Als Checkpoint hinzufügen</button>':`<button class="knopf" data-tu="weg" data-i="${i}">Checkpoint ${i+1} löschen</button>`}</div>`;
+    if(i<0&&um&&um.an==null){
+      const w=(k,t)=>um.laedt?`<button class="knopf zweier" disabled>${t}<small>wird gesucht …</small></button>`:!um[k]?'':um[k].aus?.length?`<button class="knopf zweier" disabled>${t}<small>lässt Checkpoint ${um[k].aus[0]} aus</small></button>`:`<button class="knopf zweier" data-tu="umweg" data-k="${k}">${t}<small>${mehrT(um[k].mehr)}${k==='durch'?', ersetzt '+strecke(um[k].ersetzt):''}${um[k].faehre?', mit Fähre':''}</small></button>`;
+      unten=(um.fehlt?`<p class="klein">${um.fehlt==='weg'?'Dorthin führt kein passender Weg für dein Rad.':um.fehlt==='fern'?'In der Nähe führt kein Weg dorthin, wahrscheinlich liegt ein Fluss oder eine Bahnlinie dazwischen.':um.fehlt==='netz'?'Der Weg dorthin ließ sich nicht laden. Dafür braucht das iPhone Internet.':'Der Wegeplaner antwortet gerade nicht.'}</p>${um.fehlt==='weg'||um.fehlt==='fern'?'':'<div class="reihe"><button class="knopf" data-tu="nochmal">Noch einmal versuchen</button></div>'}`:
+        `<div class="reihe">${w('hin','Hin und zurück')}${w('durch','Durchfahren')}</div>${um.hin?.faehre||um.durch?.faehre?warn('<b>Dorthin geht es mit einer Fähre</b>Prüfe vorher, ob sie dann fährt.'):''}${um.rest>60?`<p class="klein">Der Weg endet ${strecke(um.rest)} vor dem Punkt.</p>`:''}`)+`<div class="reihe"><button class="knopf breit" data-tu="nimm">Route nicht ändern<small>DURA zählt bis zum Abzweig</small></button></div>`;
+    }
+    e.innerHTML=titel(esc(p.n||n),`${zusatz}km ${km(p.m)}, ${p.ab<15?'direkt an':strecke(p.ab)+' neben'} der Strecke`,svg(p.k,46))+infoHtml(p)+nahListe('lkbeart'.includes(p.k)?[]:Object.entries(nb).sort((a,b)=>a[1]-b[1]).slice(0,5).map(([k,d])=>[k,strecke(d)]))+unten;
+  }else if(A.art==='cp'){const c=S.cps[A.i];e.innerHTML=titel(`Checkpoint ${A.i+1}`,'',`<i class="marke" style="background:#fff">${A.i+1}</i>`).replace('class="titel"','class="titel" style="margin-bottom:10px"')+formular(c,A.i)+`<div class="reihe"><button class="knopf hell" data-tu="weg" data-i="${A.i}">Löschen</button><button class="knopf" data-tu="zu">Fertig</button></div>`}
+  else if(A.art==='stelle'){const n=ortBei(A.d);e.innerHTML=titel(n?'Bei '+esc(n):'Auf der Strecke',`km ${km(A.d)}, noch ${km(T()-A.d)} km bis zum Ziel`)+windHier(A.d)+'<div class="reihe"><button class="knopf" data-tu="hier">Hier Checkpoint setzen</button></div>'}
+  else if(A.art==='neu')e.innerHTML=titel('Neuer Checkpoint')+'<p class="klein" style="margin-top:4px">Tippe auf die Strecke oder auf einen Punkt der Karte. Für jede andere Stelle halte den Finger auf die Karte. Oder gib den Kilometer ein.</p><div class="reihe"><input id="nkm" inputmode="decimal" placeholder="Kilometer" aria-label="Kilometer" style="flex:1;height:54px"><button class="knopf" style="flex:1" data-tu="setze">Setzen</button></div>';
+  else if(A.art==='senden'){
+    if(A.stand==='ok')e.innerHTML=titel('An COROS gesendet')+`<p class="klein" style="margin-top:4px">„${esc(S.title)}“ steht in ein paar Minuten in der COROS-App. Schick sie dort an den DURA.</p><div class="reihe"><button class="knopf hell" data-tu="teilen">Auch teilen</button><button class="knopf" data-tu="zu">Fertig</button></div>`;
+    else e.innerHTML=titel('Route senden')+`<label class="feld">Name der neuen Route<input id="titel" value="${esc(S.title)}" maxlength="90" autocomplete="off" enterkeyhint="done"></label>${faehrHtml()}${A.fehler?`<p class="klein">${esc(A.fehler)}</p>`:''}${huelle()&&!KST.an&&!A.fehler?'<p class="klein">COROS ist noch nicht verbunden. Das machst du einmal in den Optionen.</p>':''}<div class="reihe">${huelle()?`<button class="knopf hell" data-tu="teilen">Teilen</button><button class="knopf" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Zu den Optionen'}</button>`:'<button class="knopf" data-tu="teilen">GPX teilen oder speichern</button>'}</div><p class="fein">Es entsteht eine neue Route, deine alte bleibt. Teilen geht an WhatsApp, Dateien und andere Apps.</p>`;
+  }
+  platz();
+}
+const namensfeld=(c,i)=>`<input id="nam" value="${esc(c.name)}" placeholder="Name" aria-label="Name von Checkpoint ${i+1}" autocomplete="off" enterkeyhint="done" maxlength="40">`;
+const breite=t=>`width:${(t.length*.56+.15).toFixed(2)}em`;
+const kmfeld=(c,i)=>`<div class="schritt"><button data-schritt="-1" aria-label="100 Meter früher">−</button><label><input id="kmf" inputmode="decimal" enterkeyhint="done" style="${breite(km(c.d))}" value="${km(c.d)}" aria-label="Kilometer von Checkpoint ${i+1}">km</label><button data-schritt="1" aria-label="100 Meter später">+</button></div><p class="dura" id="dur">DURA: ${durastr(c,i)}</p>`;
+const umfeld=(c,i)=>`<p class="dura">km ${km(c.d)}, ${S.umwege[c.u]?.art==='durch'?'Route führt hier durch':'hin und zurück'} (${mehrT(S.umwege[c.u]?.mehr||0)})<b>DURA: ${durastr(c,i)}</b></p>`;
+const formular=(c,i)=>namensfeld(c,i)+(c.u?umfeld(c,i):kmfeld(c,i));
+function ortHtml(){
+  if(ORT.fehlt)return`<div class="kopf"><h1>Position wird gesucht</h1></div><p class="klein">Das kann einen Moment dauern.</p>`;
+  if(!ORT.nah)return`<div class="titel"><div><h1>${strecke(ORT.ab)} neben der Strecke</h1><p>Die Kilometer erscheinen, sobald du auf der Strecke bist.</p></div></div>${zweiKnoepfe()}`;
+  const i=S.cps.findIndex(c=>c.d>ORT.m+15),c=S.cps[i],v={};for(const p of PUNKTE)if('swbtle'.includes(p.k)&&p.m>ORT.m+30&&p.ab<=400&&!(p.m-ORT.m>=(v[p.k]??1e9)))v[p.k]=p.m-ORT.m;
+  const f=zeitPlan(),s=m=>f.zeit(ORT.m+m)-f.zeit(ORT.m),halt=m=>S.cps.filter(c=>c.d>ORT.m+15&&c.d<ORT.m+m-1).length*OPT.pause*60,z=(m,t,n)=>`<div><strong>${km(m)}<small> km</small></strong><em>${kurz(s(m))}, an ${hhmm(new Date(Date.now()+(s(m)+halt(m))*1e3))}</em><p>${t}<b>${esc(n)||'&nbsp;'}</b></p></div>`,L=Object.entries(v).sort((a,b)=>a[1]-b[1]).slice(0,5);
+  return`${faehrHtml(Math.max(1,ORT.m))}<div class="zwei">${c?z(c.d-ORT.m,`bis Checkpoint ${i+1}`,c.name):''}${z(T()-ORT.m,'bis zum Ziel',S.finish==='Ziel'?'':S.finish)}</div>${L.length?`<p class="klein">Als Nächstes auf der Strecke</p>${nahListe(L.map(([k,d])=>[k,strecke(d)+'<br>'+kurz(s(d))]))}`:''}`;
+}
+function platz(){const u=innerHeight-$('blatt').getBoundingClientRect().top;$('hier').style.bottom=u+30+'px';$('ortung').style.bottom=u+30+'px';$('rad').style.bottom=u+86+'px';$('quelle').style.bottom=u+6+'px';$('meldung').style.bottom=($('liste').hidden?u:innerHeight-$('liste').querySelector('footer').getBoundingClientRect().top)+12+'px'}
+function waehle(a){A=a;blatt();ordne();neuMalen()}
+const ortBei=d=>ortZu(Core.at(S.points,d));
+function ortZu(p){let b='',v=1e9;const w={city:3,town:2.2,village:1.3,suburb:1.3,hamlet:1};for(const o of ORTE.values()){const e=Core.hav({lat:o.la??Karte.la(o.y),lon:o.lo??Karte.lo(o.x)},p);if(e<4500&&e/w[o.k]<v){v=e/w[o.k];b=o.n}}return b.replace(/\s*\(.*\)$/,'').replace(/^(Bad|Groß|Klein) (?=\p{Lu})/u,'')}
+
+// ---------------------------------------------------------------- Liste
+function liste(){
+  const e=$('liste');if(e.hidden)return;const y=e.querySelector('main')?.scrollTop||0;
+  e.innerHTML=`<header><h1>${S.cps.length} Checkpoint${S.cps.length===1?'':'s'}</h1><button data-tu="karte">Karte</button></header><main>${S.cps.map((c,i)=>i===OFFEN?`<div class="auf"><div class="oben"><i class="marke">${i+1}</i>${namensfeld(c,i)}<button class="zu" data-tu="weg" data-i="${i}" aria-label="Checkpoint ${i+1} löschen">${KREUZ(18)}</button></div>${c.u?umfeld(c,i):kmfeld(c,i)}</div>`:`<div class="zeile"><button data-tu="auf" data-i="${i}" aria-label="Checkpoint ${i+1} bearbeiten"><i class="marke">${i+1}</i><span><b class="${c.name?'':'leer'}">${esc(c.name)||'Name fehlt'}</b><small>km ${km(c.d)}, noch ${Math.round((T()-c.d)/1000)} km</small></span></button><em class="${c.neu?'neu':''}">${c.neu?'neu':'GPX'}</em><button class="zu" data-tu="weg" data-i="${i}" aria-label="Checkpoint ${i+1} löschen">${KREUZ(17)}</button></div>`).join('')}<div class="zeile ziel"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#1b1f1a"/><path d="M11.500 22V9h8l-2 3 2 3h-8" fill="none" stroke="#fff" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${esc(S.finish)}</b><span>${S.finish==='Ziel'?'':'Ziel, '}km ${km(T())}</span></div></main><footer><button class="knopf hell" data-tu="neu">+ Checkpoint</button><button class="knopf" data-tu="senden">Senden</button></footer>`;
+  e.querySelector('main').scrollTop=y;platz();
+}
+const alles=()=>{blatt();liste();ordne();neuMalen()};
+
+// ---------------------------------------------------------------- Ändern, immer mit Rückgängig
+let uhr=0;
+function melde(t,zurueck){const e=$('meldung');clearTimeout(uhr);if(!t){e.hidden=true;return}e.innerHTML=`<span>${esc(t)}</span>${zurueck?'<button>Rückgängig</button>':''}`;e.hidden=false;platz();if(zurueck)e.querySelector('button').onclick=()=>{e.hidden=true;zurueck()};uhr=setTimeout(()=>e.hidden=true,zurueck?7000:4500)}
+// Nach einem Umweg gilt eine neue Strecke: Lage, Abstände und Position neu bestimmen
+function setzeStrecke(P){if(HOEHE.size)P=P.map(o=>o.u&&HOEHE.has(hk(o))&&HOEHE.get(hk(o))!==o.ele?{...o,ele:HOEHE.get(hk(o))}:o);S.points=P;S.welt=P.map(p=>[Karte.nx(p.lon),Karte.ny(p.lat)]);S.wegNeu=true;pruefeFaehren();if(PUNKTE.length)Karte.lote(P,PUNKTE);if(ORT&&!ORT.fehlt)window.ort(ORT.la,ORT.lo,ORT.genau)}
+const stand=()=>{const m={art:'stand',id:S.id,wert:{basis:S.basis,cps:S.cps,finish:S.finish,title:S.title,umwege:S.umwege}};
+  if(S.wegNeu){S.wegNeu=false;m.strecke=S.points.some(o=>o.u)?S.points.map(o=>[o.lat,o.lon,Number.isFinite(o.ele)?o.ele:null,...(o.u?[o.u]:[])]):null}post.push(m)};
+const foto=()=>({j:JSON.stringify([S.cps,S.finish,S.title,S.umwege]),P:S.points});
+function zurueck(f){[S.cps,S.finish,S.title,S.umwege]=JSON.parse(f.j);if(S.points!==f.P)setzeStrecke(f.P);OFFEN=-1;if(A.art==='cp'||A.art==='punkt')A={art:'tour'};stand();alles()}
+function aendere(t,f){
+  const v=foto(),r=f();if(r===false)return false;S.cps=Core.tidy(S.cps,1);stand();alles();
+  if(t)melde(typeof t==='function'?t():t,()=>zurueck(v));return true;
+}
+const geht=d=>d>=50&&d<=T()-50;
+function dazu(d,name,id){
+  if(!geht(d)){melde(`Bitte einen Wert zwischen 0,1 und ${km(T()-100)} km.`);return false}
+  if(S.cps.some(c=>Math.abs(c.d-d)<30)){melde('Dort steht schon ein Checkpoint.');return false}
+  const n={name:name||'',d,neu:true,...(id?{id}:{})};A={art:'tour'};aendere(`${n.name||'Checkpoint'} ist jetzt Checkpoint ${S.cps.filter(c=>c.d<d).length+1}.`,()=>{S.cps.push(n)});return true;
+}
+const zahl=s=>parseFloat(String(s).replace(',','.'));
+function schiebeCp(i,d,still){const c=S.cps[i];if(!c||!geht(d))return i;const n={name:c.name,d,sym:c.sym,neu:c.neu,id:c.id};S.cps[i]=n;S.cps.sort((a,b)=>a.d-b.d);const j=S.cps.indexOf(n);if(!still)stand();return j}
+let haelt=0,vorher=null;
+function schritt(r){const i=$('liste').hidden?A.i:OFFEN,c=S.cps[i];if(!c)return;const j=schiebeCp(i,Math.max(50,Math.min(T()-50,Math.round(c.d/100+r)*100)),true);if($('liste').hidden)A.i=j;else OFFEN=j;const n=S.cps[j];if(j!==i){alles();return}$('kmf').value=km(n.d);$('kmf').style.cssText=breite(km(n.d));$('dur').innerHTML='DURA: '+durastr(n,j);if($('liste').hidden){const[x,y]=stelle(n.d);if(X(x)<30||X(x)>B-30||Y(y)<oben()+20||Y(y)>unten()-20){Object.assign(V,mitte(x,y));ruhe()}else neuMalen()}}
+addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-schritt]');if(!b)return;e.preventDefault();vorher=foto();const r=+b.dataset.schritt;let n=0;schritt(r);const w=()=>{n++;schritt(r*(n>25?10:n>10?5:1));haelt=setTimeout(w,90)};haelt=setTimeout(w,420)});
+const los=()=>{clearTimeout(haelt);if(!vorher)return;const v=vorher;vorher=null;S.cps=Core.tidy(S.cps,1);stand();ordne();neuMalen();melde('Checkpoint verschoben.',()=>zurueck(v))};
+addEventListener('pointerup',los);addEventListener('pointercancel',los);
+addEventListener('change',e=>{
+  if(!S)return;const i=$('liste').hidden?A.i:OFFEN,c=S.cps[i];
+  if(e.target.id==='titel'){S.title=e.target.value.trim()||neuerName(S.name);stand()}
+  else if(e.target.id==='nam'&&c){const v=e.target.value.trim();if(v!==c.name)aendere('Name geändert.',()=>{c.name=v;c.leer=!v})}
+  else if(e.target.id==='kmf'&&c){const d=zahl(e.target.value)*1000;if(!geht(d)){melde(`Bitte einen Wert zwischen 0,1 und ${km(T()-100)} km.`);alles();return}if(Math.abs(d-c.d)<51){alles();return}aendere('Checkpoint verschoben.',()=>{const j=schiebeCp(i,d,true);if($('liste').hidden)A.i=j;else OFFEN=j})}
+});
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(e.target.id==='nkm')tu.setze();e.target.blur()}});
+const tu={
+  cp:i=>{const c=S.cps[i],[x,y]=stelle(c.d);A={art:'cp',i};FOLGT=false;blatt();const s=Math.max(V.s,512*2**11.3);fliege(mitte(x,y,s))},
+  zu:()=>{A={art:'tour'};alles()},liste:()=>{OFFEN=-1;$('liste').hidden=false;melde('');liste()},karte:()=>{$('liste').hidden=$('optionen').hidden=$('start').hidden=true;OFFEN=-1;A={art:'tour'};alles()},
+  auf:i=>{OFFEN=i;liste()},weg:i=>{const c=S.cps[i];OFFEN=-1;if(A.art==='cp'||A.art==='punkt')A={art:'tour'};aendere(`${c.name||'Checkpoint '+(i+1)} gelöscht${c.u?', der Umweg ist wieder raus':''}.`,()=>{S.cps.splice(i,1);if(c.u)ohneUmweg(c.u)})},
+  neu:()=>{$('liste').hidden=true;A={art:'neu'};alles()},setze:()=>{const d=zahl($('nkm').value)*1000;if(Number.isFinite(d))dazu(d,ortBei(d));else melde('Gib einen Kilometer ein, zum Beispiel 34,5.')},
+  nimm:()=>{const p=A.p,d=A.um?.an??p.m;if(dazu(d,nameVon(p),p.id)&&p.k==='x')benenneEigenen(p.id)},umweg:(i,b)=>nimmUmweg(b.dataset.k),nochmal:()=>holeUmweg(A.p),hier:()=>dazu(A.d,ortBei(A.d)),
+  senden:()=>{$('liste').hidden=true;OFFEN=-1;melde('');waehle({art:'senden'})},teilen,zurueck:()=>{$('fertig').hidden=true},
+  coros:()=>{A={art:'senden',stand:'laeuft'};blatt();post.push({art:'coros',tu:'sende',...paket()})},
+  url:(i,b)=>{const u=b.dataset.url;if(huelle())post.push({art:'url',url:u});else open(u,'_blank','noopener')},
+  abhier:(i,b)=>{HIERAB=b.dataset.k==='1';WF='';if(HIERAB&&!ORT)ortung(true);zeiten()},wobin:(i,b)=>{ORT.m=+b.dataset.d;zeiten()},
+  windneu:()=>{WF='';holeWind()},wind:()=>{OPT.wind=!OPT.wind;WF='';dingNeu()},
+  rnr:i=>{OPT.rnr=i;sichere();zeiten()},
+  ding:(i,b)=>{if(b.dataset.k==='gep')OPT.gep[i].an=!OPT.gep[i].an;else OPT.rnr=i;dingNeu()},
+  dingweg:(i,b)=>{const k=b.dataset.k,v=JSON.stringify([OPT[k],OPT.rnr]),n=OPT[k][i].n;OPT[k]=OPT[k].filter((_,j)=>j!==i);if(k==='raeder'&&(OPT.rnr>i||OPT.rnr>=OPT.raeder.length))OPT.rnr=Math.max(0,OPT.rnr-1);dingNeu();melde(n+' gelöscht.',()=>{[OPT[k],OPT.rnr]=JSON.parse(v);dingNeu()})},
+  dingneu:(i,b)=>{const k=b.dataset.k;OPT[k]=[...OPT[k],k==='gep'?{n:'Neues Gepäck',kg:1,an:true}:{n:'Neues Rad',kg:10,a:'rennrad'}];if(k==='raeder')OPT.rnr=OPT.raeder.length-1;dingNeu();const f=[...document.querySelectorAll(`[data-ding=${k}][data-f=n]`)].pop();f?.focus();f?.select()},
+  hierladen:()=>ladeHier(),zeiten:()=>{WF='';HIERAB=!!ORT&&!ORT.fehlt&&ORT.nah;melde('');$('zeiten').hidden=false;zeiten()},zeitzu:()=>{$('zeiten').hidden=true;AB=null;WF='';alles()},zeitopt:()=>{$('zeiten').hidden=true;zeigeOptionen('zeiten')},
+  start:()=>zeigeStart(),optionen:()=>zeigeOptionen(),
+  optzu:()=>{$('optionen').hidden=true;KST.fehler='';if(VON==='zeiten'&&S)tu.zeiten();else if(VON==='senden'&&S)waehle({art:'senden'});else if(VON==='start'||!S)zeigeStart();else alles()},
+  verbinden:()=>{KST.fehler='';KST.wartet=true;optionen();post.push({art:'coros',tu:'verbinden',von:VON})},safari:()=>{KST.fehler='';KST.wartet=true;optionen();post.push({art:'coros',tu:'safari',von:VON})},
+  mehr:()=>{KST.laedt=true;zeigeStart();post.push({art:'coros',tu:'liste',weiter:WEITER})},neuladen:()=>{ROUTEN=[];KST.fehler='';zeigeStart()},
+  route:(i,b)=>{if(KST.holt)return;KST.holt=b.dataset.id;KST.fehler='';zeigeStart();post.push({art:'coros',tu:'hole',id:b.dataset.id})},
+  auto:()=>{OPT.auto=OPT.auto===false;merkeOpt();if(OPT.auto&&UPD.stand==='da')tu.updlade()},updsuche:()=>{UPD={stand:'sucht'};optionen();post.push({art:'update',tu:'suche'})},updlade:()=>{UPD={...UPD,stand:'laedt'};optionen();post.push({art:'update',tu:'lade'})},
+  offline:()=>speichere(),offstopp:()=>{if(OL?.laeuft&&S)post.push({art:'offline',tu:'abbruch',id:S.id});OL=null;optionen()},
+  offfrage:(i,b)=>{OFRAGE=b.dataset.id;optionen()},offweg:(i,b)=>{const id=b.dataset.id;OFRAGE='';post.push({art:'offline',tu:'weg',id});if(S?.id===id)Karte.OFF.clear();melde('Offline-Karte gelöscht. Deine Checkpoints bleiben.')},
+  offalle:()=>{OFRAGE='*';melde('');optionen()},offdoch:()=>{OFRAGE='';optionen()},offalles:()=>{OFRAGE='';post.push({art:'offline',tu:'alles'});Karte.OFF.clear();melde('Alle Offline-Karten gelöscht. Deine Checkpoints bleiben.')},
+  offauf:(i,b)=>{if(KST.holt)return;KST.holt=b.dataset.id;zeigeStart();post.push({art:'offline',tu:'oeffne',id:b.dataset.id})},
+  trennen:()=>{KST={an:false};ROUTEN=[];WEITER=null;post.push({art:'coros',tu:'trennen'});optionen()},
+  km:()=>{OPT.km=!OPT.km;merkeOpt()},rad:(i,b)=>{OPT.rad=S?S.rad=b.dataset.k:b.dataset.k;merkeOpt()},
+};
+// Ein Tipp auf einen Knopf soll das Eingabefeld nicht vorher schließen, sonst baut sich das Blatt unter dem Finger neu auf
+addEventListener('mousedown',e=>{if(document.activeElement?.tagName==='INPUT'&&e.target.closest?.('[data-tu]'))e.preventDefault()});
+addEventListener('click',e=>{const b=e.target.closest?.('[data-tu]');if(b){if(b.disabled)return;let i=+b.dataset.i;
+    // Offenes Eingabefeld zuerst übernehmen; dabei kann sich die Reihenfolge der Checkpoints ändern
+    if(document.activeElement?.tagName==='INPUT'){const c=S&&b.dataset.i!=null&&!b.closest('#optionen,#zeiten')?S.cps[i]:null;document.activeElement.blur();if(c){const j=S.cps.findIndex(o=>o.name===c.name&&o.d===c.d);i=j>=0?j:$('liste').hidden?A.i:OFFEN}}
+    tu[b.dataset.tu](i,b);return}
+  const a=e.target.closest?.('[data-art]');if(a){const k=a.dataset.art;AUS.has(k)?AUS.delete(k):AUS.add(k);a.setAttribute('aria-pressed',!AUS.has(k));ordne();neuMalen()}});
+
+// ---------------------------------------------------------------- Karte bewegen und antippen
+const feld=$('karte'),zeiger=new Map();let geste=null,lang=0,letzter={t:0,x:0,y:0};
+const welt=(x,y)=>[(x-B/2)/V.s+V.x,(y-H/2)/V.s+V.y];
+function zoomeAn(x,y,f){const[a,b]=welt(x,y);V.s=Math.max(512*2**6.5,Math.min(512*2**17,V.s*f));V.x=a-(x-B/2)/V.s;V.y=b-(y-H/2)/V.s}
+feld.addEventListener('pointerdown',e=>{
+  if(!S)return;angefasst=true;cancelAnimationFrame(flug);try{feld.setPointerCapture(e.pointerId)}catch(_){}zeiger.set(e.pointerId,[e.clientX,e.clientY]);if(document.activeElement?.tagName==='INPUT')document.activeElement.blur();
+  if(zeiger.size===1){let zieh=false;if(A.art==='cp'&&S.cps[A.i]&&!S.cps[A.i].u){const[x,y]=stelle(S.cps[A.i].d);zieh=Math.hypot(X(x)-e.clientX,Y(y)-e.clientY)<34}
+    geste={art:zieh?'ziehen':'schieben',x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),weit:0,vx:0,vy:0,alt:zieh?foto():null};clearTimeout(lang);if(!zieh)lang=setTimeout(()=>{if(geste&&geste.weit<7&&zeiger.size===1){geste.weit=99;eigen(geste.x0,geste.y0)}},520)}
+  else if(zeiger.size===2){clearTimeout(lang);const[a,b]=[...zeiger.values()];geste={art:'zwei',d:Math.hypot(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,weit:99}}
+});
+feld.addEventListener('pointermove',e=>{
+  if(!zeiger.has(e.pointerId)||!geste)return;zeiger.set(e.pointerId,[e.clientX,e.clientY]);
+  if(geste.art==='zwei'&&zeiger.size>=2){const[a,b]=[...zeiger.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;V.x-=(mx-geste.mx)/V.s;V.y-=(my-geste.my)/V.s;if(geste.d>0&&d>0)zoomeAn(mx,my,d/geste.d);Object.assign(geste,{d,mx,my});FOLGT=false;bewegt=true;schiebe();return}
+  const dx=e.clientX-geste.x,dy=e.clientY-geste.y;geste.weit=Math.max(geste.weit,Math.hypot(e.clientX-geste.x0,e.clientY-geste.y0));if(geste.weit<7)return;clearTimeout(lang);
+  if(geste.art==='ziehen'){const d=naechste(e.clientX,e.clientY-6,S.cps[A.i].d);if(d!=null){A.i=schiebeCp(A.i,d,true);const c=S.cps[A.i];if($('kmf')){$('kmf').value=km(c.d);$('kmf').style.cssText=breite(km(c.d));$('dur').innerHTML='DURA: '+durastr(c,A.i)}neuMalen()}}
+  else{const t=performance.now(),dt=Math.max(1,t-(geste.tm||t-16));geste.vx=.7*dx/dt+.3*geste.vx;geste.vy=.7*dy/dt+.3*geste.vy;geste.tm=t;V.x-=dx/V.s;V.y-=dy/V.s;FOLGT=false;bewegt=true;schiebe()}
+  geste.x=e.clientX;geste.y=e.clientY;
+});
+function ende(e){
+  clearTimeout(lang);if(!zeiger.delete(e.pointerId)||!geste)return;
+  if(geste.art==='zwei'){if(zeiger.size===1){const[p]=[...zeiger.values()];geste={art:'schieben',x:p[0],y:p[1],x0:p[0],y0:p[1],t:0,weit:99,vx:0,vy:0}}else{geste=null;ruhe()}return}
+  const g=geste;geste=null;
+  if(g.art==='ziehen'&&g.weit>=7){S.cps=Core.tidy(S.cps,1);stand();alles();melde('Checkpoint verschoben.',()=>zurueck(g.alt));return}
+  if(g.weit<7){if(e.type==='pointerup'&&performance.now()-g.t<600)tippe(e.clientX,e.clientY);return}
+  let{vx,vy}=g;if(performance.now()-(g.tm||0)>60)vx=vy=0;if(Math.hypot(vx,vy)<.25){ruhe();return}
+  let t0=performance.now();const f=t=>{const dt=Math.min(40,t-t0);t0=t;V.x-=vx*dt/V.s;V.y-=vy*dt/V.s;vx*=.994**dt;vy*=.994**dt;schiebe();if(Math.hypot(vx,vy)>.02)flug=requestAnimationFrame(f);else ruhe()};flug=requestAnimationFrame(f);
+}
+feld.addEventListener('pointerup',ende);feld.addEventListener('pointercancel',ende);
+let rad0=0;feld.addEventListener('wheel',e=>{if(!S)return;angefasst=true;e.preventDefault();bewegt=true;zoomeAn(e.clientX,e.clientY,2**(-e.deltaY/320));schiebe();clearTimeout(rad0);rad0=setTimeout(ruhe,140)},{passive:false});
+addEventListener('gesturestart',e=>e.preventDefault());
+// Nächste Stelle der Strecke zum Finger; bei mehreren Vorbeifahrten die, die am nächsten an d0 liegt
+function naechste(x,y,d0,max=1e9){let b=1e18,L=[];const W=S.welt,P=S.points;for(let i=1;i<W.length;i++){const ax=X(W[i-1][0])-x,ay=Y(W[i-1][1])-y,dx=(W[i][0]-W[i-1][0])*V.s,dy=(W[i][1]-W[i-1][1])*V.s,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0,v=Math.hypot(ax+t*dx,ay+t*dy);if(v<b+8){L.push([v,P[i-1].d+t*(P[i].d-P[i-1].d)]);if(v<b)b=v}}if(b>max)return null;L=L.filter(o=>o[0]<=b+(d0==null?.01:8));L.sort((a,c)=>d0==null?a[0]-c[0]:Math.abs(a[1]-d0)-Math.abs(c[1]-d0));if(d0!=null){const k=L[0][1],n=L.filter(o=>Math.abs(o[1]-k)<1500).sort((a,c)=>a[0]-c[0]);return n[0][1]}return L[0][1]}
+function tippe(x,y){
+  const t=performance.now();if(t-letzter.t<320&&Math.hypot(x-letzter.x,y-letzter.y)<34){letzter.t=0;const[a,b]=welt(x,y);const s=Math.min(512*2**17,V.s*2);fliege({s,x:a-(x-B/2)/s,y:b-(y-H/2)/s},260);return}letzter={t,x,y};
+  let best=null,v=1e9;S.cps.forEach((c,i)=>{const[a,b]=stelle(c.d),d=Math.hypot(X(a)-x,Y(b)-y)-6;if(d<22&&d<v){v=d;best={art:'cp',i}}});
+  for(const e of PL){const d=Math.hypot(X(e.p.x)+e.dx-x,Y(e.p.y)+e.dy-y);if(d<Math.max(20,e.g*.75)&&d<v){v=d;best={art:'punkt',p:e.p}}}
+  for(const w of WA){const d=Math.hypot(X(w.x)-x,Y(w.y)-y);if(d<18&&d<v&&geht(w.d)){v=d;best={art:'stelle',d:w.d}}}
+  if(!best){const d=naechste(x,y,null,20);if(d!=null&&geht(d))best={art:'stelle',d}}
+  if(best?.art==='punkt')waehlePunkt(best.p);else if(best)melde(''),waehle(best);else waehle(best||{art:'tour'});
+  if(best){let a,b;if(best.art==='punkt'){a=best.p.x;b=best.p.y}else[a,b]=stelle(best.art==='cp'?S.cps[best.i].d:best.d);if(Y(b)>unten()-36||Y(b)<oben()+30||X(a)<24||X(a)>B-24){FOLGT=false;fliege(mitte(a,b))}}
+}
+
+// ---------------------------------------------------------------- Meine Position
+let wache=0;
+function ortung(an){
+  WF='';if(an){ORT={fehlt:true,x:-9,y:-9,la:0,genau:0};FOLGT=true;post.push({art:'ort',an:true});if(!huelle()){if(navigator.geolocation)wache=navigator.geolocation.watchPosition(p=>window.ort(p.coords.latitude,p.coords.longitude,p.coords.accuracy),()=>window.ortFehler(),{enableHighAccuracy:true,maximumAge:2000});else window.ortFehler()}}
+  else{ORT=null;FOLGT=false;post.push({art:'ort',an:false});if(wache)navigator.geolocation.clearWatch(wache);wache=0}
+  $('ortung').setAttribute('aria-pressed',!!an);alles();
+}
+$('ortung').onclick=()=>{if(!S)return;if(!ORT)ortung(true);else if(!FOLGT&&!ORT.fehlt){FOLGT=true;zuMir()}else ortung(false)};
+function zuMir(){fliege(mitte(ORT.x,ORT.y,Math.max(V.s,512*2**11.6)))}
+window.ort=(la,lo,genau)=>{
+  if(!ORT||!S)return;const erst=ORT.fehlt,alt=ORT.m,p={lat:la,lon:lo},{list,best}=Core.passes(S.points,p,Math.max(150,Math.min(400,genau*2)));
+  const m=list.length?(alt==null?list[0]:list.reduce((a,b)=>Math.abs(b.d-alt)<Math.abs(a.d-alt)?b:a)).d:best.d;
+  ORT={la,lo,genau:genau||0,x:Karte.nx(lo),y:Karte.ny(la),m,ab:best.off,nah:list.length>0};
+  if(A.art==='tour')blatt();if(FOLGT&&!geste){if(erst)zuMir();else if(Math.hypot(X(ORT.x)-B/2,Y(ORT.y)-(oben()+unten())/2)>40)fliege(mitte(ORT.x,ORT.y),300);else{ordne();neuMalen()}}else neuMalen();
+  if(HIERAB&&!$('zeiten').hidden&&!WL&&(!ZA||Math.abs(ZA.m-m)>200||Date.now()-ZA.t>6e4))zeiten();
+};
+window.ortFehler=()=>{if(!ORT)return;ortung(false);HIERAB=false;if(!$('zeiten').hidden)zeiten();melde('Die Position ist nicht verfügbar. Erlaube Scriptable den Standort in den iPhone-Einstellungen.')};
+
+// ---------------------------------------------------------------- Weg zu Punkten neben der Strecke
+const PLANER='https://brouter.de/brouter',PROFIL={rennrad:'fastbike',gravel:'gravel',touren:'trekking'},NEBEN=60;
+const ausTyp=t=>/race|road/i.test(t)?'rennrad':/gravel|mtb|mountain/i.test(t)?'gravel':/touring/i.test(t)?'touren':'';
+let umLauf=0,INFO={},HOEHE=new Map();
+function waehlePunkt(p){melde('');holeInfo(p);A={art:'punkt',p};if(p.ab>NEBEN&&!S.cps.some(c=>c.id===p.id))holeUmweg(p);else{umLauf++;waehle(A)}}
+function eigen(x,y){
+  const[a,b]=welt(x,y),lo=Karte.lo(a),la=Karte.la(b),n=Core.nahe(S.points,{lat:la,lon:lo});if(n.off>5000){melde('Diese Stelle liegt mehr als 5 km neben der Strecke.');return}
+  waehlePunkt({k:'x',u:'',n:'',la,lo,x:a,y:b,ab:n.off,m:n.d,ort:ortZu({lat:la,lon:lo}),id:'x'+la.toFixed(5)+lo.toFixed(5)});
+}
+function benenneEigenen(id){const i=S.cps.findIndex(c=>c.id===id);if(i>=0)waehle({art:'cp',i})}
+async function holeUmweg(p){
+  const n=++umLauf,P=S.points,a0=A={art:'punkt',p,um:{laedt:true}},gilt=()=>n===umLauf&&A===a0&&S.points===P,w0=Math.max(1200,p.ab*2.5);let w=w0,durchsucht=false;waehle(A);
+  const a=Core.at(P,Math.max(0,p.m-w)),b=Core.at(P,Math.min(T(),p.m+w)),z=[[a.lon,a.lat],[p.lo,p.la],[b.lon,b.lat]].map(o=>o.map(v=>v.toFixed(6)).join()).join('|');let um={fehlt:'dienst'};
+  // Zuerst auf dem iPhone suchen, mit den Straßen der Kartendaten. Nur wenn das nicht geht, hilft der Planer im Netz
+  // Liegt ein Fluss oder eine Bahn dazwischen, sucht der zweite Anlauf weiträumiger nach einer Brücke
+  let da=false;if(OFFP)await OFFP;if(!gilt())return;const lokal=async W=>{for(const weit of W){if(da||!gilt())break;try{
+    const Q=P.filter(o=>o.d>=p.m-weit&&o.d<=p.m+weit).concat([{lat:p.la,lon:p.lo}]),R=weit===w0?.0035:.009;let u;
+    const L=await Promise.race([Karte.netz(Math.min(...Q.map(o=>o.lat))-R,Math.min(...Q.map(o=>o.lon))-R*1.6,Math.max(...Q.map(o=>o.lat))+R,Math.max(...Q.map(o=>o.lon))+R*1.6),new Promise((_,s)=>{u=setTimeout(()=>s(Error('Zeit')),12000)})]).finally(()=>clearTimeout(u));
+    if(!gilt())return;const e=Wege.suche(L,P,{lat:p.la,lon:p.lo},p.m,weit,S.rad),r=e&&Core.ausNetz(P,e,{lat:p.la,lon:p.lo},p.m,weit);durchsucht=!L.lueckig;
+    if(r){um=r;um.lokal=da=true;if(e.faehre){if(r.hin)r.hin.faehre=e.faehre[0];if(r.durch)r.durch.faehre=e.faehre[1]}}
+  }catch(e){}}};
+  if(!window.__nurPlaner&&p.ab<=2500){await lokal([w0,Math.max(5000,w0*2)]);if(!gilt())return}
+  for(let i=0;!da&&i<2&&gilt();i++){
+    const c=new AbortController(),uhr=setTimeout(()=>c.abort(),8000);
+    try{
+      const r=await fetch(`${PLANER}?lonlats=${encodeURIComponent(z)}&profile=${PROFIL[S.rad]}&alternativeidx=0&format=geojson`,{signal:c.signal}),x=await r.text();
+      if(r.ok&&x[0]==='{'){um=Core.umweg(P,JSON.parse(x).features[0].geometry.coordinates.map(([lon,lat,ele])=>({lat,lon,ele:ele??NaN})),{lat:p.la,lon:p.lo},p.m,w)||{fehlt:'weg'};break}
+      if(/island|not mapped|no track/i.test(x)){um={fehlt:'weg'};break}
+      await new Promise(g=>setTimeout(g,900*(i+1))); // Der Planer ist ausgelastet und bricht dann ab
+    }catch(e){um={fehlt:'netz'};if(i)break}finally{clearTimeout(uhr)}
+  }
+  if(!da&&um.fehlt&&um.fehlt!=='weg'&&p.ab>2500&&Karte.OFF.size&&!window.__nurPlaner&&gilt())await lokal([w0]);
+  if(!gilt())return;if(!da&&durchsucht&&um.fehlt)um.fehlt='fern';
+  if(um.durch){const N=Core.measure(um.durch.L);um.durch.aus=S.cps.flatMap((c,i)=>c.d>um.durch.von+30&&c.d<um.durch.bis-30&&Core.nahe(N,Core.at(P,c.d)).off>75?[i+1]:[])}
+  const L=um.durch?um.durch.L:um.hin?um.hin.L.slice(0,um.hin.k+1):null;if(L)um.linie=L.map(o=>[Karte.nx(o.lon),Karte.ny(o.lat)]);
+  a0.um=um;waehle(a0);if(um.linie)zeigeWeg([...um.linie,[p.x,p.y]]);
+}
+// Ausschnitt nur dann bewegen, wenn der Weg nicht ganz zu sehen ist
+function zeigeWeg(L){
+  const o=oben()+24,u=unten()-24;if(L.every(([x,y])=>X(x)>24&&X(x)<B-24&&Y(y)>o&&Y(y)<u))return;
+  const xs=L.map(q=>q[0]),ys=L.map(q=>q[1]);FOLGT=false;fliege(mitte((Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,Math.min(passe(L,40).s,V.s)));
+}
+function nimmUmweg(k){
+  const p=A.p,v=A.um?.[k],lokal=A.um?.lokal;if(!v||v.aus?.length)return;
+  const u=Math.max(0,...Object.keys(S.umwege).map(Number))+1,name=nameVon(p),alt=S.points,e=Core.einbau(alt,v,u),plus=Core.total(e.p)-Core.total(alt);A={art:'tour'};
+  aendere(()=>`${name} ist jetzt Checkpoint ${S.cps.findIndex(c=>c.id===p.id)+1}, die Route ist ${strecke(Math.abs(plus))} ${plus<0?'kürzer':'länger'}.`,()=>{
+    S.cps=S.cps.map(c=>c.d<=v.von+.5?c:c.d>=v.bis-.5?{...c,d:c.d+plus}:{...c,d:Core.nahe(e.p,Core.at(alt,c.d),v.von-1,v.bis+plus+1).d});
+    S.umwege={...S.umwege,[u]:{art:k,mehr:plus,alt:e.alt.map(([a,b,h,w])=>[a,b,Number.isFinite(h)?h:null,w])}};setzeStrecke(e.p);
+    S.cps.push({name,d:Core.nahe(e.p,v.L[v.k],v.von-1,v.von+v.zu+5).d,neu:true,id:p.id,u});
+  });
+  if(p.k==='x')benenneEigenen(p.id);if(v.lokal!==false&&lokal)holeHoehen(u);
+}
+const hk=o=>o.lat+'/'+o.lon;
+// Höhen für einen selbst gesuchten Umweg im Hintergrund nachholen; bis dahin gelten die Höhen der Strecke
+async function holeHoehen(u){
+  const id=S.id,P=S.points,L=P.filter(o=>o.u===u),i=P.findIndex(o=>o.u===u);if(L.length<3||!L.every(o=>Number.isFinite(o.ele)))return;
+  const k=S.umwege[u]?.art==='hin'?L.length>>1:0,W=k?L.slice(0,k+1):L,g=[0];for(let j=1;j<W.length;j++)g.push(g[j-1]+Core.hav(W[j-1],W[j]));
+  const n=Math.min(8,Math.max(2,Math.ceil(g[g.length-1]/250)+1)),z=Array.from({length:n},(_,j)=>{const s=g[g.length-1]*j/(n-1);return W[g.findIndex(v=>v>=s-.01)]});
+  for(let j=0;j<3;j++)try{
+    const c=new AbortController(),uhr=setTimeout(()=>c.abort(),20000),r=await fetch(`${PLANER}?lonlats=${encodeURIComponent(z.map(o=>o.lon.toFixed(6)+','+o.lat.toFixed(6)).join('|'))}&profile=trekking&alternativeidx=0&format=geojson`,{signal:c.signal}),x=await r.text();clearTimeout(uhr);if(!r.ok||x[0]!=='{')throw Error('Planer');
+    const F=JSON.parse(x).features[0].geometry.coordinates.filter(q=>Number.isFinite(q[2])).map(([lon,lat,ele])=>({lat,lon,ele})),nah=o=>{let v=60,e=null;for(const q of F){const d=Core.hav(o,q);if(d<v){v=d;e=q.ele}}return e},H=W.map(nah);
+    if(H[0]==null)return;const a=W[0].ele-H[0],zu=H[H.length-1],b=k||zu==null?a:W[W.length-1].ele-zu,G=g[g.length-1]||1;
+    const E=H.map((h,j)=>h==null?null:h+a+(b-a)*g[j]/G);if(E[E.length-1]==null)return;
+    for(let j=1;j<E.length;j++)if(E[j]==null){let q=j;while(E[q]==null)q++;const v=E[j-1],s=g[j-1];for(let t=j;t<q;t++)E[t]=v+(E[q]-v)*(g[t]-s)/((g[q]-s)||1)}
+    W.forEach((o,j)=>HOEHE.set(hk(o),+E[j].toFixed(1)));if(S?.id===id&&S.points.some(o=>o.u===u)){setzeStrecke(S.points);stand();neuMalen()}return;
+  }catch(e){await new Promise(g=>setTimeout(g,4000*(j+1)));if(S?.id!==id)return}
+}
+// Öffnungszeiten, Telefon und Webseite eines Punkts aus OpenStreetMap, 30 Tage gemerkt
+const MITINFO='lkbeartchv';
+const infoAus=g=>{const s=(...n)=>{for(const x of n)if(g[x])return String(g[x]).slice(0,200);return''};return{t:Date.now(),oh:s('opening_hours'),tel:s('phone','contact:phone','contact:mobile').split(/[;,]/)[0],web:s('website','contact:website','url'),pr:s('check_date:opening_hours','check_date')}};
+const merkeInfo=id=>post.push({art:'info',id,wert:Object.fromEntries(Object.entries(INFO).filter(([,v])=>v.t))});
+async function holeInfo(p){
+  if(!p.i||!MITINFO.includes(p.k)||/cemetery|grave/.test(p.u))return;const k=INFO[p.i];if(k&&!k.fehlt&&Date.now()-k.t<30*864e5)return;
+  const id=S.id,art=[,'node','way','relation'][p.i%10];if(!art)return;INFO[p.i]={laedt:true};
+  try{const c=new AbortController(),uhr=setTimeout(()=>c.abort(),10000),r=await fetch(`https://api.openstreetmap.org/api/0.6/${art}/${Math.floor(p.i/10)}.json`,{signal:c.signal});clearTimeout(uhr);if(!r.ok&&r.status!==410&&r.status!==404)throw Error('OSM');
+    const g=r.ok?(await r.json()).elements[0].tags||{}:{};if(S?.id!==id)return;
+    INFO[p.i]=infoAus(g);merkeInfo(id);
+  }catch(e){if(S?.id!==id)return;INFO[p.i]=k&&k.t?k:{fehlt:true}}
+  if(A.art==='punkt'&&A.p===p){blatt();ordne();neuMalen()}
+}
+function infoHtml(p){
+  const i=INFO[p.i];if(!i)return'';if(i.laedt)return'<div class="info"><p>Öffnungszeiten werden geladen …</p></div>';if(i.fehlt)return'<div class="info"><p>Öffnungszeiten ließen sich nicht laden.</p></div>';
+  const z=i.oh&&Zeiten.text(i.oh),pr=/^\d{4}-\d\d/.test(i.pr)?` (geprüft ${i.pr.slice(5,7)}/${i.pr.slice(0,4)})`:'',tel=i.tel.replace(/[^\d+]/g,''),web=/^https?:\/\//i.test(i.web)?i.web:i.web&&/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(i.web)?'https://'+i.web:'';
+  if(!i.oh&&'tcv'.includes(p.k)&&!tel&&!web)return'';
+  return`<div class="info">${z?`<p><b>${z.heute}</b>${z.status?`, ${z.status}`:''}</p>${z.woche?`<small>${esc(z.woche)}${pr}</small>`:''}`:i.oh?`<p><b>Öffnungszeiten</b></p><small>${esc(i.oh)}${pr}</small>`:'<p>Öffnungszeiten unbekannt</p>'}${tel||web?`<div>${tel?`<button data-tu="url" data-url="tel:${esc(tel)}">Anrufen</button>`:''}${web?`<button data-tu="url" data-url="${esc(web)}">Webseite</button>`:''}</div>`:''}</div>`;
+}
+// Umweg wieder herausnehmen: die alte Strecke kehrt zurück, Checkpoints rücken mit
+function ohneUmweg(u){
+  for(const k of Object.keys(S.umwege).map(Number))if(k!==u&&S.umwege[k]?.alt.some(a=>a[3]===u)){S.cps=S.cps.map(c=>c.u===k?{...c,u:undefined}:c);ohneUmweg(k)}
+  const w=S.umwege[u],P=S.points,L=P.filter(o=>o.u===u);if(!w)return;delete S.umwege[u];if(!L.length)return;
+  const a=L[0].d,z=L[L.length-1].d,N=Core.ausbau(P,u,w.alt),plus=Core.total(N)-Core.total(P),da=new Set(N.map(o=>o.u));for(const k in S.umwege)if(!da.has(+k))delete S.umwege[k];
+  S.cps=S.cps.map(c=>{const n=c.u&&!da.has(c.u)?{...c,u:undefined}:c;return n.d<a-.5?n:n.d>z+.5?{...n,d:n.d+plus}:{...n,d:Core.nahe(N,n.lat!=null?n:Core.at(P,n.d),a-60,z+plus+60).d}});setzeStrecke(N);
+}
+
+// ---------------------------------------------------------------- Öffnen, Punkte sammeln, abgeben
+const kennung=P=>[P.length,Math.round(Core.total(P)),P[0].lat.toFixed(4),P[0].lon.toFixed(4),P[P.length>>1].lat.toFixed(4)].join('_').replace(/[^\d_-]/g,'');
+const neuerName=n=>{const m=n.match(/^(.*?) CP(?: (\d+))?$/);return m?`${m[1]} CP ${(+m[2]||1)+1}`:n.slice(0,86)+' CP'};
+const ausSport=s=>!s?'':/gravel/i.test(s)?'gravel_cycling':/mountain|mtb/i.test(s)?'mountain_biking':/cycl|bike|road/i.test(s)?'cycling':/hik/i.test(s)?'hiking':/walk/i.test(s)?'walking':/run/i.test(s)?'running':'';
+function oeffne(text,datei,o={}){
+  try{
+    const r=Core.parse(text),name=o.name||r.name||datei.replace(/\.gpx$/i,''),sp=ausSport(o.sport),typ=r.type&&(ausTyp(r.type)||!sp||sp==='cycling')?r.type:sp||r.type,cps=r.cps.map(c=>({name:Core.short(c.name),d:c.d,lat:c.lat,lon:c.lon,sym:c.sym}));
+    S={name,title:neuerName(name),src:r.src,type:typ,typNeu:typ!==r.type,fuss:/run|jog|hik|walk/i.test(typ),rad:ausTyp(typ)||OPT.rad||'rennrad',points:r.points,cps,umwege:{},finish:Core.short(r.finish)||'Ziel',id:kennung(r.points),basis:JSON.stringify(cps.map(c=>[c.name,Math.round(c.d)])),welt:r.points.map(p=>[Karte.nx(p.lon),Karte.ny(p.lat)])};
+    Karte.OFF.clear();OFFP=null;OL=null;FLINIEN=[];AUFF=[];PUNKTE=[];WIND=null;MEHR=[];GEL=new Set(Karte.entlang(S.points,1250).map(k=>k.join('/')));INFO={};HOEHE=new Map();ORTE=new Map();A={art:'tour'};OFFEN=-1;HIERAB=false;AB=null;if(ORT)ortung(false);for(const k of['start','liste','fertig','optionen','zeiten'])$(k).hidden=true;angefasst=false;leiste();blatt();groesse();if(B>50&&H>50)Object.assign(V,passe(S.welt));ruhe();
+    const n=[];if(!cps.length)n.push('In dieser Route stehen noch keine Checkpoints. Tippe auf die Strecke oder auf einen Punkt.');if(r.far.length)n.push(`Zu weit neben der Strecke und deshalb ausgelassen: ${r.far.slice(0,3).join(', ')}.`);if(r.cues)n.push(`${r.cues} Abbiegehinweise habe ich nicht als Checkpoints übernommen.`);melde(n.join(' '));
+    KST.holt=null;post.push({art:'hole',id:S.id});if(!huelle())sammle();
+  }catch(e){KST.holt=null;KST.fehler=e.message;zeigeStart()}
+}
+// Fähren: Linien aus der Karte, an denen die Strecke wirklich entlangführt. AUFF: Anfang und Ende in Metern
+let FLINIEN=[],AUFF=[];
+function pruefeFaehren(){
+  const L=[],P=S.points;for(const F of FLINIEN){
+    const ky=111195,kx=ky*Math.cos(F[0][0]*rad),Q=F.map(([la,lo])=>[lo*kx,la*ky]),s=[0];for(let i=1;i<Q.length;i++)s.push(s[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));const l=s[s.length-1];if(l<15)continue;
+    const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x0=Math.min(...xs)-35,x1=Math.max(...xs)+35,y0=Math.min(...ys)-35,y1=Math.max(...ys)+35;let cur=null;
+    // Stelle auf der Fährlinie, solange die Strecke höchstens 35 m daneben liegt
+    const auf=(x,y)=>{let b=35,w=null;for(let i=1;i<Q.length;i++){const dx=Q[i][0]-Q[i-1][0],dy=Q[i][1]-Q[i-1][1],t=Math.max(0,Math.min(1,((x-Q[i-1][0])*dx+(y-Q[i-1][1])*dy)/(dx*dx+dy*dy||1))),v=Math.hypot(Q[i-1][0]+t*dx-x,Q[i-1][1]+t*dy-y);if(v<=b){b=v;w=s[i-1]+t*(s[i]-s[i-1])}}return w},
+      ende=()=>{if(cur&&cur.b-cur.a>=l*.7)L.push([cur.d0,cur.d1]);cur=null};
+    for(let i=1;i<P.length;i++){const ax=P[i-1].lon*kx,ay=P[i-1].lat*ky,bx=P[i].lon*kx,by=P[i].lat*ky;if(Math.max(ax,bx)<x0||Math.min(ax,bx)>x1||Math.max(ay,by)<y0||Math.min(ay,by)>y1){ende();continue}
+      const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/15));for(let k=1;k<=n;k++){const w=auf(ax+(bx-ax)*k/n,ay+(by-ay)*k/n),d=P[i-1].d+(P[i].d-P[i-1].d)*k/n;if(w==null){ende();continue}if(!cur)cur={a:w,b:w,d0:d,d1:d};cur.a=Math.min(cur.a,w);cur.b=Math.max(cur.b,w);cur.d1=d}}
+    ende()}
+  L.sort((a,b)=>a[0]-b[0]);AUFF=[];for(const o of L){const v=AUFF[AUFF.length-1];if(v&&o[0]-v[1]<30)v[1]=Math.max(v[1],o[1]);else AUFF.push([...o])}
+}
+const WARN='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3 24 22.500H2Z" fill="#ffd21f" stroke="#1a1108" stroke-width="2" stroke-linejoin="round"/><path d="M13 10v6M13 19.300h.01" stroke="#1a1108" stroke-width="2.600" stroke-linecap="round"/></svg>',warn=t=>`<div class="warn" role="status">${WARN}<p>${t}</p></div>`;
+function faehrHtml(ab=0){const L=AUFF.filter(o=>o[1]>ab);if(!L.length)return'';if(ab)return warn(`<b>${L[0][0]>ab+20?`Fähre in ${strecke(L[0][0]-ab)}`:'Du bist an der Fähre'}</b>Prüfe, ob sie gerade fährt.`);return warn(`<b>${L.length===1?`Fähre bei km ${km(L[0][0])}`:`${L.length} Fähren auf der Strecke`}</b>${L.length>1?`Bei km ${L.slice(0,6).map(o=>km(o[0])).join(' und ')}${L.length>6?' und weitere':''}. `:''}Prüfe vorher, ob ${L.length===1?'sie fährt':'sie fahren'}.`)}
+const nimmPunkte=(L,O,F)=>{if(F){FLINIEN=F;pruefeFaehren()}PUNKTE=L.map(p=>({...p,id:p.k+p.la+p.lo,x:Karte.nx(p.lo),y:Karte.ny(p.la)}));if(PUNKTE.length)Karte.lote(S.points,PUNKTE);for(const o of O)ORTE.set(o.n+Math.round(Karte.nx(o.lo)*4000),{...o,x:Karte.nx(o.lo),y:Karte.ny(o.la)});benenne();leiste();alles()};
+// Antwort der Scriptable-App: gemerkte Änderungen und Punkte dieser Strecke
+window.gemerkt=j=>{
+  if(OFFP){const v=OFFP;v.then(()=>{if(OFFP===v)OFFP=null;Karte.frisch();if(S)ruhe();window.gemerkt(j)});return}
+  if(!S||j.id!==S.id)return;const w=j.stand,wie=o=>JSON.stringify([o.cps,o.title,o.umwege||{}]);
+  if(w&&w.basis===S.basis&&wie(w)!==wie(S)){const v=foto(),mit=Array.isArray(j.strecke);
+    if(mit||!Object.keys(w.umwege||{}).length){[S.cps,S.finish,S.title,S.umwege]=[w.cps,w.finish,w.title,w.umwege||{}];if(mit){setzeStrecke(Core.measure(Core.aus(j.strecke)));S.wegNeu=false}alles();melde('Deine letzten Änderungen sind geladen.',()=>zurueck(v))}}
+  INFO=j.info||{};WIND=j.wind||null;if(!j.alt)for(const k of MEHR=j.mehr||[])GEL.add(k.join('/'));if(j.punkte?.length){nimmPunkte(j.punkte,j.orte||[],j.faehren||[]);if(!j.alt&&j.faehren&&j.punkte.some(p=>p.i))return}sammle();
+};
+let lauf=0;
+async function sammle(){
+  const n=++lauf,id=S.id;balken(.02);
+  const r=await Karte.punkte(S.points,1250,a=>{if(n===lauf)balken(Math.max(.02,a))},()=>n!==lauf);if(n!==lauf||!r||S.id!==id)return;balken(1);
+  if(r.fehler>=r.kacheln){if(!PUNKTE.length)melde('Kein Internet: Karte und Punkte fehlen. Strecke und Checkpoints kannst du trotzdem bearbeiten.');return}
+  if(r.fehler&&PUNKTE.length)return; // unvollständig: vorhandene Punkte behalten
+  nimmPunkte(r.punkte,r.orte,r.faehren);if(!r.fehler)post.push({art:'lege',id,punkte:r.punkte,orte:r.orte,faehren:r.faehren});else melde('Ein Teil der Karte ließ sich nicht laden. Es können Punkte fehlen.');
+}
+addEventListener('online',()=>{Karte.frisch();if(S&&!PUNKTE.length)sammle();if(S)ruhe()});
+
+// ---------------------------------------------------------------- Offline: Karte, Straßen, Punkte und Öffnungszeiten einer Strecke auf dem iPhone
+// Frühere Fassung, wird nur noch gelesen. Ein Paket: Länge des Verzeichnisses (4 Byte), Verzeichnis [[z,x,y,Länge],…] als JSON, dann die Kacheln hintereinander; gepackt mit gzip
+let OFFP=null,OL=null,OLISTE=[],OGR=0,OFRAGE='';
+const strom=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer()),mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':nf.format(n/1e6)+' MB';
+const zu64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)},von64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+// Jede Kachel einzeln gepackt, damit sich Routen dieselbe Datei teilen können; ein einzelnes Nullbyte steht für leer
+const einpacken=async b=>!b.length?new Uint8Array(1):typeof CompressionStream==='undefined'?b:strom(b,new CompressionStream('gzip')),auspacken=async b=>b.length===1&&!b[0]?new Uint8Array(0):b[0]===31&&b[1]===139?strom(b,new DecompressionStream('gzip')):b;
+async function entpacke(b){
+  if(b[0]===31&&b[1]===139)b=await strom(b,new DecompressionStream('gzip'));const n=new DataView(b.buffer,b.byteOffset).getUint32(0);let o=4+n;
+  return JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))).map(([z,x,y,l])=>{const d=b.subarray(o,o+l);o+=l;return[z+'/'+x+'/'+y,d]});
+}
+window.offTeil=(id,t)=>{const v=OFFP||Promise.resolve();OFFP=v.then(()=>entpacke(von64(t))).then(L=>{if(S?.id===id)for(const[k,d]of L)Karte.OFF.set(k,d)}).catch(()=>{})};
+window.offKacheln=(id,L)=>{const v=OFFP||Promise.resolve();OFFP=v.then(()=>Promise.all(L.map(async([k,t])=>[k,await auspacken(von64(t))]))).then(L=>{if(S?.id===id)for(const[k,d]of L)Karte.OFF.set(k,d)}).catch(()=>{})};
+let vorhanden=null;window.offVorhanden=(id,L)=>vorhanden?.(id,L);
+window.offFehler=t=>{OL={fehler:t};if(!$('optionen').hidden)optionen();else melde(t)};
+window.offListe=(L,g)=>{OLISTE=L;OGR=g;if(!$('optionen').hidden)optionen();if(!$('start').hidden)zeigeStart()};
+const offWeite=()=>Math.max(1,Math.min(10,Math.round(OPT.weite)||2)),offKacheln=P=>[8,9,10,11,12,13,14].flatMap(z=>Karte.entlang(P,offWeite()*1000,z).map(([x,y])=>[z,x,y]));
+// Größe je Kachel und Stufe in KB, an der Weserrunde gemessen; dazu Punkte und Öffnungszeiten
+const KB={8:160,9:170,10:86,11:42,12:22,13:14,14:12},offMB=()=>{const n=offKacheln(S.points).reduce((s,[z])=>s+KB[z],0)/1e3+T()*4e-6;return Math.max(1,Math.round(n))},offKnopf=()=>`${OLISTE.some(o=>o.id===S.id)?'Neu speichern':'Diese Route speichern'}, ${OLISTE.some(o=>o.id!==S.id)?'bis':'etwa'} ${offMB()} MB`;
+window.offDa=()=>{const v=OFFP||Promise.resolve();v.then(()=>{if(OFFP===v)OFFP=null;Karte.frisch();if(S)ruhe()})};
+addEventListener('input',e=>{if(e.target.id!=='offweite')return;OPT.weite=+e.target.value;$('offkm').textContent=offWeite()+' km';const k=document.querySelector('.off [data-tu=offline]');if(k&&S)k.textContent=offKnopf()});
+addEventListener('change',e=>{if(e.target.id==='offweite')post.push({art:'optionen',wert:{...OPT}})});
+async function speichere(){
+  if(!S||OL?.laeuft)return;const s=S,id=S.id,o=OL={laeuft:true,a:0},gilt=()=>OL===o&&S===s,wt=offWeite(),L=offKacheln(S.points),ruh=ms=>new Promise(g=>setTimeout(g,ms));let teil=[],gr=0,fertig=0,neu=0,i=0,kette=Promise.resolve(),netz=false;
+  const zeig=()=>{const e=$('offan');if(e)e.textContent=`Wird gespeichert … ${Math.round(o.a*100)} %`};optionen();
+  const raus=()=>{const T=teil;teil=[];gr=0;if(!T.length)return;kette=kette.then(async()=>{while(gilt()&&post.length>3)await ruh(100);if(gilt())post.push({art:'offline',tu:'teil',id,L:T.map(([k,b])=>[k,zu64(b)])})})};
+  try{
+    // Was schon für eine andere Route auf dem iPhone liegt, nicht noch einmal laden. Beim erneuten Speichern alles auffrischen
+    const da=await new Promise(g=>{const u=setTimeout(()=>g([]),20000);vorhanden=(i,L)=>{if(i===id){clearTimeout(u);g(L)}};post.push({art:'offline',tu:'anfang',id})}),hat=new Set(da);vorhanden=null;if(!gilt())return;
+    await Promise.all(Array.from({length:6},async()=>{while(i<L.length&&gilt()){const[z,x,y]=L[i++],k=z+'_'+x+'_'+y;let b=null;if(hat.has(k)){fertig++;continue}
+      for(let v=0;b==null;v++)try{b=await Promise.race([Karte.roh(z,x,y),ruh(20000).then(()=>{throw Error('Zeit')})])}catch(e){if(v>1||!gilt())throw e;await ruh(700*(v+1))}
+      if(!gilt())return;b=await einpacken(Karte.schlank(b));neu++;teil.push([k,b]);gr+=b.length;if(gr>5e5)raus();if(++fertig%10===0){o.a=fertig/L.length*.92;zeig()}}}));
+    raus();await kette;if(!gilt())return;
+    // Punkte müssen vollständig da sein, dann Öffnungszeiten in Gruppen zu 100
+    if(!PUNKTE.length){await sammle();if(!gilt())return}
+    const alt=p=>!INFO[p.i]?.t||Date.now()-INFO[p.i].t>30*864e5,G={};for(const p of PUNKTE)if(p.i&&MITINFO.includes(p.k)&&!/cemetery|grave/.test(p.u)&&alt(p)&&p.i%10<4)(G[p.i%10]=G[p.i%10]||[]).push(p.i);
+    for(const[a,I]of Object.entries(G)){const w=[,'nodes','ways','relations'][a];if(!w)continue;for(let j=0;j<I.length&&gilt();j+=100){const T=[...new Set(I.slice(j,j+100))];
+      try{const c=new AbortController(),u=setTimeout(()=>c.abort(),20000),r=await fetch(`https://api.openstreetmap.org/api/0.6/${w}.json?${w}=${T.map(v=>Math.floor(v/10)).join()}`,{signal:c.signal});clearTimeout(u);if(!r.ok)throw Error('OSM');const E=(await r.json()).elements;if(!gilt())return;for(const e of E)INFO[e.id*10+ +a]=infoAus(e.tags||{})}catch(e){netz=true}}}
+    if(!gilt())return;merkeInfo(id);const plus=JSON.stringify([PUNKTE.map(({x,y,id,...p})=>p),[...ORTE.values()].map(o=>o.n),INFO]).length;
+    post.push({art:'offline',tu:'fertig',id,K:L.map(k=>k.join('_')),info:{weite:wt,name:S.name,km:T()/1e3,plus,t:Date.now()}});OL=null;melde('Offline gespeichert.'+(netz?' Einige Öffnungszeiten fehlen.':'')+(neu<L.length?` ${Math.floor((1-neu/L.length)*100)} % der Karte lagen schon auf dem iPhone.`:''));
+  }catch(e){if(gilt()){post.push({art:'offline',tu:'abbruch',id});OL={fehler:'Das Speichern hat nicht geklappt. Dafür braucht das iPhone Internet.'}}}
+  if(!$('optionen').hidden)optionen();
+}
+function offlineHtml(){
+  if(!huelle())return'';const da=S&&OLISTE.find(o=>o.id===S.id),zeile=o=>`<div class="zeile"><span><b>${esc(o.name)}</b><small>${nf.format(o.km)} km, ${o.weite||2} km breit je Seite<br>${mb(o.groesse)}, ${new Date(o.t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})}</small></span>${OFRAGE===o.id?`<button class="ja" data-tu="offweg" data-id="${esc(o.id)}">Löschen?</button>`:`<button class="zu" data-tu="offfrage" data-id="${esc(o.id)}" aria-label="${esc(o.name)} offline löschen">${KREUZ(17)}</button>`}</div>`;
+  return`<div class="block off"><h2>Offline-Karten</h2><p>Speichert Karte, Straßen, Punkte und Öffnungszeiten rechts und links der Route. Dann gehen Karte und Umwege ohne Internet. Wind und COROS brauchen weiter Internet.</p>${OL?.fehler?`<p class="fehler" role="alert">${esc(OL.fehler)}</p>`:''}${OL?.laeuft?`<p id="offan">Wird gespeichert … ${Math.round(OL.a*100)} %</p><button class="knopf rand" data-tu="offstopp">Abbrechen</button>`:S?`<label class="weite"><span>Breite je Seite<strong id="offkm">${offWeite()} km</strong></span><input id="offweite" type="range" min="1" max="10" step="1" value="${offWeite()}"><span class="enden"><small>1 km</small><small>10 km</small></span></label><button class="knopf ${da?'rand':''}" data-tu="offline">${offKnopf()}</button>`:''}<h3 class="belegt">Belegter Speicher<strong>${OLISTE.length?mb(OGR):'0 MB'}</strong></h3>${OLISTE.map(zeile).join('')}${!OLISTE.length||OL?.laeuft?'':OFRAGE==='*'?`<p class="sicher">Alle Offline-Karten löschen? Deine Checkpoints bleiben.</p><div class="reihe"><button class="knopf rand" data-tu="offdoch">Behalten</button><button class="knopf rot" data-tu="offalles">Alle löschen</button></div>`:'<button class="knopf rand" data-tu="offalle">Alle Offline-Karten löschen</button>'}</div>`;
+}
+// Checkpoints ohne Namen bekommen den nächsten Ort
+function benenne(){const L=S.cps.filter(c=>!c.name&&!c.leer);if(!L.length)return;const v=foto();let n=0;for(const c of L){const o=ortBei(c.d);if(o){c.name=o;n++}}if(!n)return;stand();melde(n===1?'Ein Checkpoint ohne Namen heißt jetzt nach dem nächsten Ort.':`${n} Checkpoints ohne Namen heißen jetzt nach dem nächsten Ort.`,()=>{zurueck(v);for(const c of S.cps)if(!c.name)c.leer=true;stand()})}
+function balken(a){const e=$('balken');e.style.width=a*100+'%';e.style.opacity=1;if(a>=1)setTimeout(()=>{if(e.style.width==='100%'){e.style.width=0;e.style.opacity=0}},500)}
+function leiste(){const z={};for(const p of PUNKTE)z[p.k]=(z[p.k]||0)+1;$('arten').innerHTML=Object.keys(WORT).filter(k=>!PUNKTE.length||z[k]).map(k=>`<button data-art="${k}" aria-pressed="${!AUS.has(k)}" aria-label="${WORT[k]}, ${z[k]||0} Punkte"><b>${svg(k,25)}${PUNKTE.length?z[k]||0:''}</b><span>${WORT[k]}</span></button>`).join('')}
+// ---------------------------------------------------------------- Startseite: Routen aus COROS oder eine Datei
+let KST={an:false},ROUTEN=[],WEITER=null,SUCHE='',VON='karte';
+const REGLER='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 8h9M19 8h3M4 18h3M13 18h9" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="16" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2.600"/><circle cx="10" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.600"/></svg>';
+const datum=t=>new Date(t+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
+const sportW=s=>{for(const[r,w]of[[/gravel/i,'Gravel'],[/mountain|mtb/i,'MTB'],[/e-?bike/i,'E-Bike'],[/hik/i,'Wandern'],[/walk/i,'Gehen'],[/run/i,'Laufen'],[/cycl|bike|road/i,'']])if(r.test(s))return w;return s||''};
+const zeilen=()=>{const t=SUCHE.trim().toLowerCase(),L=ROUTEN.filter(r=>!t||r.name.toLowerCase().includes(t));
+  return L.map(r=>`<div class="zeile"><button data-tu="route" data-id="${esc(r.id)}"><span><b>${esc(r.name)}</b><small>${KST.holt===r.id?'wird geladen …':`${nf.format(r.km)} km, ${datum(r.tag)}`}</small></span></button>${sportW(r.sport)?`<em>${esc(sportW(r.sport))}</em>`:''}</div>`).join('')+
+    (KST.laedt?'<p class="leise">Routen werden geladen …</p>':KST.fehler?'<button class="knopf hell mitte" data-tu="neuladen">Noch einmal laden</button>':!L.length?'<p class="leise">Keine Route gefunden.</p>':WEITER?'<button class="knopf hell mitte" data-tu="mehr">Ältere Routen laden</button>':'')};
+function zeigeStart(){
+  VON='start';const e=$('start'),y=e.querySelector('main')?.scrollTop||0,f=KST.fehler?`<p class="fehler" role="alert">${esc(KST.fehler)}</p>`:'';$('liste').hidden=$('optionen').hidden=true;e.hidden=false;melde('');
+  if(huelle()&&KST.an&&!ROUTEN.length&&!KST.laedt&&!KST.fehler){KST.laedt=true;post.push({art:'coros',tu:'liste'})}
+  e.innerHTML=`<header><h1>Route wählen</h1><div class="rechts"><button class="rund" data-tu="optionen" aria-label="Optionen">${REGLER}</button>${S?'<button data-tu="karte">Karte</button>':''}</div></header><main>${huelle()&&OLISTE.length?`<h3 class="ueber">Offline gespeichert</h3>${OLISTE.map(o=>`<div class="zeile offz"><button data-tu="offauf" data-id="${esc(o.id)}"><span><b>${esc(o.name)}</b><small>${KST.holt===o.id?'wird geladen …':nf.format(o.km)+' km, geht ohne Internet'}</small></span></button></div>`).join('')}${KST.an?'<h3 class="ueber">Aus COROS</h3>':''}`:''}${!huelle()?`<div class="leer">${f}<p>Öffne eine GPX-Datei. Deine Routen aus COROS zeigt nur die App auf dem iPhone.</p></div>`:KST.an?`${ROUTEN.length>12?`<div class="suche"><input id="suche" type="search" placeholder="Route suchen" aria-label="Route suchen" autocomplete="off" value="${esc(SUCHE)}"></div>`:''}${f}<div id="routen">${zeilen()}</div>`:
+    `<div class="leer"><h2>Deine Routen aus COROS</h2><p>Verbinde COROS einmal in den Optionen. Dann stehen hier alle deine Routen, auch die von Komoot.</p>${f}<button class="knopf" data-tu="optionen">Zu den Optionen</button></div>`}</main><footer><label class="knopf" for="datei">GPX-Datei öffnen</label></footer>`;
+  e.querySelector('main').scrollTop=y;
+}
+addEventListener('input',e=>{if(e.target.id==='suche'){SUCHE=e.target.value;$('routen').innerHTML=zeilen()}});
+// Meldungen der Scriptable-App
+// Updates von GitHub: Stand kommt aus dem Scriptable-Teil
+let VER='',UPD={stand:''};
+window.update=o=>{UPD=o;if(!$('optionen').hidden){const m=$('optionen').querySelector('main'),y=m.scrollTop;if(document.activeElement?.tagName!=='INPUT')optionen();$('optionen').querySelector('main').scrollTop=y}else if(o.frisch&&$('meldung').hidden)melde(`Version ${o.version} ist geladen und gilt ab dem nächsten Start.`)};
+function versionHtml(){
+  if(!VER)return'';const t={laedt:`Version ${UPD.version} wird geladen …`,geladen:`<b>Version ${UPD.version} ist geladen.</b> Schließe die App und öffne sie neu.`,da:`<b>Version ${UPD.version} ist da.</b>`,aktuell:'Du hast die neueste Version.',fehler:'Die Suche nach Updates hat nicht geklappt. Dafür braucht das iPhone Internet.',sucht:'Suche nach Updates …'}[UPD.stand]||'';
+  return`<div class="block ver"><h2>GPX-Finish <em>Version ${esc(VER)}</em></h2>${t?`<p role="status">${t}${UPD.neu&&/geladen|da/.test(UPD.stand)?' Neu: '+esc(UPD.neu):''}</p>`:''}${UPD.stand==='da'?'<button class="knopf" data-tu="updlade">Update laden</button>':/laedt|sucht|geladen/.test(UPD.stand)?'':'<button class="knopf rand" data-tu="updsuche">Nach Updates suchen</button>'}</div><button class="opt autoupd" data-tu="auto" role="switch" aria-checked="${OPT.auto!==false}"><span><b>Automatisch aktualisieren</b><small>Prüft bei jedem Start auf GitHub.</small></span><i></i></button>`;
+}
+window.beginne=j=>{VER=j.version||'';Object.assign(OPT,j.opt||{});KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart()};
+window.coros=j=>{
+  if('an'in j)KST.an=j.an;if(j.safari!=null)KST.safari=j.safari;
+  if('verbunden'in j){KST.wartet=false;KST.fehler=j.fehler||'';VON=j.von||VON;if(!j.verbunden){if(VON==='senden')A={art:'senden'};zeigeOptionen(VON)}else if(VON==='senden'&&S){$('start').hidden=$('optionen').hidden=true;A={art:'senden'};alles()}else if(VON==='start'||!S)zeigeStart();else zeigeOptionen(VON);return}
+  if(j.gesendet){for(const k of['start','liste','optionen'])$(k).hidden=true;A={art:'senden',stand:'ok'};alles();return}
+  if(j.bei==='sende'){for(const k of['start','liste','optionen'])$(k).hidden=true;A={art:'senden',fehler:j.fehler};alles();return}
+  if(j.routen){KST.laedt=false;KST.fehler='';ROUTEN=j.neu?j.routen:[...ROUTEN,...j.routen.filter(r=>!ROUTEN.some(o=>o.id===r.id))];WEITER=j.weiter||null}
+  if(j.fehler){KST.laedt=false;KST.holt=null;KST.fehler=j.fehler;if(!KST.an)ROUTEN=[]}
+  if(!$('start').hidden)zeigeStart();if(!$('optionen').hidden)optionen();
+};
+
+// ---------------------------------------------------------------- Fahrzeiten
+const dauer=s=>{const m=Math.round(s/60);return`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} h`};
+const ARTEN=[['rennrad','Rennrad'],['gravel','Gravel'],['touren','Tourenrad']],kgT=v=>String(Math.round(v*10)/10).replace('.',','),meinRad=()=>OPT.raeder[OPT.rnr]||OPT.raeder[0],gewicht=()=>Math.round((OPT.fahrer+meinRad().kg+OPT.gep.reduce((s,g)=>s+(g.an?g.kg:0),0))*10)/10;
+const HIMMEL=r=>['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'][Math.round(((r+360)%360)/45)%8];
+const ortWind=(d,t)=>{const o=windBei(d,t);return o?`${Math.round(o.v)} km/h aus ${['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'][Math.round(((o.r+360)%360)/45)%8]}`:''};
+function zeiten(){
+  const e=$('zeiten');if(e.hidden||!S)return;
+  AB=HIERAB&&ORT&&!ORT.fehlt?{m:Math.min(ORT.m,T()-60),t:Date.now()}:null;ZA=AB;const sucht=HIERAB&&!AB,d0=AB?.m||0,CP=S.cps.map((c,i)=>({...c,i})).filter(c=>c.d>d0+15);
+  if(!sucht&&OPT.wind&&!WL&&!WF&&(!windPasst()||Date.now()-WIND.t>108e5)&&S.points.length){holeWind();return}
+  const mitW=OPT.wind&&windPasst(),t0=+beginn()/1e3,vor=d=>CP.reduce((s,c)=>s+(c.d<d?OPT.pause*60:0),0),R=w=>Fahrzeit.rechne(S.points,Core.at,OPT.watt,gewicht(),meinRad().a,w,d0),f0=R(),f=mitW?R((d,t)=>windBei(d,t0+t+vor(d))):f0,gw=g=>!mitW?'':Math.abs(g)<3?'<br>kaum Gegenwind':`<br>${g>0?'Gegenwind':'Rückenwind'} ${Math.round(Math.abs(g))} km/h`,[h,m]=AB?[new Date().getHours(),new Date().getMinutes()]:OPT.start.split(':').map(Number),ab=h*3600+m*60,pa=OPT.pause*60,ges=f.zeit(T()),hm=v=>f.hoch?`, ${Math.round(v)} Hm`:'';
+  const uhr=s=>{const n=Math.round((ab+s)/60),t=Math.floor(n/1440);return`${Math.floor(n%1440/60)}:${String(n%60).padStart(2,'0')}${t?`<small>+${t} Tag${t>1?'e':''}</small>`:''}`};let v=d0;const hm0=f.hm(T())-f.hm(d0),rest=T()-d0;
+  const orte=AB?Core.passes(S.points,{lat:ORT.la,lon:ORT.lo},Math.max(150,Math.min(400,ORT.genau*2))).list.filter((o,i,a)=>!i||o.d-a[i-1].d>1000):[];
+  const L=[...CP,{name:S.finish,d:T(),z:1}].map((c,i)=>{const r=`<div class="zeile zt"><i class="marke">${c.z?'Z':c.i+1}</i><span><b>${esc(c.name)||'Checkpoint '+(c.i+1)}</b><small>${km(c.d-v)} km${hm(f.hm(c.d)-f.hm(v))}, ${dauer(f.zeit(c.d)-f.zeit(v))}${gw((f.geg(c.d)-f.geg(v))/Math.max(1,c.d-v))}</small></span><strong>${uhr(f.zeit(c.d)+i*pa)}</strong></div>`;v=c.d;return r}).join('');
+  e.innerHTML=`<header><h1>Fahrzeiten</h1><button data-tu="zeitzu">Karte</button></header><main><div class="block"><div class="zwahl"><button data-tu="abhier" data-k="0" aria-pressed="${!HIERAB}">Ganze Strecke</button><button data-tu="abhier" data-k="1" aria-pressed="${HIERAB}">Ab Standort</button></div>${sucht?'<p>Position wird gesucht …</p>':''}<h2>${AB?'Noch ':''}${dauer(ges)} Fahrzeit</h2><p>${km(rest)} km${hm(hm0)}, im Schnitt ${nf.format(rest/ges*3.6)} km/h${pa&&CP.length?`, dazu ${dauer(pa*CP.length)} Pause`:''}</p>${AB?`<p>Du bist bei km ${km(d0)}${ORT.nah?'':`, aber ${strecke(ORT.ab)} neben der Strecke. Der Weg zurück ist nicht eingerechnet`}. Gerechnet ab jetzt, ${uhr(0)} Uhr.</p>${orte.length>1?`<p style="margin-top:8px">Die Route führt hier mehrmals vorbei. Wo bist du?</p><div class="chips">${orte.map(o=>`<button data-tu="wobin" data-d="${o.d}" aria-pressed="${Math.abs(o.d-ORT.m)<500}">km ${km(o.d)}</button>`).join('')}</div>`:''}`:''}${AUFF.some(o=>o[1]>d0)?warn(`<b>Mit Fähre bei km ${AUFF.filter(o=>o[1]>d0).slice(0,6).map(o=>km(o[0])).join(' und ')}</b>Wartezeit ist nicht eingerechnet.`):''}<label class="startz" ${AB||sucht?'hidden':''}>Start um<input id="zstart" type="time" value="${OPT.start}"><input id="zdatum" type="date" value="${isoTag(beginn())}" min="${isoTag(new Date())}" aria-label="Datum"></label>${OPT.wind?`<div class="info windb"><p>${WL?'Wind wird geladen …':mitW?`<b>Wind ${ortWind(d0,t0)}</b>`:'<b>Ohne Wind gerechnet</b>'}</p><small>${mitW?`${(x=>Math.abs(x)<60?'Ändert die Fahrzeit kaum':x>0?`Kostet dich ${Math.round(x/60)} Minuten`:`Spart dir ${Math.round(-x/60)} Minuten`)(ges-f0.zeit(T()))}. Stand ${new Date(WIND.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}${f.luecke>.02?`. Für ${Math.round(f.luecke*100)} % der Strecke fehlt die Vorhersage`:''}.`:esc(WF)}</small><div><button data-tu="windneu" ${WL?'disabled':''}>Wind neu holen</button></div></div>`:''}<div class="chips" role="group" aria-label="Rad">${OPT.raeder.map((r,i)=>`<button data-tu="rnr" data-i="${i}" aria-pressed="${i===OPT.rnr}">${esc(r.n)}</button>`).join('')}</div></div>${profil(f,d0,d=>uhr(f.zeit(d)+vor(d)).replace(/<.*/,''),mitW)}${L}<div class="block"><p>Gerechnet mit ${OPT.watt} Watt und ${kgT(gewicht())} kg: Fahrer ${kgT(OPT.fahrer)}, ${[meinRad(),...OPT.gep.filter(g=>g.an)].map(o=>esc(o.n)+' '+kgT(o.kg)).join(', ')}${pa?`, ${OPT.pause} Minuten Pause je Checkpoint`:''}.</p><button class="knopf rand" data-tu="zeitopt">Werte ändern</button><p class="fein">${f.hoch?'':'In dieser Route fehlen Höhen, deshalb rechnet die App flach. '}${mitW?'Wind: Deutscher Wetterdienst über Bright Sky, am Rad mit 60 % der Stärke gerechnet. ':'Wind ist nicht eingerechnet. '}Ampeln, schlechter Belag und Müdigkeit fehlen in der Rechnung.</p></div></main>`;
+}
+const dingNeu=()=>{const y=$('optionen').querySelector('main').scrollTop;sichere();optionen();$('optionen').querySelector('main').scrollTop=y};
+// Windvorhersage des Deutschen Wetterdienstes über Bright Sky, alle 30 km ein Ort
+let WIND=null,WL=false,WF='',DATUM='',HIERAB=false,AB=null;
+const isoTag=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function beginn(){if(AB)return new Date(AB.t);const[h,m]=OPT.start.split(':').map(Number),d=new Date();if(DATUM){const[a,b,c]=DATUM.split('-').map(Number);d.setFullYear(a,b-1,c)}d.setHours(h,m,0,0);if(!DATUM&&d<Date.now()-6e5)d.setDate(d.getDate()+1);return d}
+async function holeWind(){
+  if(WL||!S)return;const s=S,t0=+beginn(),f=Fahrzeit.rechne(S.points,Core.at,OPT.watt,gewicht(),meinRad().a,null,AB?.m||0),bis=t0+(f.zeit(T())*1.6+OPT.pause*60*S.cps.length+10800)*1e3,n=Math.min(20,Math.max(2,Math.ceil(T()/30000)+1));WL=true;WF='';zeiten();
+  try{
+    const O=await Promise.all(Array.from({length:n},async(_,i)=>{const d=T()*i/(n-1),p=Core.at(s.points,d),c=new AbortController(),u=setTimeout(()=>c.abort(),15000);
+      try{const r=await fetch(`https://api.brightsky.dev/weather?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}&date=${new Date(t0-36e5).toISOString().slice(0,16)}Z&last_date=${new Date(bis).toISOString().slice(0,16)}Z`,{signal:c.signal});if(r.status===404)return{d,h:[]};if(!r.ok)throw Error();return{d,h:(await r.json()).weather.filter(w=>w.wind_speed!=null&&w.wind_direction!=null).map(w=>[Date.parse(w.timestamp)/1e3,w.wind_speed,w.wind_direction])}}finally{clearTimeout(u)}}));
+    if(S!==s)return;const L=O.filter(o=>o.h.length);if(!L.length)WF='Für diesen Tag gibt es noch keine Windvorhersage. Sie reicht etwa zehn Tage.';else{WIND={t:Date.now(),von:t0/1e3,bis:bis/1e3,O:L};post.push({art:'wind',id:S.id,wert:WIND})}
+  }catch(e){WF='Der Wind ließ sich nicht laden. Dafür braucht das iPhone Internet.'}finally{WL=false;if(S===s){zeiten();ordne();neuMalen();if(A.art==='tour')blatt()}}
+}
+const windPasst=()=>AB&&WIND?+beginn()/1e3>=WIND.von-3600&&+beginn()/1e3+(WIND.rest=Fahrzeit.rechne(S.points,Core.at,OPT.watt,gewicht(),meinRad().a,null,AB.m).zeit(T()))*1.2+OPT.pause*60*S.cps.filter(c=>c.d>AB.m).length<=WIND.bis:WIND&&+beginn()/1e3>=WIND.von-3600&&+beginn()/1e3<=WIND.von+3600;
+function windBei(d,t){
+  const o=WIND.O.reduce((a,b)=>Math.abs(b.d-d)<Math.abs(a.d-d)?b:a);let a=null,b=null;for(const h of o.h){if(h[0]<=t)a=h;else{b=h;break}}a=a||b;b=b||a;if(!a||Math.min(Math.abs(a[0]-t),Math.abs(b[0]-t))>7200)return null;
+  const q=a===b?0:(t-a[0])/(b[0]-a[0]),r=Math.PI/180,x=a[1]*Math.sin(a[2]*r)*(1-q)+b[1]*Math.sin(b[2]*r)*q,y=a[1]*Math.cos(a[2]*r)*(1-q)+b[1]*Math.cos(b[2]*r)*q;return{v:Math.hypot(x,y),r:Math.atan2(x,y)/r};
+}
+// Wind zu der Uhrzeit, zu der man laut Plan an der jeweiligen Stelle ist; Grundlage für die Pfeile auf der Karte
+let WP=null,ZA=null,HW='';const setzeAB=()=>{AB=($('zeiten').hidden?ORT?.nah:HIERAB)&&ORT&&!ORT.fehlt?{m:Math.min(ORT.m,T()-60),t:Date.now()}:null};
+function windPlan(){
+  if(!OPT.wind||!S)return null;setzeAB();const k=[WIND?.t,OPT.watt,gewicht(),meinRad().a,OPT.pause,AB?Math.round(AB.m/1500)+'/'+Math.round(AB.t/3e5):+beginn(),S.cps.map(c=>Math.round(c.d))].join();if(WP&&WP.k===k&&WP.P===S.points)return WP.o;
+  let o=null;if(windPasst()){const t0=+beginn()/1e3,d0=AB?.m||0,vor=d=>S.cps.reduce((s,c)=>s+(c.d>d0+15&&c.d<d?OPT.pause*60:0),0),f=Fahrzeit.rechne(S.points,Core.at,OPT.watt,gewicht(),meinRad().a,(d,t)=>windBei(d,t0+t+vor(d)),d0);
+    o={d0,t0,uhr:d=>new Date((t0+f.zeit(d)+vor(d))*1e3),bei:d=>{const w=windBei(d,t0+f.zeit(d)+vor(d));return w&&{...w,g:(f.geg(Math.min(T(),d+150))-f.geg(Math.max(0,d-150)))/(Math.min(T(),d+150)-Math.max(0,d-150))}}}}
+  if((!o||Date.now()-WIND.t>108e5)&&!WL&&!WF&&!(WIND&&Date.now()-WIND.t<6e4&&HW===(AB?'ab':String(+beginn()))))HW=AB?'ab':String(+beginn()),setTimeout(()=>{if(S&&!WL)holeWind()});
+  WP={k,P:S.points,o};return o;
+}
+// Fahrzeiten für die Anzeigen auf der Karte: ab Standort oder für die ganze Strecke, mit Wind, sobald er geladen ist
+let ZP=null;const kurz=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} h`};
+function zeitPlan(){
+  windPlan();setzeAB();const von=AB?Math.floor(AB.m/1500)*1500:0,k=[WIND?.t,OPT.wind,OPT.watt,gewicht(),meinRad().a,OPT.pause,von,AB?Math.round(AB.t/3e5):+beginn(),S.cps.map(c=>Math.round(c.d))].join();if(ZP&&ZP.k===k&&ZP.P===S.points)return ZP.f;
+  const t0=+beginn()/1e3,vor=d=>S.cps.reduce((s,c)=>s+(c.d>von+15&&c.d<d?OPT.pause*60:0),0),f=Fahrzeit.rechne(S.points,Core.at,OPT.watt,gewicht(),meinRad().a,OPT.wind&&windPasst()?(d,t)=>windBei(d,t0+t+vor(d)):null,von);ZP={k,P:S.points,f};return f;
+}
+const hhmm=d=>`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,windArt=g=>g>3?`Gegenwind ${Math.round(g)} km/h`:g<-3?`Rückenwind ${Math.round(-g)} km/h`:'kaum Gegenwind';
+const windZeile=()=>{const o=windPlan();if(!o)return'';const d=new Date(o.t0*1e3);return`<p class="windz"><i style="background:#c81e1e"></i>Gegenwind<i style="background:#0a7d3c"></i>Rückenwind<span>${o.d0?'ab jetzt':`Start ${d.getDate()}.${d.getMonth()+1}., ${hhmm(d)}`}</span></p>`};
+const windHier=d=>{const o=windPlan();if(!o||d<o.d0)return'';const w=o.bei(d);return`<p class="klein" style="margin-top:6px">Hier gegen ${hhmm(o.uhr(d))} Uhr${w?`. Wind ${Math.round(w.v)} km/h aus ${HIMMEL(w.r)}, ${windArt(w.g)}`:''}.</p>`};
+// Höhenprofil mit Checkpoints, darunter der Wind als Farbband
+let PROF=null;
+function profil(f,d0,uhrBei,mitW){
+  const N=180,W=358,HO=104,L=Array.from({length:N+1},(_,i)=>Core.at(S.points,T()*i/N).ele);if(!f.hoch)return'';const lo=Math.min(...L),hi=Math.max(...L),sp=Math.max(40,hi-lo),x=d=>(d/T()*W).toFixed(1),y=h=>(HO-6-(h-lo)/sp*(HO-34)).toFixed(1),pf=(a,b)=>{const q=[];for(let i=a;i<=b;i++)q.push(`${x(T()*i/N)} ${y(L[i])}`);return q.join('L')},k=Math.min(N,Math.max(0,Math.round(d0/T()*N))),fl=(a,b,c)=>b>a?`<path d="M${x(T()*a/N)} ${HO}L${pf(a,b)}L${x(T()*b/N)} ${HO}Z" fill="${c}"/>`:'';
+  let band='';if(mitW)for(let i=k;i<N;i+=2){const a=T()*i/N,b=T()*Math.min(N,i+2)/N;band+=`<rect x="${x(a)}" y="${HO+4}" width="${(W*2/N+.3).toFixed(1)}" height="7" fill="${windFarbe((f.geg(b)-f.geg(a))/(b-a))}"/>`}
+  const st=[5,10,20,25,50,100,200].find(s=>T()/1e3/s<=6)||250;let ti='';for(let v=0;v<T()/1e3-st*.35;v+=st)ti+=`<text x="${v?x(v*1e3):0}" y="${HO+26}" text-anchor="${v?'middle':'start'}">${v}</text>`;
+  let vx=-99;const cp=S.cps.map((c,i)=>{const X=+x(c.d),nah=X-vx<17;if(!nah)vx=X;return`<path d="M${X} ${nah?20:18}V${HO}" stroke="#1a1108" stroke-width="1.200" stroke-dasharray="3 3"/>${nah?'':`<circle cx="${X}" cy="10" r="8.500" fill="${c.d<d0?'#d6d2ca':'#ff7a00'}" stroke="#1a1108" stroke-width="1.500"/><text x="${X}" y="14" text-anchor="middle" font-weight="800" font-size="11">${i+1}</text>`}`}).join('');
+  PROF={uhrBei,f,mitW,d0};
+  return`<div class="profil"><svg id="profil" viewBox="0 0 ${W} ${HO+30}" role="img" aria-label="Höhenprofil, ${Math.round(lo)} bis ${Math.round(hi)} Meter">${fl(0,k,'#d6d2ca')}${fl(k,N,'#ffb36b')}<path d="M${pf(0,N)}" fill="none" stroke="#1a1108" stroke-width="1.800" stroke-linejoin="round"/>${cp}${d0?`<path d="M${x(d0)} 0V${HO}" stroke="#0a62e0" stroke-width="3"/>`:''}${band}${ti}<text x="${W}" y="${HO+26}" text-anchor="end">km</text><path id="pz" d="" stroke="#0a62e0" stroke-width="2"/></svg><p id="pt">Höhe ${Math.round(lo)} bis ${Math.round(hi)} m. Tippe ins Profil für Uhrzeit und Wind.</p></div>`;
+}
+const zeigProfil=e=>{const s=e.target.closest?.('#profil');if(!s||!PROF||!S||(e.type==='pointermove'&&!e.pressure))return;const r=s.getBoundingClientRect(),u=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),d=u*T(),a=Math.max(0,d-200),b=Math.min(T(),d+200);$('pz').setAttribute('d',`M${u*358} 0V104`);$('pt').textContent=`km ${km(d)}, ${Math.round(Core.at(S.points,d).ele)} m${d<PROF.d0?', schon gefahren':`, ${PROF.uhrBei(d)} Uhr${PROF.mitW?', '+windArt((PROF.f.geg(b)-PROF.f.geg(a))/(b-a)):''}`}`};
+addEventListener('pointerdown',zeigProfil);addEventListener('pointermove',zeigProfil);
+const GRENZ={watt:[40,600],fahrer:[25,250],pause:[0,600]},sichere=()=>post.push({art:'optionen',wert:{...OPT}});
+addEventListener('change',e=>{const t=e.target,k=t.dataset?.opt;if(t.id==='zdatum'){DATUM=/^\d{4}-\d\d-\d\d$/.test(t.value)?t.value:'';WF='';zeiten()}else if(t.id==='zstart'){WF='';if(/^\d\d:\d\d/.test(t.value))OPT.start=t.value.slice(0,5);post.push({art:'optionen',wert:{...OPT}});zeiten()}
+  else if(t.dataset?.ding){const o=OPT[t.dataset.ding][+t.dataset.i],f=t.dataset.f;if(!o)return;if(f==='kg'){const v=zahl(t.value);if(v>=0&&v<=100)o.kg=Math.round(v*10)/10;else melde('Bitte ein Gewicht zwischen 0 und 100 kg.');t.value=kgT(o.kg)}else if(f==='a')o.a=t.value;else o.n=t.value.trim().slice(0,24)||o.n;sichere();const g=$('summe');if(g)g.textContent=kgT(gewicht())+' kg'}
+  else if(k){const v=Math.round(zahl(t.value)),[a,b]=GRENZ[k];if(v>=a&&v<=b)OPT[k]=v;else melde(`Bitte einen Wert zwischen ${a} und ${b}.`);t.value=OPT[k];post.push({art:'optionen',wert:{...OPT}})}});
+
+// ---------------------------------------------------------------- Optionen
+const merkeOpt=()=>{post.push({art:'optionen',wert:{...OPT}});optionen();if(S){blatt();liste()}};
+function zeigeOptionen(von){OFRAGE='';VON=von||(!$('start').hidden?'start':A.art==='senden'?'senden':'karte');melde('');$('optionen').hidden=false;optionen()}
+const dinge=(k,titel,wort)=>`<h3>${titel}</h3>${OPT[k].map((o,i)=>{const an=k==='gep'?o.an:i===OPT.rnr;return`<div class="ding"><button class="wahl ${k}" data-tu="ding" data-k="${k}" data-i="${i}" role="${k==='gep'?'checkbox':'radio'}" aria-checked="${an}" aria-label="${esc(o.n)}"></button><input data-ding="${k}" data-i="${i}" data-f="n" value="${esc(o.n)}" maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="Name">${k==='raeder'?`<select data-ding="raeder" data-i="${i}" data-f="a" aria-label="Art">${ARTEN.map(([a,t])=>`<option value="${a}" ${a===o.a?'selected':''}>${t}</option>`).join('')}</select>`:''}<input class="kg" data-ding="${k}" data-i="${i}" data-f="kg" inputmode="decimal" enterkeyhint="done" value="${kgT(o.kg)}" aria-label="Kilogramm">kg<button class="zu" data-tu="dingweg" data-k="${k}" data-i="${i}" aria-label="${esc(o.n)} löschen" ${k==='raeder'&&OPT.raeder.length<2?'disabled':''}>${KREUZ(15)}</button></div>`}).join('')}<button class="plus" data-tu="dingneu" data-k="${k}">+ ${wort} hinzufügen</button>`;
+function optionen(){
+  const e=$('optionen');if(e.hidden)return;const c=S?.cps[0],bsp=c?Core.label(S.points,c,0,OPT.km):OPT.km?'Cp1 noch 82Km Hameln':'Hameln',rad=S?S.rad:OPT.rad||'rennrad';
+  const konto=!huelle()?'':`<div class="block"><h2>COROS <em class="${KST.an?'an':''}">${KST.an?'verbunden':'nicht verbunden'}</em></h2>${KST.fehler?`<p class="fehler" role="alert">${esc(KST.fehler)}</p>`:''}${KST.an?'<p>Der Zugangsschlüssel liegt verschlüsselt im Schlüsselbund dieses iPhones. Trennen löscht ihn und sperrt ihn bei COROS.</p><button class="knopf rand" data-tu="trennen">Verbindung trennen</button>':
+    `<p>Du meldest dich auf der Seite von COROS an, dein Passwort bekommt die App nicht. Sie merkt sich nur den Zugangsschlüssel von COROS, verschlüsselt im Schlüsselbund dieses iPhones.</p><button class="knopf" data-tu="verbinden" ${KST.wartet?'disabled':''}>${KST.wartet?'Anmeldung wird geöffnet …':'Mit COROS verbinden'}</button>${KST.safari&&!KST.wartet?'<button class="knopf rand" data-tu="safari">Anmeldung in Safari öffnen</button>':''}`}<p class="fein">COROS gibt den Zugang nur für alle Daten auf einmal frei. Diese App nutzt davon zwei Dinge: deine Routen laden und neue Routen anlegen.</p></div>`;
+  e.innerHTML=`<header><h1>Optionen</h1><button data-tu="optzu">Fertig</button></header><main>${versionHtml()}${offlineHtml()}${konto}<button class="opt" data-tu="km" role="switch" aria-checked="${OPT.km}"><span><b>Kilometer im Namen</b><small>Auf dem DURA: ${esc(bsp)}</small></span><i></i></button>
+<div class="opt"><span><b>Umwege suchen für</b><small>Gilt für neue Punkte neben der Strecke.</small></span></div><div class="drei" role="group" aria-label="Umwege suchen für">${[['rennrad','Rennrad'],['gravel','Gravel'],['touren','Tourenrad']].map(([k,t])=>`<button data-tu="rad" data-k="${k}" aria-pressed="${k===rad}">${t}</button>`).join('')}</div>
+<div class="opt"><span><b>Fahrzeiten</b><small>Werte für die Seite „Zeiten“. Tippe links an, was du fährst und mitnimmst.</small></span><strong id="summe">${kgT(gewicht())} kg</strong></div>
+<button class="opt" data-tu="wind" role="switch" aria-checked="${OPT.wind}"><span><b>Wind einrechnen</b><small>Holt auf der Seite „Zeiten“ die aktuelle Vorhersage für deinen Start.</small></span><i></i></button><div class="werte">${[['watt','Leistung','Watt'],['fahrer','Gewicht Fahrer','kg'],['pause','Pause je Checkpoint','min']].map(([k,t,z])=>`<label>${t}<span><input data-opt="${k}" inputmode="numeric" enterkeyhint="done" value="${OPT[k]}">${z}</span></label>`).join('')}${dinge('raeder','Räder','Rad')}${dinge('gep','Gepäck','Gepäck')}</div>
+<p class="fein">Updates kommen von GitHub (Hansi478/GPX-Finish). Karte und Punkte kommen aus OpenStreetMap über OpenMapTiles und OpenFreeMap, Öffnungszeiten direkt von OpenStreetMap. Umwege sucht das iPhone selbst. Nur die Höhen dazu kommen von BRouter, dorthin gehen die Koordinaten des Umwegs. BRouter hilft auch, wenn das iPhone keinen Weg findet.</p></main>`;
+}
+
+// ---------------------------------------------------------------- Neue Route abgeben
+const paket=()=>window.__r={name:Core.safe(S.title)+'.gpx',titel:S.title,typ:S.fuss?2:1,gpx:Core.edit(S.src,S.points,S.cps,S.title,{km:OPT.km,neu:S.points.some(o=>o.u),typ:S.typNeu?S.type:''})};
+async function teilen(){
+  const r=paket(),f=new File([r.gpx],r.name,{type:'application/gpx+xml'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  if(huelle()){post.push({art:'fertig',name:r.name,gpx:r.gpx});$('fertig').hidden=false;$('fertigText').textContent=`„${S.title}“ ist bereit, mit ${S.cps.length} Checkpoint${S.cps.length===1?'':'s'}${art()?' und als '+art():''}.`;return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.gpx],{type:'application/gpx+xml'}));a.download=r.name;a.click();melde('Gespeichert.');
+}
+window.oeffne=oeffne;
+$('datei').addEventListener('change',async e=>{const f=e.target.files[0];if(f){const t=await f.text();post.push({art:'offen',text:t,name:f.name});oeffne(t,f.name)}e.target.value=''});
+let gr=0;addEventListener('resize',()=>{clearTimeout(gr);gr=setTimeout(()=>{if(innerWidth===B&&Math.abs(innerHeight-H)<2||document.activeElement?.tagName==='INPUT')return;groesse();blatt();if(S&&!angefasst&&!ORT&&B>50&&H>50)Object.assign(V,passe(S.welt));ruhe()},120)});
+visualViewport?.addEventListener('resize',()=>{const t=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.documentElement.style.setProperty('--tast',(t>80?t:0)+'px');if(S)platz()});
+document.fonts?.ready.then(()=>{if(S){ordne();neuMalen()}});if(!huelle())setTimeout(()=>{if(!S&&!huelle())zeigeStart()});
+}

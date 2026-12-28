@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>GPX-Finish</title>
+<style>
+@font-face{font-family:Sofia;src:url(data:font/woff2;base64,%%SCHRIFT%%) format('woff2');font-weight:1 1000}
+%%CSS%%
+</style>
+</head>
+<body>
+<div id="karte"><canvas id="grund"></canvas><canvas id="oben" role="img" aria-label="Karte mit Strecke, Checkpoints und Punkten"></canvas></div>
+<div id="leiste" role="toolbar" aria-label="Punkte ein- und ausblenden"><div id="arten"></div><div id="balken"></div></div>
+<button id="ortung" type="button" aria-label="Meine Position" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500 3.500 10.500l7.500 2.500 2.500 7.500Z" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/></svg></button>
+<button id="rad" type="button" data-tu="optionen" aria-label="Optionen"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 8h9M19 8h3M4 18h3M13 18h9" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="16" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2.600"/><circle cx="10" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.600"/></svg></button>
+<button id="hier" type="button" data-tu="hierladen" hidden>Punkte hier laden</button>
+<div id="quelle">© OpenStreetMap, OpenMapTiles, OpenFreeMap</div>
+<section id="blatt" aria-label="Tour"></section>
+<section id="liste" class="seite" aria-label="Checkpoints" hidden></section>
+<section id="zeiten" class="seite" aria-label="Fahrzeiten" hidden></section>
+<section id="optionen" class="seite" aria-label="Optionen" hidden></section>
+<div id="meldung" role="status" hidden></div>
+<section id="fertig" hidden><div><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M54 58C50 34 34 18 10 12M10 12l18-4M10 12l10 16" fill="none" stroke="#1a1108" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Tippe jetzt oben links auf „Close“</h1><p>Dann öffnet sich das Teilen-Menü mit WhatsApp, Dateien, COROS und deinen anderen Apps.</p><p id="fertigText" style="margin-top:14px"></p></div><div class="reihe"><button class="knopf" data-tu="zurueck">Weiter bearbeiten</button></div></section>
+<section id="start" class="seite" aria-label="Route wählen"></section>
+<input type="file" id="datei" tabindex="-1" aria-label="GPX-Datei wählen">
+<script>
+%%MVT%%
+</script>
+<script>
+%%KERN%%
+</script>
+<script>
+%%WEGE%%
+</script>
+<script>
+%%ZEITEN%%
+</script>
+<script>
+%%FAHRZEIT%%
+</script>
+<script>
+%%KACHEL%%
+</script>
+<script>
+%%APP%%
+</script>
+</body>
+</html>
