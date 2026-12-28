@@ -324,7 +324,7 @@ async function erledige(o) {
 const leeren = async () => { for (const o of JSON.parse(await js("JSON.stringify(window.__post.splice(0))")) || []) await erledige(o); };
 
 // ---------------------------------------------------------------- Updates von GitHub
-// version.json nennt die neueste Fassung und ihre Prüfsumme; geladen wird die unveränderliche Fassung unter ihrem Namen (v0.0.2 …)
+// version.json nennt die neueste Fassung und ihre Prüfsumme; geladen wird genau der Speicherstand (Commit), der dort steht
 const HERKUNFT = "https://raw.githubusercontent.com/Hansi478/GPX-Finish/";
 const neuer = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
 let updateLaeuft = false, geladen = "";
@@ -341,11 +341,12 @@ async function update(tu) {
   try {
     const n = JSON.parse(await hole("main/version.json?t=" + Date.now(), 12)), neu = String(n.neu || "").slice(0, 300);
     if (!/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(n.version)) throw Error("Version");
+    if (!/^[0-9a-f]{40}$/.test(n.stand)) throw Error("Stand");
     if (geladen && !neuer(n.version, geladen)) return await sag({ stand: "geladen", version: geladen, neu });
     if (!neuer(n.version, VERSION)) return await sag({ stand: "aktuell" });
     if (tu !== "lade" && lies("optionen").auto === false) return await sag({ stand: "da", version: n.version, neu });
     await sag({ stand: "laedt", version: n.version });
-    const code = JSON.parse(await hole("v" + n.version + "/GPX-Finish.scriptable", 60)).script;
+    const code = JSON.parse(await hole(n.stand + "/GPX-Finish.scriptable", 60)).script;
     // Nur eine vollständige, unveränderte und lesbare Fassung übernehmen
     if (sha256(unescape(encodeURIComponent(code))) !== n.sha256 || !code.includes('const VERSION = "' + n.version + '"')) throw Error("Prüfsumme");
     new (Object.getPrototypeOf(async function () {}).constructor)(code);

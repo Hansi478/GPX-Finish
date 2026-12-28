@@ -37,19 +37,14 @@ Neu bauen:
 
     python3 bau.py
 
-Das schreibt `GPX-Finish.scriptable` und `version.json` neu.
+Das schreibt `GPX-Finish.scriptable` neu.
 
 ## Neue Version herausgeben
 
 1. Nummer in `quelle/version.txt` erhöhen und in `quelle/neu.txt` kurz schreiben, was neu ist.
-2. `python3 bau.py`
-3. Hochladen, zuerst mit dem Tag `v<Nummer>`, dann `main`:
+2. `python3 freigeben.py`
 
-       git add -A && git commit -m "Version 0.0.2"
-       git tag v0.0.2
-       git push origin v0.0.2 && git push origin main
-
-Die App lädt immer den Stand des Tags und übernimmt ihn nur, wenn die Prüfsumme aus `version.json` stimmt.
+Das baut die App, lädt sie hoch und trägt den Speicherstand mit Prüfsumme in `version.json` ein. Die App lädt genau diesen Stand und übernimmt ihn nur, wenn die Prüfsumme stimmt.
 
 ## Zugangsdaten
 
