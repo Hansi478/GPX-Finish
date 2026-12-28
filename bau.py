@@ -15,7 +15,7 @@ kopf="""// Variables used by Scriptable.
 
 """
 V=r('version.txt').strip()
-code=kopf+r('huelle.js').replace('%%VERSION%%',V).replace('%%SHA%%',r('sha.js')).replace('%%HTML%%',json.dumps(h,ensure_ascii=False).replace('\u2028','\\u2028').replace('\u2029','\\u2029'))
+code=kopf+r('huelle.js').replace('%%VERSION%%',V).replace('%%SHA%%',r('sha.js')).replace('%%BILD%%',base64.b64encode(open(Q+'logo.png','rb').read()).decode()).replace('%%HTML%%',json.dumps(h,ensure_ascii=False).replace('\u2028','\\u2028').replace('\u2029','\\u2029'))
 open(os.path.join(HIER,'GPX-Finish.scriptable'),'w',encoding='utf-8').write(json.dumps({"always_run_in_app":True,"icon":{"color":"orange","glyph":"bicycle"},"name":"GPX-Finish","script":code,"share_sheet_inputs":["file-url"]},ensure_ascii=False,indent=2))
 print('App',len(code.encode())//1024,'KB')
 

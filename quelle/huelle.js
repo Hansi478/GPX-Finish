@@ -4,14 +4,17 @@
 const HTML = %%HTML%%;
 const SEITE = "https://gpx-finish.invalid/";
 const VERSION = "%%VERSION%%";
+const BILD = "%%BILD%%"; // Logo als PNG
+// Als Widget zeigt das Skript nur das Logo und fasst weder Daten noch Netz an
+const imWidget = typeof config !== "undefined" && !!config.runsInWidget;
 
 // ---------------------------------------------------------------- Ablage auf dem iPhone
 const fm = FileManager.local();
 let ordner = fm.joinPath(fm.libraryDirectory(), "GPX-Finish");
 // Daten aus der Zeit vor der Umbenennung einmalig übernehmen; klappt das nicht, am alten Ort weiterarbeiten
 const FRUEHER = "DURA Karte", ordnerAlt = fm.joinPath(fm.libraryDirectory(), FRUEHER);
-if (!fm.fileExists(ordner) && fm.fileExists(ordnerAlt)) try { fm.move(ordnerAlt, ordner); } catch (e) { ordner = ordnerAlt; }
-if (!fm.fileExists(ordner)) fm.createDirectory(ordner, true);
+if (!imWidget && !fm.fileExists(ordner) && fm.fileExists(ordnerAlt)) try { fm.move(ordnerAlt, ordner); } catch (e) { ordner = ordnerAlt; }
+if (!imWidget && !fm.fileExists(ordner)) fm.createDirectory(ordner, true);
 const pfad = id => fm.joinPath(ordner, String(id).replace(/[^\w-]/g, "") + ".json");
 function lies(id) { try { return JSON.parse(fm.readString(pfad(id))) || {}; } catch (e) { return {}; } }
 function merke(id, neu) { try { fm.writeString(pfad(id), JSON.stringify(Object.assign(lies(id), neu))); } catch (e) {} }
@@ -30,7 +33,7 @@ async function hinweis(titel, text) {
 }
 
 // ---------------------------------------------------------------- Das Fenster mit der App
-const web = new WebView();
+const web = imWidget ? null : new WebView();
 let offen = true, fremd = true, route = null, ergebnis = null, ortAn = false, ortLaeuft = false;
 // Befehle an die Seite laufen immer nacheinander und nie auf der Anmeldeseite von COROS
 let kette = Promise.resolve();
@@ -73,8 +76,8 @@ async function ortung() {
 // ---------------------------------------------------------------- COROS: Anmeldung und Zugriff nach der Entwickler-Anleitung von COROS
 const START = "https://mcp.coros.com", RUECK = "http://127.0.0.1:43123/callback", UMFANG = "openid offline_access mcp.tools", FACH = "GPX-Finish COROS", FACH_ALT = FRUEHER + " COROS";
 let konto = null, bereit = false, nr = 0, zuletzt = [];
-try { if (!Keychain.contains(FACH) && Keychain.contains(FACH_ALT)) { Keychain.set(FACH, Keychain.get(FACH_ALT)); Keychain.remove(FACH_ALT); } } catch (e) {}
-try { if (Keychain.contains(FACH)) konto = JSON.parse(Keychain.get(FACH)); } catch (e) {}
+if (!imWidget) try { if (!Keychain.contains(FACH) && Keychain.contains(FACH_ALT)) { Keychain.set(FACH, Keychain.get(FACH_ALT)); Keychain.remove(FACH_ALT); } } catch (e) {}
+if (!imWidget) try { if (Keychain.contains(FACH)) konto = JSON.parse(Keychain.get(FACH)); } catch (e) {}
 function merkeKonto(k) { konto = k; bereit = false; if (k) Keychain.set(FACH, JSON.stringify(k)); else if (Keychain.contains(FACH)) Keychain.remove(FACH); }
 const formular = o => Object.entries(o).map(([k, v]) => encodeURIComponent(k) + "=" + encodeURIComponent(v)).join("&");
 const vonCoros = u => { if (!/^https:\/\/([\w-]+\.)*coros\.com(\/|$)/.test(String(u))) throw Error("COROS hat eine unerwartete Adresse genannt."); return String(u); };
@@ -321,6 +324,11 @@ async function erledige(o) {
   else if (o.art === "ort") { ortAn = !!o.an; if (ortAn) ortung(); }
   else if (o.art === "offline") await offline(o);
   else if (o.art === "update") update(o.tu);
+  else if (o.art === "logo") {
+    let gut = true;
+    try { await Photos.save(Image.fromData(Data.fromBase64String(BILD))); } catch (e) { gut = false; }
+    await ruf("logoFertig", gut).catch(() => {});
+  }
   else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
   else if (o.art === "fertig") ergebnis = { name: o.name, gpx: o.gpx };
 }
@@ -365,6 +373,29 @@ async function update(tu) {
   finally { updateLaeuft = false; }
 }
 
+// ---------------------------------------------------------------- Widget: das Logo, Antippen öffnet die App
+function widget() {
+  const w = new ListWidget(), art = config.widgetFamily || "small";
+  let ziel = "";
+  try { ziel = URLScheme.forRunningScript(); } catch (e) {}
+  w.url = ziel || "scriptable:///run/" + encodeURIComponent(Script.name());
+  w.setPadding(0, 0, 0, 0);
+  if (art === "accessoryInline") w.addText("GPX-Finish");
+  else if (/^accessory/.test(art)) { // Sperrbildschirm: dort zeigt iOS nur eine Farbe, also ein einfaches Rad
+    w.addAccessoryWidgetBackground = true;
+    const i = w.addImage(SFSymbol.named("bicycle").image);
+    i.imageSize = new Size(38, 38); i.centerAlignImage();
+  } else {
+    const n = 510, z = new DrawContext();
+    z.size = new Size(n, n); z.respectScreenScale = false; z.opaque = true;
+    z.drawImageInRect(Image.fromData(Data.fromBase64String(BILD)), new Rect(0, 0, n, n));
+    const bild = z.getImage();
+    if (art === "small" || art === "large") w.backgroundImage = bild;
+    else { w.backgroundColor = new Color("#ff7a00"); const i = w.addImage(bild); i.imageSize = new Size(140, 140); i.cornerRadius = 28; i.centerAlignImage(); }
+  }
+  Script.setWidget(w);
+}
+
 // ---------------------------------------------------------------- Ablauf
 async function main() {
   let p = (args.fileURLs || [])[0];
@@ -389,5 +420,5 @@ async function main() {
   try { await ShareSheet.present(["file://" + encodeURI(ziel)]); }
   catch (e) { await DocumentPicker.exportString(ergebnis.gpx, ergebnis.name); }
 }
-await main();
+if (imWidget) widget(); else await main();
 Script.complete();

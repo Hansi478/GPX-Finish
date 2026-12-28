@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/schriftzug-dunkel.svg">
+  <img src="logo/schriftzug.svg" alt="GPX-Finish" width="480">
+</picture>
+
 # GPX-Finish
 
 iPhone-App für Scriptable: lädt eine Route, verwaltet Checkpoints und gibt sie als neue Route an COROS (DURA) oder als GPX weiter.
@@ -9,6 +14,11 @@ iPhone-App für Scriptable: lädt eine Route, verwaltet Checkpoints und gibt sie
 3. Ein älteres Skript dieser App in Scriptable löschen. Gespeicherte Checkpoints und Offline-Karten bleiben erhalten.
 
 Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier eine neuere Version liegt. Abschalten lässt sich das in den Optionen.
+
+## Logo auf den Home-Bildschirm
+
+- **Symbol:** In den Optionen „Logo in Fotos sichern“ antippen. In „Kurzbefehle“ einen Kurzbefehl anlegen, der GPX-Finish in Scriptable ausführt, und bei „Zum Home-Bildschirm“ das Foto als Symbol wählen.
+- **Widget:** Ein kleines Scriptable-Widget hinzufügen und dort das Skript GPX-Finish wählen. Antippen öffnet die App.
 
 ## Was die App kann
 
