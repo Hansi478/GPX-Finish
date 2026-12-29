@@ -298,6 +298,28 @@ async function offline(o) {
   }
 }
 
+// ---------------------------------------------------------------- Route aus der Zwischenablage: GPX-Text oder Link auf eine GPX-Datei
+async function ausAblage() {
+  const ist = s => /<([\w-]+:)?gpx[\s>]/.test(s || "");
+  try {
+    const t = String(Pasteboard.pasteString() || "").trim();
+    let text = t, name = "Route.gpx";
+    if (!ist(t)) {
+      const u = (t.match(/https:\/\/[^\s"'<>]+/i) || [])[0];
+      if (!u) throw Error(/^http:/i.test(t) ? "Dieser Link ist nicht verschlüsselt (http). Lade die GPX-Datei in Safari und öffne sie über „GPX-Datei“." : "In der Zwischenablage ist keine Route. Kopiere den Inhalt einer GPX-Datei oder einen Link auf eine GPX-Datei.");
+      if (/^https:\/\/([\w-]+\.)*komoot\.\w+\//i.test(u)) throw Error("Komoot gibt Touren nicht über einen Link heraus. Öffne sie über COROS oder exportiere sie in Komoot als GPX-Datei.");
+      const r = new Request(u); r.timeoutInterval = 45;
+      try { text = await r.loadString(); } catch (e) { throw Error("Der Link lädt nicht. Prüfe das Internet und versuche es noch einmal."); }
+      if ((r.response || {}).statusCode >= 400) throw Error("Unter dem Link gibt es keine Datei (Fehler " + r.response.statusCode + ").");
+      if (!ist(text)) throw Error("Der Link führt nicht direkt zu einer GPX-Datei. Lade sie in Safari und öffne sie über „GPX-Datei“.");
+      const n = u.split(/[?#]/)[0].split("/").pop();
+      if (/\.gpx$/i.test(n)) try { name = decodeURIComponent(n); } catch (e) { name = n; }
+    }
+    route = { text, name, o: { ablage: true } };
+    await ruf("oeffne", route.text, route.name, route.o);
+  } catch (e) { await ruf("ablage", { fehler: String((e && e.message) || e) }).catch(() => {}); }
+}
+
 // ---------------------------------------------------------------- Nachrichten der Seite
 let corosKette = Promise.resolve();
 async function erledige(o) {
@@ -312,10 +334,11 @@ async function erledige(o) {
     // Gespeicherte Punkte sofort zeigen, die Karte kommt Paket für Paket nach
     const sofort = f && (g.punkte || []).length && g.faehren;
     if (f && !sofort) await teile();
-    await ruf("gemerkt", { id: o.id, stand: g.stand || null, strecke: g.strecke || null, punkte: g.punkte || [], orte: g.orte || [], faehren: g.faehren || null, info: g.info || {}, wind: g.wind || null, mehr: g.mehr || [], alt: f ? !g.punkte : !g.zeit || Date.now() - g.zeit > 30 * 86400000 });
+    await ruf("gemerkt", { id: o.id, stand: g.stand || null, strecke: g.strecke || null, punkte: g.punkte || [], orte: g.orte || [], faehren: g.faehren || null, info: g.info || {}, wind: g.wind || null, belag: g.belag || null, mehr: g.mehr || [], alt: f ? !g.punkte : !g.zeit || Date.now() - g.zeit > 30 * 86400000 });
     if (sofort) { await teile(); await ruf("offDa"); }
   } else if (o.art === "stand") merke(o.id, "strecke" in o ? { stand: o.wert, strecke: o.strecke } : { stand: o.wert });
   else if (o.art === "lege") merke(o.id, Object.assign({ punkte: o.punkte, orte: o.orte, faehren: o.faehren || [], mehr: o.mehr || [] }, o.mehr ? {} : { zeit: Date.now() }));
+  else if (o.art === "belag") merke(o.id, { belag: o.wert });
   else if (o.art === "wind") merke(o.id, { wind: o.wert });
   else if (o.art === "info") merke(o.id, { info: o.wert });
   else if (o.art === "url") { if (/^(https?:\/\/|tel:\+?[\d-]+$)/.test(o.url)) Safari.open(o.url); }
@@ -324,6 +347,7 @@ async function erledige(o) {
   else if (o.art === "ort") { ortAn = !!o.an; if (ortAn) ortung(); }
   else if (o.art === "offline") await offline(o);
   else if (o.art === "update") update(o.tu);
+  else if (o.art === "ablage") ausAblage();
   else if (o.art === "logo") {
     let gut = true;
     try { await Photos.save(Image.fromData(Data.fromBase64String(BILD))); } catch (e) { gut = false; }

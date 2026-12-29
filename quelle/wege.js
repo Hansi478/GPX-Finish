@@ -3,11 +3,11 @@ const Wege=(()=>{
 const N=16384*4096,nx=l=>(l+180)/360*N,ny=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*N,lo=x=>x/N*360-180,la=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/N)))*180/Math.PI;
 // Aufwand je Meter: Straße 1, Schlechteres mehr, Verbotenes unendlich
 function aufwand(s,rad){
-  const r=rad==='rennrad'?0:rad==='gravel'?2:1,w=(...a)=>a[r],un=s.f==='unpaved',frei=/^(yes|designated|official)$/.test(s.b||'');let k;
+  const r=rad==='rennrad'?0:rad==='gravel'||rad==='mtb'?2:1,berg=rad==='mtb',w=(...a)=>a[r],un=s.f==='unpaved',frei=/^(yes|designated|official)$/.test(s.b||'');let k;
   if(s.k==='ferry')return s.a==='no'||s.a==='private'?Infinity:6;if(/motorway|construction|rail|aerialway|raceway|pier/.test(s.k)||s.u==='steps'||s.u==='corridor'||s.u==='platform')return Infinity;
   if(s.k==='trunk')k=5;else if(s.k==='primary')k=w(1.8,2,2.2);else if(s.k==='secondary')k=w(1.3,1.5,1.6);else if(s.k==='tertiary')k=1.1;else if(s.k==='minor')k=1;else if(s.k==='service')k=1.15;
   else if(s.k==='track')k=s.f==='paved'?1.15:un?w(5,1.8,1.05):w(3.5,1.6,1.05);
-  else if(s.k==='path')k=s.u==='cycleway'?1:s.u==='pedestrian'?1.6:frei?w(un?3:1.3,1.2,1.05):s.u==='footway'?w(3,2.5,2.5):s.u==='bridleway'?8:w(5,2.5,1.6);
+  else if(s.k==='path')k=s.u==='cycleway'?1:s.u==='pedestrian'?1.6:frei?w(un?3:1.3,1.2,1.05):s.u==='footway'?w(3,2.5,2.5):s.u==='bridleway'?(berg?2:8):berg?1.15:w(5,2.5,1.6);
   else if(s.k==='busway'||s.k==='bus_guideway')k=4;else return Infinity;
   if(un&&s.k!=='track'&&s.k!=='path')k*=w(2.2,1.3,1);if(s.b==='no'){if(s.k==='trunk')return Infinity;k=Math.max(k,2)*2}if(s.a==='no'||s.a==='private')k*=15;return k;
 }

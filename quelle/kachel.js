@@ -56,6 +56,21 @@ async function netz(la0,lo0,la1,lo1){
   const n=16384,J=[];for(let x=Math.floor(nx(lo0)*n);x<=Math.floor(nx(lo1)*n);x++)for(let y=Math.floor(ny(la1)*n);y<=Math.floor(ny(la0)*n);y++)J.push(STR.get(x+'/'+y)||hole(14,x,y,true).then(T=>strassen(T,x,y)).catch(()=>null));
   const L=await Promise.all(J),A=L.filter(Boolean);if(!A.length)throw Error('Karte');const E=A.flat();E.lueckig=A.length<L.length;return E;
 }
+// Untergrund alle 50 m der Strecke: b befestigt, u unbefestigt, - unbekannt. Fehlt die Angabe, entscheidet die Art des Wegs
+const grundVon=s=>s.f==='paved'?'b':s.f==='unpaved'?'u':/^(primary|secondary|tertiary|trunk|minor|motorway|busway)$/.test(s.k)||s.k==='path'&&/^(cycleway|pedestrian)$/.test(s.u||'')?'b':s.k==='track'||s.k==='path'&&/^(path|bridleway)$/.test(s.u||'')?'u':'-';
+async function untergrund(P,at,stopp){
+  const E=16384*4096,T=P[P.length-1].d,n=Math.max(1,Math.round(T/50)),s=T/n,me=40075016.7*Math.cos(P[P.length>>1].lat*Math.PI/180)/E,Z=64/me,M=[],cel=new Map(),W=18/me;
+  for(let i=0;i<n;i++){const a=at(P,i*s),b=at(P,(i+1)*s),m=at(P,(i+.5)*s),o={x:nx(m.lon)*E,y:ny(m.lat)*E,w:Math.atan2((ny(b.lat)-ny(a.lat)),nx(b.lon)-nx(a.lon)),v:1e9,g:'-',fa:0};M.push(o);const cx=Math.floor(o.x/Z),cy=Math.floor(o.y/Z);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const q=x+'/'+y;cel.has(q)?cel.get(q).push(o):cel.set(q,[o])}}
+  const L=entlang(P,40);let fehlt=0,zahl=0;
+  await Promise.all(L.map(async([x,y])=>{let A;try{A=STR.get(x+'/'+y)||await hole(14,x,y,false).then(T=>strassen(T,x,y))}catch(e){fehlt++;return}
+    if(++zahl%12===0)await new Promise(r=>setTimeout(r));if(stopp?.())return;
+    for(const s of A){const g=grundVon(s);if(/rail|aerialway|construction/.test(s.k))continue;for(let j=2;j<s.L.length;j+=2){const a=s.L[j-2],b=s.L[j-1],c=s.L[j],d=s.L[j+1],dx=c-a,dy=d-b,l=dx*dx+dy*dy;if(!l)continue;const st=Math.max(1,Math.ceil(Math.sqrt(l)/Z)),da=new Set();
+      for(let t=0;t<=st;t++){const O=cel.get(Math.floor((a+dx*t/st)/Z)+'/'+Math.floor((b+dy*t/st)/Z));if(!O)continue;for(const o of O){if(da.has(o))continue;da.add(o);const u=Math.max(0,Math.min(1,((o.x-a)*dx+(o.y-b)*dy)/l)),e=Math.hypot(a+u*dx-o.x,b+u*dy-o.y);if(e>W)continue;
+        // Querende Wege zählen kaum, der Weg in Fahrtrichtung gewinnt
+        const v=e+Math.abs(Math.sin(Math.atan2(dy,dx)-o.w))*30/me;if(v<o.v){o.v=v;o.g=s.k==='ferry'?'-':g}}}}}
+  }));
+  return stopp?.()?null:{text:M.map(o=>o.g).join(''),fehlt};
+}
 const lager=new Map(),fehl=new Map();let neu=()=>{},nochmal=0;
 function kachel(z,x,y){
   const k=z+'/'+x+'/'+y;let t=lager.get(k);if(t){lager.delete(k);lager.set(k,t);return t}
@@ -122,5 +137,5 @@ async function sammle(L,P,weite,melde,stopp){
   return{faehren,punkte:E,orte:O.map(({n,k,la,lo})=>({n,k,la,lo})),fehler,kacheln:L.length};
 }
 const frisch=()=>{fehl.clear();for(const[q,v]of lager)if(!v.da)lager.delete(q)};
-return{OFF,roh,schlank,frisch,zeichne,punkte,sammle,entlang,netz,lote:(P,A)=>{const l=lotsen(P);for(const p of A)[p.ab,p.m]=l(p)},nx,ny,lo,la,wenn:f=>{neu=f},ART};
+return{OFF,untergrund,roh,schlank,frisch,zeichne,punkte,sammle,entlang,netz,lote:(P,A)=>{const l=lotsen(P);for(const p of A)[p.ab,p.m]=l(p)},nx,ny,lo,la,wenn:f=>{neu=f},ART};
 })();

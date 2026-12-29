@@ -44,8 +44,8 @@ function place(p,wpts){
     let hit=list.find(x=>x.d>last+200)||list[0];
     if(!hit){if(best.off<=1000)hit=best;else{far.push(w.name||'ohne Namen');continue}}
     if(hit.d<300)continue;
-    if(len-hit.d<300){finish=w.name||finish;continue}
-    cps.push({name:w.name,d:hit.d,lat:w.lat,lon:w.lon,sym:w.sym});last=hit.d;
+    if(len-hit.d<300){finish=rein(w.name)||finish;continue}
+    cps.push({name:rein(w.name),roh:w.name,d:hit.d,lat:w.lat,lon:w.lon,sym:w.sym});last=hit.d;
   }
   return{cps:tidy(cps),finish,far};
 }
@@ -53,7 +53,7 @@ function tidy(cps,gap=200){
   const out=[];
   for(const c of [...cps].sort((a,b)=>a.d-b.d)){
     const l=out[out.length-1];
-    if(l&&c.d-l.d<gap){if(c.name&&!l.name.split(' / ').includes(c.name))l.name=l.name?l.name+' / '+c.name:c.name}
+    if(l&&c.d-l.d<gap){for(const f of['name','roh'])if(c[f]&&!(l[f]||'').split(' / ').includes(c[f]))l[f]=l[f]?l[f]+' / '+c[f]:c[f]}
     else out.push({...c});
   }
   return out;
@@ -78,6 +78,18 @@ function parse(text){
   return{name:kid(all('trk')[0],'name')||kid(all('rte')[0],'name')||kid(all('metadata')[0],'name'),points:p,src:text,type:kid(all('trk')[0],'type'),cues:w.length-wp.length,...place(p,wp)};
 }
 const safe=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Tour';
+// Nummern und Kilometerangaben, die schon im Namen stehen, fallen weg; die App schreibt sie neu
+const KM='\\d{1,4}(?:[.,]\\d+)?\\s*(?:km|kilometer)(?![\\p{L}\\d/])',TR='[\\s:|,;.–—-]*',RAUS=[
+  [`^(.*\\S)\\s+(?:bis zum |bis )?ziel\\s+(?:noch\\s+)?${KM}$`,'$1'],
+  [`${TR}[([]?\\bnoch:?\\s*${KM}(?:\\s+bis\\s+(?:zum\\s+)?ziel)?[)\\]]?${TR}`,' '],
+  [`^(?:cp|checkpoint)\\.?\\s*\\d{1,3}(?=[\\s:|,;.–—-])${TR}(?=\\S)`,''],
+  [`^[([]?${KM}[)\\]]?${TR}`,''],[`${TR}[([]?${KM}[)\\]]?$`,''],
+  [`^[([]?km\\s*\\d{1,4}(?:[.,]\\d+)?(?![\\d\\p{L}])[)\\]]?${TR}`,''],[`${TR}[([]?\\bkm\\s*\\d{1,4}(?:[.,]\\d+)?[)\\]]?$`,'']].map(([r,z])=>[new RegExp(r,'iu'),z]);
+function rein(n){
+  const T=[];
+  for(let t of String(n).split(' / ')){let v;do{v=t;for(const[r,z]of RAUS)t=t.replace(r,z).trim()}while(t!==v);if(t&&!T.includes(t))T.push(t)}
+  return T.join(' / ');
+}
 // Nur der Ortsname: Nummern und alte Restangaben fallen weg, lange Namen werden gekürzt
 function short(n){
   n=String(n).trim().replace(/^Cp\d+ noch \d+\s*Km\s*/i,'').replace(/\s*Ziel noch \d+$/,'').replace(/^(nr|cp|checkpoint)\.?\s*\d*$/i,'').trim();
@@ -162,5 +174,5 @@ function ausNetz(p,e,z,m,w){
   if(e.an!=null)return{an:e.an,rest:e.rest};const H=e.hin,r=umweg(p,[...H].reverse().concat(H.slice(1)),H[0],m,w,true);if(!r)return null;if(!r.hin)return{...r,rest:e.rest};
   delete r.durch;r.rest=e.rest;if(e.durch){const d=umweg(p,[...e.durch[0]].reverse().concat(e.durch[1].slice(1)),H[0],m,w,true)?.durch;if(d&&d.mehr<r.hin.mehr-50)r.durch=d}return r;
 }
-return{measure,total,at,passes,place,tidy,legs,parse,esc,safe,short,label,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
+return{measure,total,at,passes,place,tidy,legs,parse,esc,safe,rein,short,label,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
 })();
