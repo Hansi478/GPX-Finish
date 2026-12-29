@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "neu": "Web-App für iPhone, Android und PC. Optionen, Checkpoints und COROS-Zugang lassen sich sichern. Öffnungszeiten kommen aus einer neuen Quelle.",
-  "stand": "0a58ec65f75cda5b0a0e2562611d4b8051f65653",
-  "sha256": "xPFHJaRWsCsqhclajTT8re-Dj1BekKIPt47ZigW__6w"
+  "version": "0.1.1",
+  "neu": "Gepäck für jedes Rad einzeln, Routen aus der App löschen, Sicherung in deine Cloud und Strecken teilen. Behoben: Wetter und Wind laden jetzt auch bei Touren über 270 km.",
+  "stand": "f90d6ade3b8b6631f1c63c809fbf8764b60430c8",
+  "sha256": "dIGN5AoRmWfA0fIYjDi22TGpBWULGjyDyHP0uDD3jr0"
 }
