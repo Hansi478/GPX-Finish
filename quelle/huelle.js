@@ -19,6 +19,9 @@ const pfad = id => fm.joinPath(ordner, String(id).replace(/[^\w-]/g, "") + ".jso
 function lies(id) { try { return JSON.parse(fm.readString(pfad(id))) || {}; } catch (e) { return {}; } }
 function merke(id, neu) { try { fm.writeString(pfad(id), JSON.stringify(Object.assign(lies(id), neu))); } catch (e) {} }
 
+// Dateien im Ordner, die keine Strecke sind
+const SONST = /^(optionen|offline|anmeldung|konto)$/;
+
 const uhren = new Set();
 const warte = ms => new Promise(r => { const u = Timer.schedule(ms, false, () => { uhren.delete(u); r(); }); uhren.add(u); });
 // Bricht ab, wenn ein Aufruf nie antwortet
@@ -355,6 +358,27 @@ async function erledige(o) {
   }
   else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
   else if (o.art === "fertig") ergebnis = { name: o.name, gpx: o.gpx };
+  else if (o.art === "sichern") {
+    const strecken = {};
+    for (const n of fm.listContents(ordner)) {
+      if (!/\.json$/.test(n) || SONST.test(n.slice(0, -5))) continue;
+      const g = lies(n.slice(0, -5));
+      if (g.stand) strecken[n.slice(0, -5)] = Object.assign({ stand: g.stand }, "strecke" in g ? { strecke: g.strecke } : {});
+    }
+    await ruf("sicherung", { optionen: lies("optionen"), konto, strecken });
+  } else if (o.art === "zurueckspielen") {
+    let n = 0;
+    try {
+      const { optionen, konto: k, strecken } = o.daten;
+      if (k) [k.mcp, k.token].forEach(vonCoros);
+      fm.writeString(pfad("optionen"), JSON.stringify(Object(optionen)));
+      merkeKonto(k || null); merke("anmeldung", { offen: 0 });
+      for (const [id, v] of Object.entries(strecken || {})) if (v && v.stand && !SONST.test(id)) { fm.writeString(pfad(id), JSON.stringify(Object.assign(lies(id), { stand: v.stand, strecke: v.strecke || null }))); n++; }
+      route = null;
+      await zeige();
+    } catch (e) { n = -1; }
+    await ruf("sichFertig", n).catch(() => {});
+  }
 }
 const leeren = async () => { for (const o of JSON.parse(await js("JSON.stringify(window.__post.splice(0))")) || []) await erledige(o); };
 

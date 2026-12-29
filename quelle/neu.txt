@@ -1,1 +1,1 @@
-Kürzere Checkpoint-Namen, zum Beispiel Cp1 +82Km Hamburg.
+Web-App für iPhone, Android und PC. Optionen, Checkpoints und COROS-Zugang lassen sich sichern. Öffnungszeiten kommen aus einer neuen Quelle.

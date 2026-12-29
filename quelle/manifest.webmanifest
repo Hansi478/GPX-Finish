@@ -1,0 +1,28 @@
+{
+  "name": "GPX-Finish",
+  "short_name": "GPX-Finish",
+  "description": "Checkpoints in GPX-Routen setzen und an COROS senden",
+  "lang": "de",
+  "id": "/GPX-Finish/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#ff7a00",
+  "background_color": "#ff7a00",
+  "icons": [
+    { "src": "logo/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "logo/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "logo/app-rund-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./teilen",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "name",
+      "text": "text",
+      "url": "link",
+      "files": [{ "name": "datei", "accept": ["application/gpx+xml", "application/gpx", "application/xml", "text/xml", "application/octet-stream", ".gpx"] }]
+    }
+  }
+}

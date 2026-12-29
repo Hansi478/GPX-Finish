@@ -19,4 +19,7 @@ code=kopf+r('huelle.js').replace('%%VERSION%%',V).replace('%%SHA%%',r('sha.js'))
 open(os.path.join(HIER,'GPX-Finish.scriptable'),'w',encoding='utf-8').write(json.dumps({"always_run_in_app":True,"icon":{"color":"orange","glyph":"bicycle"},"name":"GPX-Finish","script":code,"share_sheet_inputs":["file-url"]},ensure_ascii=False,indent=2))
 print('App',len(code.encode())//1024,'KB')
 
+# Web-App für GitHub Pages: index.html, sw.js und Manifest im Hauptordner
+from netzbau import netz
+netz(h,r,HIER,os.path.join(HIER,'logo'))
 print('Version',V)

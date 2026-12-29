@@ -76,7 +76,7 @@ input::placeholder{color:#6b6257;font-weight:600}
 #meldung span{flex:1}#meldung button{flex:none;height:44px;padding:0 14px;border-radius:7px;background:#fff;color:#000;font-weight:700}
 #fertig{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + var(--os)) 20px calc(24px + var(--us));background:var(--o)}
 #fertig h1{margin:14px 0 10px;font-size:34px;line-height:38px;white-space:normal}#fertig p{max-width:34ch;font-size:19px;line-height:27px;font-weight:600}
-#start label.knopf{display:flex;align-items:center;justify-content:center}#datei{position:fixed;left:0;top:0;opacity:0;width:1px;height:1px;pointer-events:none}
+#start label.knopf{display:flex;align-items:center;justify-content:center}#datei,#sidatei{position:fixed;left:0;top:0;opacity:0;width:1px;height:1px;pointer-events:none}
 .ruck{flex:none;align-self:center;width:40px;height:44px;margin:0 -10px 0 -12px}.ruck svg{display:block;margin:0 auto}.kopf>div{flex:1}.kopf p{font-weight:600;line-height:20px}
 .zweier,.breit{height:58px;line-height:21px}.knopf small{display:block;font-size:14px;line-height:17px;font-weight:600}.breit{background:#fff;color:#000}.zweier+.zweier{margin-left:0}.knopf:disabled{opacity:.6}
 .feld{display:block;margin-top:6px;font-size:15px;font-weight:600}.feld input{margin-top:3px}.fein{margin-top:10px;font-size:14px;line-height:18px;font-weight:500}
@@ -113,3 +113,19 @@ input::placeholder{color:#6b6257;font-weight:600}
 .wzeile{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:2px}.wtx{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.wpf,.wet{flex:none}.windz .wpf:nth-of-type(n+2){margin-left:6px}.windz .links{margin-left:0}
 .wzeile .wtx:first-child:not(:last-child){min-width:114px}
 #wmenu button:disabled{opacity:.4}
+/* Web-App */
+#frei{display:none}.tipp{position:relative;padding:16px 18px 14px;background:#ffe3c7;border-bottom:1px solid #e8bf97}.tipp h2{margin:0 40px 4px 0;font-size:20px;line-height:25px;font-weight:800}.tipp p{font-size:17px;line-height:24px}.tipp p+p{margin-top:4px}.tipp svg,.sym p svg{vertical-align:-4px;margin:0 2px}.tipp .zu{position:absolute;right:6px;top:8px}.tipp .knopf{width:100%;margin:8px 0 6px}
+.weg2{margin-top:18px;padding-top:14px;border-top:1px solid #dcd8d1}.block .weg2 p{margin:10px 0 0}.weg2 input{margin-top:10px;border:1.500px solid #b9b3a8;font-size:17px;font-weight:600}a.knopf{display:flex;align-items:center;justify-content:center;text-decoration:none}
+/* Breites Fenster: links Tour und Checkpoints, rechts die Karte */
+.weit #karte,.weit #frei{left:380px}.weit #leiste{left:388px}.weit #hier,.weit #meldung{left:392px}
+.weit #blatt{left:0;right:auto;top:0;bottom:auto;width:380px;max-width:none;max-height:100%;margin:0;padding-bottom:16px;overflow-y:auto;border-radius:0;box-shadow:none}
+.weit .seite{right:auto;width:380px;border-right:1px solid #cfcabf}.weit #liste{z-index:1}.weit #liste header,.weit #liste footer [data-tu=senden],.weit #blatt [data-tu=liste]{display:none}
+.weit #liste footer{padding:10px 16px 16px;background:#fff;border-top:1px solid #dcd8d1}.weit #liste footer .knopf{flex:1;border:2px solid var(--k)}
+.weit .ohne #frei{position:fixed;inset:0 0 0 380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;background:#ece8dc;text-align:center}.weit .ohne :is(#leiste,#ortung,#rad,#wetter,#quelle,#hier,#blatt){display:none}
+#frei .logo{width:132px;height:132px;border-width:3px;border-radius:30px}#frei .name{height:40px}#frei p{max-width:26ch;font-size:21px;line-height:29px;font-weight:600}
+.zieht #frei,.weit.zieht #karte{outline:6px solid var(--o);outline-offset:-6px}
+@media(hover:hover){#karte{cursor:grab}#karte:active{cursor:grabbing}}
+.weit .startz input#zstart{width:126px}
+/* Sicherung */
+#sich .knopf{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center}.hin{margin-top:8px;font-size:15px;line-height:20px;color:#4a453f}.pw{display:block;margin-top:14px;font-size:17px;font-weight:700}.pwz{display:flex;gap:8px;margin-top:5px}.pwz input{flex:1;border:1.500px solid #b9b3a8}.pwz button{flex:none;height:46px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.sdatei{margin-top:12px;padding:11px 14px;border-radius:10px;background:#f3f1ec}.sdatei b,.sdatei small{display:block}.sdatei small{font-size:15px;line-height:20px}.sym .knopf{width:100%}

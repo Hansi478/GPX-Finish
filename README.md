@@ -5,9 +5,19 @@
 
 # GPX-Finish
 
-iPhone-App für Scriptable: lädt eine Route, verwaltet Checkpoints und gibt sie als neue Route an COROS (DURA) oder als GPX weiter.
+Web-App für iPhone, Android und PC, dazu eine Fassung für Scriptable: lädt eine Route, verwaltet Checkpoints und gibt sie als neue Route an COROS (DURA) oder als GPX weiter.
 
-## Auf dem iPhone installieren
+## Web-App
+
+**https://hansi478.github.io/GPX-Finish/**
+
+- **iPhone:** Seite öffnen, auf Teilen und dann auf „Zum Home-Bildschirm“ tippen. Erst danach COROS verbinden, das Symbol hat einen eigenen Speicher.
+- **Android:** Seite öffnen und installieren. GPX-Dateien lassen sich danach direkt an GPX-Finish teilen.
+- **PC:** Seite öffnen. In den Optionen gibt es „Desktop-App erstellen“.
+
+Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen.
+
+## Auf dem iPhone mit Scriptable installieren
 
 1. Scriptable aus dem App Store laden.
 2. `GPX-Finish.scriptable` auf dem iPhone herunterladen und mit Scriptable öffnen.
@@ -43,13 +53,14 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 | `quelle/kachel.js` | Kartendaten laden und zeichnen |
 | `quelle/app.js`, `app.html`, `app.css` | Bedienung und Aussehen |
 | `quelle/huelle.js` | Scriptable-Teil: Speicher, Standort, COROS-Anmeldung |
+| `quelle/web.js`, `quelle/sw.js`, `quelle/manifest.webmanifest` | Web-App: Speicher, COROS-Anmeldung, Offline-Start, Updates |
 | `quelle/sha.js`, `quelle/mvt.min.js` | Prüfsummen und Lesen der Kartenkacheln |
 
 Neu bauen:
 
     python3 bau.py
 
-Das schreibt `GPX-Finish.scriptable` neu.
+Das schreibt `GPX-Finish.scriptable` und die Web-App (`index.html`, `sw.js`, `manifest.webmanifest`) neu.
 
 ## Neue Version herausgeben
 
@@ -60,11 +71,11 @@ Das baut die App, lädt sie hoch und trägt den Speicherstand mit Prüfsumme in 
 
 ## Zugangsdaten
 
-Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur im Schlüsselbund des iPhones.
+Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur auf deinem Gerät: bei Scriptable im Schlüsselbund, bei der Web-App im Speicher des Browsers.
 
 ## Daten und Lizenzen
 
-- Karte und Punkte: OpenStreetMap-Mitwirkende (ODbL), über OpenMapTiles und OpenFreeMap
+- Karte und Punkte: OpenStreetMap-Mitwirkende (ODbL), über OpenMapTiles und OpenFreeMap. Öffnungszeiten über Nominatim und Overpass (private.coffee)
 - Umwege als Rückfall und Höhen: BRouter
 - Wetter: Deutscher Wetterdienst über Bright Sky
 - `mvt.min.js`: pbf und vector-tile, Copyright Mapbox, BSD-3-Clause, siehe `quelle/lizenzen`
