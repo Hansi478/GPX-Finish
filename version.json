@@ -1,6 +1,6 @@
 {
-  "version": "0.0.4",
-  "neu": "Griffposition je Rad mit Bildern, cwA-Wert anpassbar.",
-  "stand": "0416eb689a8f499522d587bed0332cab960a331c",
-  "sha256": "yBk-BmGBoXhs7yS6QJB_5Tu26bs1WDmQoOPvGxv6yW4"
+  "version": "0.0.5",
+  "neu": "Zwischenablage, Suchen und Sortieren, MTB statt Tourenrad, Untergrund in den Fahrzeiten.",
+  "stand": "a34f68ea44ad37e67e1b540847bfea2d7e7b4345",
+  "sha256": "v6LmKAW8tIaYYAsL7njclaaI9UFC05ShwSQazWPuCv4"
 }
