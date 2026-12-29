@@ -1,6 +1,6 @@
 {
-  "version": "0.0.6",
-  "neu": "MTB: Lenkerbreite und Lenkerhöhe wählbar.",
-  "stand": "761ad935e099b2fa34f95c12c680a0fe9394aebc",
-  "sha256": "a_tTDXpSElXjGC37GATE6VC5MKVbsl7jnZXMVlAuLKI"
+  "version": "0.0.7",
+  "neu": "Wetter auf der Karte: Regen, Sonne, Temperatur und neue Windpfeile, einzeln einblendbar.",
+  "stand": "8ac6583c55f5cb3e57f2ed5970ad01e3f99d17f2",
+  "sha256": "LX04zh_Fwoz0lY_gmlxp2CMSNXfZnSGWj4NKGGf83YM"
 }
