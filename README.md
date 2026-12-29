@@ -27,6 +27,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Checkpoints setzen, verschieben, benennen und löschen, Umwege direkt auf dem iPhone berechnen
 - Shelter, Wasser, Essen, Läden, Tankstellen und mehr entlang der Strecke, mit Öffnungszeiten
 - Fahrzeiten aus Leistung, Gewicht, Griffposition (cwA), Untergrund, Höhenmetern und Windvorhersage
+- Wind, Regen, Sonne und Temperatur entlang der Strecke zur jeweiligen Ankunftszeit, einzeln einblendbar
 - Warnung vor Fähren
 - Offline-Karten mit einstellbarer Breite
 - Senden an COROS oder Teilen als GPX. Es entsteht immer eine neue Route.
@@ -65,6 +66,6 @@ Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur im Schlüsse
 
 - Karte und Punkte: OpenStreetMap-Mitwirkende (ODbL), über OpenMapTiles und OpenFreeMap
 - Umwege als Rückfall und Höhen: BRouter
-- Wind: Deutscher Wetterdienst über Bright Sky
+- Wetter: Deutscher Wetterdienst über Bright Sky
 - `mvt.min.js`: pbf und vector-tile, Copyright Mapbox, BSD-3-Clause, siehe `quelle/lizenzen`
 - Schrift Sofia Sans: SIL Open Font License, siehe `quelle/schrift/LICENSE`

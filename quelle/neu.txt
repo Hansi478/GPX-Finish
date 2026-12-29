@@ -1,1 +1,1 @@
-MTB: Lenkerbreite und Lenkerhöhe wählbar.
+Wetter auf der Karte: Regen, Sonne, Temperatur und neue Windpfeile, einzeln einblendbar.
