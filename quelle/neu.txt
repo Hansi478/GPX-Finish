@@ -1,1 +1,1 @@
-Wetter auf der Karte: Regen, Sonne, Temperatur und neue Windpfeile, einzeln einblendbar.
+Windstärke an den Pfeilen einblendbar, neutral bis 5 km/h.
