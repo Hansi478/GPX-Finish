@@ -1,6 +1,6 @@
 {
-  "version": "0.0.9",
-  "neu": "Kürzere Checkpoint-Namen, zum Beispiel Cp1 +82Km Hamburg.",
-  "stand": "4137ee614841325ae7381e20a252172dd2c99211",
-  "sha256": "JoMDMxSQ4ZYK0aF9t8KCGIwDP1PDgqcsQ-4HXYwFFr0"
+  "version": "0.1.0",
+  "neu": "Web-App für iPhone, Android und PC. Optionen, Checkpoints und COROS-Zugang lassen sich sichern. Öffnungszeiten kommen aus einer neuen Quelle.",
+  "stand": "0a58ec65f75cda5b0a0e2562611d4b8051f65653",
+  "sha256": "xPFHJaRWsCsqhclajTT8re-Dj1BekKIPt47ZigW__6w"
 }
