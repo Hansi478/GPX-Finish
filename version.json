@@ -1,6 +1,6 @@
 {
-  "version": "0.0.7",
-  "neu": "Wetter auf der Karte: Regen, Sonne, Temperatur und neue Windpfeile, einzeln einblendbar.",
-  "stand": "8ac6583c55f5cb3e57f2ed5970ad01e3f99d17f2",
-  "sha256": "LX04zh_Fwoz0lY_gmlxp2CMSNXfZnSGWj4NKGGf83YM"
+  "version": "0.0.8",
+  "neu": "Windstärke an den Pfeilen einblendbar, neutral bis 5 km/h.",
+  "stand": "571f450e16d5e030a9d12738930b609f7eb30214",
+  "sha256": "_NZ4tDFeueY5-vjbgZoK3OFrNN_6mztBze0bQfyp7FE"
 }
