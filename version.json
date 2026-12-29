@@ -1,6 +1,6 @@
 {
-  "version": "0.0.8",
-  "neu": "Windstärke an den Pfeilen einblendbar, neutral bis 5 km/h.",
-  "stand": "571f450e16d5e030a9d12738930b609f7eb30214",
-  "sha256": "_NZ4tDFeueY5-vjbgZoK3OFrNN_6mztBze0bQfyp7FE"
+  "version": "0.0.9",
+  "neu": "Kürzere Checkpoint-Namen, zum Beispiel Cp1 +82Km Hamburg.",
+  "stand": "4137ee614841325ae7381e20a252172dd2c99211",
+  "sha256": "JoMDMxSQ4ZYK0aF9t8KCGIwDP1PDgqcsQ-4HXYwFFr0"
 }
