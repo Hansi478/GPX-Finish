@@ -5,7 +5,7 @@ const VERSION = "%%VERSION%%", HIER = location.origin + location.pathname.replac
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
-const FEST = /^(optionen|konto|anmeldung|offline|cloud)$/; // feste Einträge in daten, alles andere sind Strecken
+const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -295,6 +295,139 @@ async function geteiltes() {
   if (n && istGpx(t)) { route = { text: t, name: n }; oeffne(); } else await ausText(t);
 }
 
+// ---------------------------------------------------------------- Dropbox: Anmeldung (PKCE), eigener Ordner, geteilte Links
+const DBK = "8vqzjfz262liij2", DBR = "files.content.write files.content.read sharing.write sharing.read"; // öffentliche Kennung der App bei Dropbox
+let dbk = null, dbKette = Promise.resolve();
+const dbMerke = async k => { dbk = k; await ersetze("dropbox", k || {}); };
+const dbOffen = an => { try { if (an === undefined) return localStorage.getItem("gpx-finish-offen"); an ? localStorage.setItem("gpx-finish-offen", "1") : localStorage.removeItem("gpx-finish-offen"); } catch (e) {} };
+const dbStand = o => window.dbx(Object.assign({ an: !!dbk, auto: !dbk || dbk.auto !== false, zeit: (dbk && dbk.zeit) || 0, laeuft: false, wartet: false }, o));
+async function dbHole(url, o, zeit = 60) {
+  const c = new AbortController(), uhr = setTimeout(() => c.abort(), zeit * 1000);
+  try { const r = await fetch(url, Object.assign({ signal: c.signal, cache: "no-store" }, o)); return { code: r.status, text: await r.text(), warte: +r.headers.get("Retry-After") || 0 }; }
+  catch (e) { const f = Error("Dropbox ist gerade nicht erreichbar. Prüfe das Internet."); f.netz = true; throw f; }
+  finally { clearTimeout(uhr); }
+}
+const dbJson = t => { try { return JSON.parse(t); } catch (e) { return {}; } };
+const dbToken = f => dbHole("https://api.dropboxapi.com/oauth2/token", { method: "POST", body: new URLSearchParams(Object.assign({ client_id: DBK }, f)) });
+async function dbNeu() {
+  const r = await dbToken({ grant_type: "refresh_token", refresh_token: dbk.neu }), j = dbJson(r.text);
+  if (r.code === 200 && j.access_token) return dbMerke(Object.assign({}, dbk, { zugang: j.access_token, bis: Date.now() + (Number(j.expires_in) || 14400) * 1000 }));
+  if (r.code === 400 || r.code === 401) { await dbMerke(null); throw Error("Die Anmeldung bei Dropbox ist abgelaufen. Verbinde die App noch einmal."); }
+  throw Error("Dropbox antwortet gerade nicht (Fehler " + r.code + ").");
+}
+// weg: Befehl, arg: Angaben, inhalt: Dateiinhalt zum Hochladen, laden: Antwort ist eine Datei
+async function dbFrage(weg, arg, { inhalt, laden } = {}) {
+  if (dbk.bis - Date.now() < 300000) await dbNeu();
+  for (let i = 0; ; i++) {
+    const datei = laden || inhalt !== undefined, h = { Authorization: "Bearer " + dbk.zugang };
+    if (datei) h["Dropbox-API-Arg"] = JSON.stringify(arg).replace(/[\u007f-\uffff]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    if (!laden) h["Content-Type"] = datei ? "application/octet-stream" : "application/json";
+    const r = await dbHole("https://" + (datei ? "content" : "api") + ".dropboxapi.com/2/" + weg, { method: "POST", headers: h, body: laden ? undefined : datei ? inhalt : JSON.stringify(arg) });
+    if (r.code === 200) return laden ? r.text : dbJson(r.text);
+    const was = String(dbJson(r.text).error_summary || r.text);
+    if (/missing_scope/.test(was)) throw Error("Der App fehlt bei Dropbox eine Erlaubnis. Schalte sie dort unter „Permissions“ ein und verbinde die App neu.");
+    if (r.code === 401 && !i) { await dbNeu(); continue; }
+    if (r.code === 429 && i < 2) { await new Promise(g => setTimeout(g, Math.min(20, r.warte || 2) * 1000)); continue; }
+    if (/insufficient_space/.test(was)) throw Error("Deine Dropbox ist voll.");
+    const f = Error(r.code === 409 ? "Dropbox meldet: " + was.slice(0, 120) : "Dropbox antwortet gerade nicht (Fehler " + r.code + ")."); f.was = was; throw f;
+  }
+}
+async function dbVerbinden(von) {
+  const geheim = zufall(48), marke = "dbx-" + zufall(24);
+  await ersetze("dbxanmeldung", { geheim, marke, von, route });
+  location.assign("https://www.dropbox.com/oauth2/authorize?" + new URLSearchParams({ response_type: "code", client_id: DBK, redirect_uri: HIER, code_challenge: zu64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(geheim)))), code_challenge_method: "S256", token_access_type: "offline", scope: DBR, state: marke, locale: "de" }));
+}
+async function dbAbschliessen(a) {
+  const m = await lies("dbxanmeldung");
+  await ersetze("dbxanmeldung", {});
+  let fehler = "";
+  try {
+    if (a.error || !a.code) throw Error("Die Anmeldung bei Dropbox wurde nicht abgeschlossen.");
+    if (!m.marke || a.state !== m.marke) throw Error("Diese Anmeldung wurde in einem anderen Fenster begonnen. Verbinde die App noch einmal.");
+    const t = await dbToken({ grant_type: "authorization_code", code: a.code, redirect_uri: HIER, code_verifier: m.geheim }), j = dbJson(t.text);
+    if (t.code !== 200 || !j.access_token || !j.refresh_token) throw Error("Dropbox hat die Anmeldung nicht bestätigt (Fehler " + t.code + "). Versuche es noch einmal.");
+    await dbMerke({ neu: j.refresh_token, zugang: j.access_token, bis: Date.now() + (Number(j.expires_in) || 14400) * 1000, auto: true, zeit: 0, nr: zufall(4).replace(/[^a-z0-9]/gi, "x").slice(0, 4).toLowerCase() });
+    bleib();
+  } catch (e) { fehler = e.message; }
+  if (m.route) { route = m.route; oeffne(); }
+  dbStand({ fehler });
+  window.dbxZurueck(m.von);
+  if (!fehler) { dropbox({ tu: "sichern" }); dropbox({ tu: "geteilt" }); }
+}
+const geraet = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "PC" : /Macintosh/.test(u) ? "Mac" : "Computer"; };
+// Aus dem Link von Dropbox wird ein Link auf diese App. Alles hinter # bleibt im Browser und geht nicht an GitHub
+const TOUR = /^(scl\/fi\/[\w-]+|s\/[\w-]+)\/[^/?#\s]+$/;
+function tourLink(url) {
+  const u = new URL(url), p = u.pathname.slice(1).replace(/[()'!*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  if (!/(^|\.)dropbox\.com$/.test(u.hostname) || !TOUR.test(p)) throw Error("Dropbox hat einen unerwarteten Link geschickt.");
+  return HIER + "#tour=" + p + (u.searchParams.get("rlkey") ? "&k=" + u.searchParams.get("rlkey") : "");
+}
+async function geteilteTour(h) {
+  const m = h.match(/^#tour=([^&]+)(?:&k=([\w-]+))?/);
+  history.replaceState(history.state, "", HIER);
+  if (!m || !TOUR.test(m[1])) throw Error("Dieser Link ist unvollständig. Bitte um einen neuen.");
+  let r;
+  try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}); } catch (e) { throw Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); }
+  if (r.code !== 200 || !istGpx(r.text)) throw Error(r.code === 429 || r.code >= 500 ? "Dropbox antwortet gerade nicht. Öffne den Link später noch einmal." : "Diese Tour wird nicht mehr geteilt.");
+  let name = "Tour.gpx";
+  try { name = decodeURIComponent(m[1].split("/").pop()); } catch (e) {}
+  route = { text: r.text, name, o: { ablage: true, mitdir: true } };
+  oeffne();
+}
+const sammle = async () => ({ optionen: await lies("optionen"), strecken: await fach("daten", "readonly", (s, g) => { const L = {}; g(L); s("daten").openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value && c.value.stand) L[c.key] = Object.assign({ stand: c.value.stand }, "strecke" in c.value ? { strecke: c.value.strecke } : {}); c.continue(); }; }) });
+const dropbox = o => { if (o.tu === "offen") return dbOffen(true); dbKette = dbKette.then(() => dbTu(o)); return dbKette; };
+async function dbTu(o) {
+  try {
+    if (o.tu === "verbinden") return await dbVerbinden(o.von);
+    if (o.tu === "trennen") {
+      const k = dbk; await dbMerke(null); dbOffen(false); dbStand({ fehler: "" });
+      if (k) await dbHole("https://api.dropboxapi.com/2/auth/token/revoke", { method: "POST", headers: { Authorization: "Bearer " + k.zugang } }).catch(() => {});
+      return;
+    }
+    if (!dbk) { if (o.tu === "teile") throw Error("Dropbox ist nicht verbunden. Das geht in den Optionen."); return; }
+    if (o.tu === "auto") return await dbMerke(Object.assign({}, dbk, { auto: o.wert }));
+    if (o.tu === "sichern") {
+      dbStand({ laeuft: true }); dbOffen(false);
+      try {
+        await kette; // erst alles Gemerkte schreiben
+        const zeit = Date.now(), g = geraet();
+        // Jedes Gerät hat seine eigene Datei, so überschreibt keins das andere
+        await dbFrage("files/upload", { path: "/Sicherung/" + g + " " + dbk.nr + ".json", mode: "overwrite", mute: true }, { inhalt: JSON.stringify({ art: "GPX-Finish Dropbox", v: 1, zeit, geraet: g, daten: await sammle() }) });
+        await dbMerke(Object.assign({}, dbk, { zeit })); dbStand({ fehler: "" });
+      } catch (e) { dbOffen(true); throw e; }
+    } else if (o.tu === "sicherungen") {
+      let r = { entries: [] };
+      try { r = await dbFrage("files/list_folder", { path: "/Sicherung" }); } catch (e) { if (!/not_found/.test(e.was || "")) throw e; }
+      window.dbxSicherungen(r.entries.filter(f => f[".tag"] === "file" && /\.json$/.test(f.name)).map(f => ({ pfad: f.path_lower, geraet: f.name.replace(/\.json$/, ""), t: Date.parse(f.server_modified) })).sort((a, b) => b.t - a.t));
+    } else if (o.tu === "lade") {
+      const j = dbJson(await dbFrage("files/download", { path: o.pfad }, { laden: true }));
+      if (j.art !== "GPX-Finish Dropbox" || j.v !== 1 || !j.daten || typeof j.daten.optionen !== "object") throw Error("Diese Datei ist keine Sicherung von GPX-Finish.");
+      post.push({ art: "zurueckspielen", daten: { optionen: j.daten.optionen, strecken: j.daten.strecken } });
+    } else if (o.tu === "teile") {
+      const f = await dbFrage("files/upload", { path: "/Geteilt/" + o.name, mode: "add", autorename: true, mute: true }, { inhalt: o.gpx });
+      const l = await dbFrage("sharing/create_shared_link_with_settings", { path: f.path_lower, settings: { audience: "public", access: "viewer", allow_download: true } });
+      window.dbxLink({ name: o.titel, link: tourLink(l.url) });
+      await dbGeteilt();
+    } else if (o.tu === "ende") {
+      await dbFrage("sharing/revoke_shared_link", { url: o.url }).catch(e => { if (!/not_found|malformed/.test(e.was || "")) throw e; });
+      await dbFrage("files/delete_v2", { path: o.pfad }).catch(e => { if (!/not_found/.test(e.was || "")) throw e; });
+      await dbGeteilt();
+    } else if (o.tu === "geteilt") await dbGeteilt();
+  } catch (e) {
+    if (o.tu === "teile") { window.dbxLink({ fehler: e.message }); dbStand({}); }
+    else if (o.tu === "geteilt" && e.netz) dbStand({});
+    else dbStand({ fehler: e.message });
+  }
+}
+async function dbGeteilt() {
+  const L = []; let c;
+  do { const r = await dbFrage("sharing/list_shared_links", c ? { cursor: c } : {}); L.push(...(r.links || [])); c = r.has_more && r.cursor; } while (c && L.length < 500);
+  dbStand({ geteilt: L.filter(l => /^\/geteilt\//.test(l.path_lower || "")).flatMap(l => { try { return [{ name: l.name.replace(/\.gpx$/i, ""), url: l.url, pfad: l.path_lower, link: tourLink(l.url), t: Date.parse(l.server_modified) || Date.now() }]; } catch (e) { return []; } }).sort((a, b) => b.t - a.t) });
+}
+// Was ohne Internet liegen blieb, geht hinaus, sobald es wieder da ist
+const dbNachholen = () => { if (dbk && dbk.auto !== false && dbOffen()) dropbox({ tu: "sichern" }); };
+addEventListener("online", dbNachholen);
+
 // ---------------------------------------------------------------- Updates: sw.js lädt neue Fassungen, sie gelten ab dem nächsten Start
 let dienst = null, geladen = null;
 const meldeNeu = o => window.update(Object.assign({ stand: "geladen" }, geladen, o));
@@ -324,10 +457,9 @@ async function erledige(o) {
   else if (o.art === "belag" || o.art === "wind" || o.art === "info") await merke(o.id, { [o.art]: o.wert });
   else if (o.art === "optionen") await merke("optionen", o.wert);
   else if (o.art === "offline") await offline(o);
-  else if (o.art === "cloud") await ersetze("cloud", o.wert);
   else if (o.art === "vergiss") { if (!FEST.test(o.id)) { delete RAM[o.id]; await fach("daten", "readwrite", s => s("daten").delete(o.id)); } }
   else if (o.art === "sichern") {
-    const optionen = await lies("optionen"), k = await lies("konto"), strecken = await fach("daten", "readonly", (s, g) => { const L = {}; g(L); s("daten").openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value && c.value.stand) L[c.key] = Object.assign({ stand: c.value.stand }, "strecke" in c.value ? { strecke: c.value.strecke } : {}); c.continue(); }; });
+const k = await lies("konto"), { optionen, strecken } = await sammle();
     window.sicherung({ optionen, konto: k.zugang ? k : null, strecken });
   } else if (o.art === "zurueckspielen") {
     try {
@@ -353,6 +485,7 @@ post.push = (...L) => {
     else if (o.art === "adresse") navigator.clipboard.writeText(adresse).catch(() => {});
     else if (o.art === "update") update();
     else if (o.art === "offen") route = { text: o.text, name: o.name };
+    else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
   }
@@ -370,17 +503,23 @@ if (/Android/.test(navigator.userAgent)) {
 // ---------------------------------------------------------------- Start
 let adresse = "";
 (async () => {
-  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q;
+  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#tour=/.test(location.hash) ? location.hash : "";
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off, cloud] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("cloud")]);
-  konto = k.zugang ? k : null;
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, cloud, version: VERSION, datei: !!rueckkehr || geteilt });
-  if (rueckkehr) {
+  const [opt, k, m, off, dk] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox")]);
+  konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
+  fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
+  const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
+  if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
+  else if (rueckkehr) {
     const zeig = o => { if (m.route) { route = m.route; oeffne(); } window.coros(Object.assign({ von: m.route || m.von !== "senden" ? m.von || "start" : "start" }, o)); };
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
-  } else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, cloud, version: VERSION }); meldeAblage(e); });
+  } else if (tour) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); });
+  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
+  dbNachholen();
+  addEventListener("hashchange", () => { if (/^#tour=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); } catch (e) {}
 })();
 })();

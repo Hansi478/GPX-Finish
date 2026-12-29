@@ -1,5 +1,5 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.1", NEU = "Gepäck für jedes Rad einzeln, Routen aus der App löschen, Sicherung in deine Cloud und Strecken teilen. Behoben: Wetter und Wind laden jetzt auch bei Touren über 270 km.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.2", NEU = "Dropbox einmal verbinden, dann sichert die App von selbst. Touren als Link teilen, er öffnet sich beim anderen im Browser.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
   const seite = await (await hole("./?v=" + V)).text();

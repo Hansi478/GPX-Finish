@@ -20,7 +20,7 @@ function lies(id) { try { return JSON.parse(fm.readString(pfad(id))) || {}; } ca
 function merke(id, neu) { try { fm.writeString(pfad(id), JSON.stringify(Object.assign(lies(id), neu))); } catch (e) {} }
 
 // Dateien im Ordner, die keine Strecke sind
-const SONST = /^(optionen|offline|anmeldung|konto|cloud)$/;
+const SONST = /^(optionen|offline|anmeldung|konto)$/;
 
 const uhren = new Set();
 const warte = ms => new Promise(r => { const u = Timer.schedule(ms, false, () => { uhren.delete(u); r(); }); uhren.add(u); });

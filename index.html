@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GPX-Finish</title>
-<meta name="version" content="0.1.1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lOkmveMQ7selTMZ/1BSENUde997V3wF6sCRwik/RoWA=' 'sha256-fnMapSEYL14G8q7aDLp8dxqyrM6GL24Ui1AjT4kwlkI=' 'sha256-AxcSzySdRaBUmPJ0yf0PHhlXklSdkR6ny9ucFd8vGE0=' 'sha256-COBM5GF/1gQ8MKqXhIJwQjtDyfbZcssmCQYcw5e/U0o=' 'sha256-0rfpApVCkJxaXo4vcjlWLmwSrHeA5FLHyzLp8BXnm1M=' 'sha256-Mv6aX1N1xayijUHrglPipAKY6WZb5fH6vvwxesRcBFM=' 'sha256-NbTCJy+WuIK8b+K1N6VT3WpkyZrqyIXPHAYTrm3T+Y8=' 'sha256-e5kg4doLsyhOsNIQEN7aZ9b174FCOsaAjdR+pz5DsS0=' 'sha256-xfUDzgIOY1tn3Z+oqZES7oegRG0ziq1+0JUpCPrnR5w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="version" content="0.1.2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lOkmveMQ7selTMZ/1BSENUde997V3wF6sCRwik/RoWA=' 'sha256-fnMapSEYL14G8q7aDLp8dxqyrM6GL24Ui1AjT4kwlkI=' 'sha256-AxcSzySdRaBUmPJ0yf0PHhlXklSdkR6ny9ucFd8vGE0=' 'sha256-COBM5GF/1gQ8MKqXhIJwQjtDyfbZcssmCQYcw5e/U0o=' 'sha256-0rfpApVCkJxaXo4vcjlWLmwSrHeA5FLHyzLp8BXnm1M=' 'sha256-Mv6aX1N1xayijUHrglPipAKY6WZb5fH6vvwxesRcBFM=' 'sha256-NbTCJy+WuIK8b+K1N6VT3WpkyZrqyIXPHAYTrm3T+Y8=' 'sha256-viBsD3WY8LFTrH4F6YLNtC7GCrxCHmHYa3HoEpUTST4=' 'sha256-rY57YBY9GQ7Jep0v1SLFqVq5EfLnxP1ew3rwM+dMWf8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Checkpoints in GPX-Routen setzen und an COROS senden">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
@@ -152,7 +152,9 @@ input::placeholder{color:#6b6257;font-weight:600}
 .amrad{margin:-16px 0 16px;padding:0 0 2px 12px;border-left:4px solid var(--o)}.amrad h3{margin:0 0 8px;padding-top:12px;border-top:1px solid #dcd8d1;font-size:16px;line-height:20px;font-weight:700}
 .zeile>.zu{height:56px;width:48px}
 #frage{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgb(26 17 8/.45)}#frage[hidden]{display:none}#frage>div{width:100%;max-width:560px;max-height:100%;overflow-y:auto;padding:20px 18px calc(22px + var(--us));background:#fff;border-radius:18px 18px 0 0}#frage h2{margin:0 0 6px;font-size:23px;line-height:28px;font-weight:800;overflow-wrap:anywhere}#frage p{margin:0 0 10px;font-size:16px;line-height:22px}#frage .knopf{width:100%;margin-top:10px}.weit #frage{align-items:center}.weit #frage>div{width:440px;border-radius:18px}
-.zl{margin:14px 0 0;border:1.500px solid #dcd8d1;border-radius:12px;overflow:hidden}.zl div{min-height:46px;padding:0 14px;font-size:17px;line-height:46px;font-weight:700}.zl div+div{border-top:1px solid #dcd8d1}.cloud .knopf{display:flex;align-items:center;justify-content:center}.cloud .plus{margin-top:6px}.block .cloud-auto{margin:12px -18px 0;width:calc(100% + 36px)}
+.cloud .knopf{display:flex;align-items:center;justify-content:center}.cloud .plus{margin-top:6px}.block .cloud-auto{margin:12px -18px 0;width:calc(100% + 36px)}
+.gt{flex:1;min-width:0}.klein2{flex:none;height:44px;padding:0 14px;border:2px solid var(--k);border-radius:8px;font-size:16px;font-weight:700}.cloud .zeile{min-height:62px}.cloud .zeile .zu{margin-right:-14px}#frage input{margin-top:2px;border:1.500px solid #b9b3a8;font-size:16px}
+#frage .plus{display:block;margin-top:-6px}
 </style>
 </head>
 <body>
@@ -813,7 +815,7 @@ const zweiKnoepfe=()=>`<div class="reihe"><button class="knopf hell" data-tu="li
 function blatt(){
   const e=$('blatt');if(!S){e.innerHTML='';return}
   if(A.art==='cp'&&!S.cps[A.i])A={art:'tour'};
-  if(A.art==='tour')e.innerHTML=ORT?ortHtml():`<div class="kopf"><button class="ruck" data-tu="start" aria-label="Andere Route wählen">${PFEIL}</button><div><h1>${esc(S.name)}</h1><p>${km(T())} km${art()?', '+esc(art()):''}, ${kurz(zeitPlan().zeit(T()))} Fahrzeit</p></div></div>${ketteHtml()}${windZeile()}${faehrHtml()}${zweiKnoepfe()}`;
+  if(A.art==='tour')e.innerHTML=ORT?ortHtml():`<div class="kopf"><button class="ruck" data-tu="start" aria-label="Andere Route wählen">${PFEIL}</button><div>${S.mitdir?'<p>Mit dir geteilt</p>':''}<h1>${esc(S.name)}</h1><p>${km(T())} km${art()?', '+esc(art()):''}, ${kurz(zeitPlan().zeit(T()))} Fahrzeit</p></div></div>${ketteHtml()}${windZeile()}${faehrHtml()}${S.mitdir?'<div class="reihe"><button class="knopf hell" data-tu="liste">Checkpoints</button><button class="knopf hell" data-tu="zeiten">Fahrzeiten</button></div><div class="reihe"><button class="knopf" data-tu="senden">Tour übernehmen</button></div>':zweiKnoepfe()}`;
   else if(A.art==='punkt'){
     const p=A.p,n=nameVon(p),um=A.um,i=S.cps.findIndex(c=>c.id===p.id),d=um?.an??p.m,j=i<0?S.cps.filter(c=>c.d<d).length:i,c=i<0?{name:n,d}:S.cps[i],nb={};
     for(const o of PUNKTE){if(o===p||!'wtblecs'.includes(o.k)||o.k===p.k)continue;const d=Core.hav({lat:o.la,lon:o.lo},{lat:p.la,lon:p.lo});if(d<(nb[o.k]??9000))nb[o.k]=d}
@@ -830,7 +832,7 @@ function blatt(){
   else if(A.art==='neu')e.innerHTML=titel('Neuer Checkpoint')+'<p class="klein" style="margin-top:4px">Tippe auf die Strecke oder auf einen Punkt der Karte. Für jede andere Stelle halte den Finger auf die Karte. Oder gib den Kilometer ein.</p><div class="reihe"><input id="nkm" inputmode="decimal" placeholder="Kilometer" aria-label="Kilometer" style="flex:1;height:54px"><button class="knopf" style="flex:1" data-tu="setze">Setzen</button></div>';
   else if(A.art==='senden'){
     if(A.stand==='ok')e.innerHTML=titel('An COROS gesendet')+`<p class="klein" style="margin-top:4px">„${esc(S.title)}“ steht in ein paar Minuten in der COROS-App. Schick sie dort an den DURA.</p><div class="reihe"><button class="knopf hell" data-tu="teilen">Auch teilen</button><button class="knopf" data-tu="zu">Fertig</button></div>`;
-    else e.innerHTML=titel('Route senden')+`<label class="feld">Name der neuen Route<input id="titel" value="${esc(S.title)}" maxlength="90" autocomplete="off" enterkeyhint="done"></label>${faehrHtml()}${A.fehler?`<p class="klein">${esc(A.fehler)}</p>`:''}${huelle()&&!KST.an&&!A.fehler?'<p class="klein">COROS ist noch nicht verbunden. Das machst du einmal in den Optionen.</p>':''}<div class="reihe">${huelle()?`<button class="knopf hell" data-tu="teilen">Teilen</button><button class="knopf" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Zu den Optionen'}</button>`:'<button class="knopf" data-tu="teilen">GPX teilen oder speichern</button>'}</div><p class="fein">Es entsteht eine neue Route, deine alte bleibt. Teilen geht an WhatsApp, Dateien und andere Apps.</p>${CLPC&&CL.teil?`<button class="knopf hell" style="width:100%;margin-top:12px" data-tu="tlin">In den Ordner „${esc(CL.teil.name)}“ legen</button>`:''}`;
+    else e.innerHTML=titel('Route senden')+`<label class="feld">Name der neuen Route<input id="titel" value="${esc(S.title)}" maxlength="90" autocomplete="off" enterkeyhint="done"></label>${faehrHtml()}${A.fehler?`<p class="klein">${esc(A.fehler)}</p>`:''}${huelle()&&!KST.an&&!A.fehler?'<p class="klein">COROS ist noch nicht verbunden. Das machst du einmal in den Optionen.</p>':''}<div class="reihe">${imWeb()?`<button class="knopf breit" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Mit COROS verbinden'}</button></div><div class="reihe"><button class="knopf hell" data-tu="dblink" ${DBL?'disabled':''}>${DBL?'Link entsteht …':'Link teilen'}</button><button class="knopf hell" data-tu="teilen">${GERAET==='Gerät'?'Datei speichern':'Datei teilen'}</button>`:huelle()?`<button class="knopf hell" data-tu="teilen">Teilen</button><button class="knopf" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Zu den Optionen'}</button>`:'<button class="knopf" data-tu="teilen">GPX teilen oder speichern</button>'}</div><p class="fein">${imWeb()?`In COROS entsteht eine neue Route, deine alte bleibt. ${DB.an?'Der Link öffnet die Tour im Browser, ohne Anmeldung. Jeder mit dem Link kann sie sehen.':'Für den Link brauchst du einmal deine Dropbox, der andere nicht.'}`:'Es entsteht eine neue Route, deine alte bleibt. Teilen geht an WhatsApp, Dateien und andere Apps.'}</p>`;
   }
   // Im breiten Fenster steht die Liste der Checkpoints immer unter der Tour
   if(WEIT&&$('liste').hidden){$('liste').hidden=false;liste()}
@@ -935,8 +937,6 @@ const tu={
   klapp:(i,b)=>{OPT.zu={...OPT.zu,[b.dataset.k]:!OPT.zu?.[b.dataset.k]};sichere();zeigeStart()},
   rweg:(i,b)=>frageWeg(b.dataset.k,b.dataset.id),fr:i=>FRAGE?.[i]?.[1](),
   rwieder:()=>{OPT.weg=(OPT.weg||[]).filter(id=>!ROUTEN.some(r=>r.id===id));sichere();zeigeStart()},
-  clsichern:()=>cloudAb(),clwahl:()=>cloudOrdner(),cljetzt:()=>cloudSichern(true),clauto:()=>{CL.auto=CL.auto===false;merkeCloud();optRuhig();if(CL.auto)cloudSichern(true)},clweg:()=>{CL={teil:CL.teil};CLS=CLEER();merkeCloud();optionen()},clpwneu:()=>{CL.key=null;CLS=CLEER();optionen();$('clpw')?.focus()},clzeig:()=>{CLS.zeig=!CLS.zeig;optionen()},
-  tlwahl:()=>teilOrdner(),tlin:()=>teilAblegen(),
   sort:(i,b)=>{const k=b.dataset.k,s=sortiert();OPT.sort={k,auf:s.k===k?!s.auf:k!=='datum'};sichere();zeigeStart()},
   mehr:()=>{KST.laedt=true;zeigeStart();post.push({art:'coros',tu:'liste',weiter:WEITER})},neuladen:()=>{ROUTEN=[];KST.fehler='';zeigeStart()},
   route:(i,b)=>{if(KST.holt)return;KST.holt=b.dataset.id;KST.fehler='';zeigeStart();post.push({art:'coros',tu:'hole',id:b.dataset.id})},
@@ -1130,7 +1130,7 @@ const ausSport=s=>!s?'':/gravel/i.test(s)?'gravel_cycling':/mountain|mtb/i.test(
 function oeffne(text,datei,o={}){
   try{
     ABL='';const r=Core.parse(text),name=o.name||r.name||datei.replace(/\.gpx$/i,''),sp=ausSport(o.sport),typ=r.type&&(ausTyp(r.type)||!sp||sp==='cycling')?r.type:sp||r.type,cps=r.cps.map(c=>({name:Core.short(c.name),d:c.d,lat:c.lat,lon:c.lon,sym:c.sym}));
-    S={name,title:neuerName(name),src:r.src,type:typ,typNeu:typ!==r.type,fuss:/run|jog|hik|walk/i.test(typ),rad:ausTyp(typ)||OPT.rad||'rennrad',points:r.points,basisP:r.points,cps,umwege:{},finish:Core.short(r.finish)||'Ziel',id:kennung(r.points),basis:JSON.stringify(r.cps.map(c=>[Core.short(c.roh||''),Math.round(c.d)])),alt:Object.fromEntries(r.cps.map((c,i)=>[Core.short(c.roh||''),cps[i].name]).filter(([v,n])=>v&&v!==n)),welt:r.points.map(p=>[Karte.nx(p.lon),Karte.ny(p.lat)])};
+    S={name,title:neuerName(name),src:r.src,type:typ,typNeu:typ!==r.type,fuss:/run|jog|hik|walk/i.test(typ),rad:ausTyp(typ)||OPT.rad||'rennrad',points:r.points,basisP:r.points,cps,umwege:{},finish:Core.short(r.finish)||'Ziel',id:kennung(r.points),mitdir:!!o.mitdir,basis:JSON.stringify(r.cps.map(c=>[Core.short(c.roh||''),Math.round(c.d)])),alt:Object.fromEntries(r.cps.map((c,i)=>[Core.short(c.roh||''),cps[i].name]).filter(([v,n])=>v&&v!==n)),welt:r.points.map(p=>[Karte.nx(p.lon),Karte.ny(p.lat)])};
     if(o.cid&&OPT.rid?.[o.cid]!==S.id){OPT.rid={...OPT.rid,[o.cid]:S.id};sichere()}BEL=GR=null;BLAUF++;Karte.OFF.clear();OFFP=null;OL=null;FLINIEN=[];AUFF=[];PUNKTE=[];WIND=null;MEHR=[];GEL=new Set(Karte.entlang(S.points,1250).map(k=>k.join('/')));INFO={};HOEHE=new Map();ORTE=new Map();A={art:'tour'};OFFEN=-1;HIERAB=false;AB=null;if(ORT)ortung(false);for(const k of['start','liste','fertig','optionen','zeiten'])$(k).hidden=true;angefasst=false;leiste();blatt();groesse();if(B>50&&H>50)Object.assign(V,passe(S.welt));ruhe();
     const n=[];if(!cps.length)n.push('In dieser Route stehen noch keine Checkpoints. Tippe auf die Strecke oder auf einen Punkt.');if(r.far.length)n.push(`Zu weit neben der Strecke und deshalb ausgelassen: ${r.far.slice(0,3).join(', ')}.`);if(r.cues)n.push(`${r.cues} Abbiegehinweise habe ich nicht als Checkpoints übernommen.`);melde(n.join(' '));
     KST.holt=null;post.push({art:'hole',id:S.id});if(!huelle())sammle();
@@ -1262,7 +1262,7 @@ addEventListener('keydown',e=>{if(!FRAGE)return;if(e.key==='Escape')frageZu();el
 function frageWeg(k,id){
   const cid=k==='coros'?id:Object.keys(OPT.rid||{}).find(c=>OPT.rid[c]===id),sid=k==='off'?id:OPT.rid?.[id],off=OLISTE.find(o=>o.id===sid),r=k==='off'?off:ROUTEN.find(o=>o.id===id);if(!r)return;
   const was=[sid?'deinen Checkpoints':'',off?'der Offline-Karte':''].filter(Boolean).join(' und ');
-  frage(`„${esc(r.name)}“ löschen?`,`<p>Entfernt die Route aus dieser App${was?', mit '+was:''}.</p>${k==='coros'||cid?'<p><b>In COROS bleibt sie stehen.</b> Dort löschst du sie selbst in der COROS-App.</p>':''}`,[
+  frage(`„${esc(r.name)}“ löschen?`,`<p>Entfernt die Route aus dieser App${was?', mit '+was:''}.</p>${k==='coros'||cid?'<p><b>In COROS bleibt sie stehen.</b> Dort löschst du sie in der COROS-App: Entdecken, oben rechts Routenbibliothek, Route nach links wischen.</p><button class="plus" data-tu="url" data-url="https://support.coros.com/hc/en-us/articles/26912023890324">Anleitung von COROS öffnen</button>':''}`,[
     ['Aus der App löschen',()=>{frageZu();if(cid){OPT.weg=[...new Set([...(OPT.weg||[]),cid])];if(OPT.rid){OPT.rid={...OPT.rid};delete OPT.rid[cid]}sichere()}
       if(sid){if(S?.id===sid){if(OL?.laeuft)post.push({art:'offline',tu:'abbruch',id:sid});OL=null;S=null;Karte.OFF.clear()}if(off)post.push({art:'offline',tu:'weg',id:sid});post.push({art:'vergiss',id:sid})}
       zeigeStart();melde(`„${r.name}“ ist aus der App gelöscht.`)}],
@@ -1340,10 +1340,10 @@ async function sichere2(){
   SI.laeuft=false;if(SI.fertig)await gibSicherung();else optionen();
 }
 async function gibSicherung(){
-  const f=SI.fertig,cl=SI.wo==='cloud',fertig=()=>{SI=LEER();if(cl){CL.zeit=Date.now();merkeCloud()}optionen()};if(!f)return;
+  const f=SI.fertig,fertig=()=>{SI=LEER();optionen()};if(!f)return;
   if((!imWeb()||GERAET!=='Gerät')&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});fertig();return}catch(e){if(e.name==='AbortError'||e.name==='NotAllowedError'){optionen();return}}
   if(!imWeb()){post.push({art:'fertig',name:f.name,gpx:await f.text()});fertig();$('fertig').hidden=false;$('fertigText').textContent='Die Sicherung ist bereit.';return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);fertig();melde(cl?`„${f.name}“ liegt bei deinen Downloads. Verschiebe die Datei in deinen Cloud-Ordner.`:'Die Sicherung liegt jetzt bei deinen Downloads.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);fertig();melde('Die Sicherung liegt jetzt bei deinen Downloads.');
 }
 async function waehleSicherung(f){
   try{const d=JSON.parse(await f.text());if(d.art!==SART||d.v!==1||!(d.runden>=1e5&&d.runden<=5e6)||!d.salz||!d.iv||!d.daten)throw 0;SI={...LEER(),datei:d}}catch(e){SI={...LEER(),fehler:'Das ist keine Sicherung von GPX-Finish.'}}
@@ -1356,59 +1356,32 @@ async function spieleZurueck(){
 window.sichFertig=n=>melde(n<0?'Das Wiederherstellen hat nicht geklappt. Ist noch Platz frei?':`Wiederhergestellt: Optionen und ${n} Strecke${n===1?'':'n'} mit deinen Checkpoints.`);
 const sichHtml=()=>{if(!huelle())return'';const f=SI.fehler?`<p class="fehler" role="alert">${esc(SI.fehler)}</p>`:'',pw=t=>`<label class="pw" for="sipw">${t}</label><div class="pwz"><input id="sipw" type="${SI.zeig?'text':'password'}" value="${esc(SI.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button data-tu="sizeig">${SI.zeig?'Verbergen':'Zeigen'}</button></div>`;
   if(SI.datei)return`<div class="block" id="sich"><h2>Wiederherstellen</h2><div class="sdatei"><b>${SART}</b><small>vom ${new Date(SI.datei.zeit).toLocaleString('de-DE',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})} Uhr</small></div>${f}${pw('Kennwort')}<p class="hin">Ersetzt ${SI.datei.ohneCoros?'die Optionen auf diesem Gerät, dein COROS-Zugang bleibt':'Optionen und COROS-Zugang auf diesem Gerät'}. Checkpoints kommen dazu, bei gleichen Strecken gilt die Sicherung.</p><button class="knopf" data-tu="sizurueck" ${SI.laeuft?'disabled':''}>${SI.laeuft?'Wird geöffnet …':'Jetzt wiederherstellen'}</button><button class="knopf rand" data-tu="siab">Abbrechen</button></div>`;
-  return`<div class="block" id="sich"><h2>Sichern und wiederherstellen</h2><p>Speichert alles in einer Datei: Optionen, Räder, Gepäck, deine Checkpoints und den COROS-Zugang.</p>${SI.wo?'':f}${SI.fertig&&!SI.wo?'<button class="knopf" data-tu="siteilen">Fertige Sicherung weitergeben</button><button class="knopf rand" data-tu="siab">Verwerfen</button>':`${pw('Kennwort für die Datei')}<p class="hin">Damit ist die Datei verschlüsselt. Merk es dir gut, ohne Kennwort lässt sie sich nicht öffnen.</p><button class="knopf" data-tu="sisichern" ${SI.laeuft?'disabled':''}>${SI.laeuft?'Wird verschlüsselt …':'Sicherung speichern'}</button><label class="knopf rand" for="sidatei">Sicherung wiederherstellen</label>`}<p class="hin">Offline-Karten sind nicht dabei. Die lädst du auf dem neuen Gerät neu.</p></div>`};
-addEventListener('input',e=>{if(e.target.id==='sipw')SI.pw=e.target.value;else if(e.target.id==='clpw')CLS.pw=e.target.value});
-// ---------------------------------------------------------------- Cloud, nur in der Web-App: verschlüsselte Sicherung ohne COROS-Zugang.
-// Am PC in Chrome und Edge schreibt die App in einen Ordner, den das Programm der Cloud abgleicht. Sonst gibt sie die Datei über das Teilen-Menü ab.
-// CL liegt im Speicher des Browsers: key (nicht auslesbar, statt des Kennworts), salz, runden, ordner, teil (Ordner zum Teilen), auto, zeit, nr
-var CL={};const CLEER=()=>({pw:'',zeig:false,laeuft:false,fehler:'',tfehler:'',erlaube:false,nochmal:false});let CLS=CLEER(),CLU=0,CLG=false;
-const CLPC=imWeb()&&GERAET==='Gerät'&&'showDirectoryPicker'in window,merkeCloud=()=>{if(imWeb())post.push({art:'cloud',wert:{...CL}})},offenMerken=an=>{try{an?localStorage.setItem('gpx-finish-cloud','1'):localStorage.removeItem('gpx-finish-cloud')}catch(e){}};
-const cloudDatei=async()=>{const j=await alleDaten();delete j.konto;return packe(j,CL)};
-const cloudPw=()=>{if(CL.key||CLS.pw.length>=8)return true;CLS.fehler='Das Kennwort braucht mindestens 8 Zeichen.';optionen();return false};
-// Beim ersten Mal entsteht aus dem Kennwort der Schlüssel, danach reicht ein Tipp
-const cloudKey=async()=>{if(!CL.key){Object.assign(CL,await neuerSchluessel(CLS.pw));CLS.pw='';merkeCloud()}};
-async function cloudAb(){
-  if(SI.wo==='cloud'&&SI.fertig)return gibSicherung();if(CLS.laeuft||!cloudPw())return;CLS.laeuft=true;CLS.fehler='';optionen();
-  try{await cloudKey();SI={...LEER(),wo:'cloud',fertig:new File([await cloudDatei()],`GPX-Finish Cloud ${isoTag(new Date())}.json`,{type:'application/json'})}}catch(e){CLS.fehler=e.message}
-  CLS.laeuft=false;if(SI.fertig)await gibSicherung();else optionen();
-}
-const darf=async(h,hand)=>{const m={mode:'readwrite'};return await h.queryPermission(m)==='granted'||hand&&await h.requestPermission(m)==='granted'};
-const ordnerFehler=e=>e.name==='NotFoundError'?'Der Ordner ist nicht mehr da. Wähle ihn neu.':e.name==='NotAllowedError'?'Der Browser hat keinen Zugriff auf den Ordner.':'Das Schreiben in den Ordner hat nicht geklappt. Ist noch Platz frei?';
-async function schreibe(h,name,text){const w=await(await h.getFileHandle(name,{create:true})).createWritable();await w.write(text);await w.close()}
-const waehleOrdner=id=>showDirectoryPicker({id,mode:'readwrite'}).catch(e=>{if(e.name==='AbortError')return null;throw e});
-async function cloudOrdner(){
-  if(CLS.laeuft||!cloudPw())return;let h;try{h=await waehleOrdner('gpx-finish-cloud')}catch(e){CLS.fehler=ordnerFehler(e);optionen();return}if(!h)return;
-  CLS.laeuft=true;CLS.fehler='';optionen();try{await cloudKey();CL.ordner=h;CL.nr=CL.nr||Math.random().toString(36).slice(2,6);merkeCloud()}catch(e){CLS.fehler=e.message}CLS.laeuft=false;if(CL.ordner)await cloudSichern(true);else optionen();
-}
-async function cloudSichern(hand){
-  if(!CL.ordner||!CL.key)return;if(CLS.laeuft){CLS.nochmal=true;return}clearTimeout(CLU);CLS.laeuft=true;CLS.nochmal=false;const L=CL;if(hand)optRuhig();
-  try{
-    if(!await darf(L.ordner,hand)){CLS.erlaube=true;if(!hand&&!CLG){CLG=true;melde('Die Cloud-Sicherung wartet. Erlaube den Zugriff in den Optionen unter „Cloud“.')}}
-    else{CLS.erlaube=false;const t=await cloudDatei();if(L===CL){await schreibe(L.ordner,`GPX-Finish Cloud ${L.nr}.json`,t);CL.zeit=Date.now();CLS.fehler='';if(!CLS.nochmal)offenMerken(false);merkeCloud()}}
-  }catch(e){CLS.fehler=e.name==='Error'?e.message:ordnerFehler(e)}
-  CLS.laeuft=false;optRuhig();if(CLS.nochmal)geaendert();
-}
-// Nach jeder Änderung, wenn vier Sekunden Ruhe ist. Was beim Schließen noch offen war, kommt beim nächsten Start dran
-window.geaendert=()=>{if(!CLPC||!CL.ordner)return;offenMerken(true);if(CL.auto===false)return;clearTimeout(CLU);CLU=setTimeout(()=>cloudSichern(false),4000)};
-const cloudStart=()=>{let o=null;try{o=localStorage.getItem('gpx-finish-cloud')}catch(e){}if(o&&CLPC&&CL.ordner&&CL.auto!==false)cloudSichern(false)};
-async function teilOrdner(){let h;try{h=await waehleOrdner('gpx-finish-teilen')}catch(e){CLS.tfehler=ordnerFehler(e);optionen();return}if(!h)return;CL.teil=h;CLS.tfehler='';merkeCloud();optionen()}
-// Vorhandene Dateien bleiben: Bei gleichem Namen kommt eine Nummer dazu
-async function teilAblegen(){
-  if(!S||!CL.teil)return;const r=paket();let e='';
-  try{if(!await darf(CL.teil,true))e='Der Browser hat keinen Zugriff auf den Ordner.';else{
-    let n=r.name;for(let i=2;;i++){try{await CL.teil.getFileHandle(n)}catch(x){if(x.name==='NotFoundError')break;if(x.name!=='TypeMismatchError')throw x}n=r.name.replace(/\.gpx$/,` (${i}).gpx`)}
-    await schreibe(CL.teil,n,r.gpx);CLS.tfehler='';optRuhig();melde(`„${n}“ liegt jetzt im Ordner „${CL.teil.name}“.`);return}}catch(x){e=ordnerFehler(x)}
-  CLS.tfehler=e;if($('optionen').hidden)melde(e);else optionen();
-}
-function cloudHtml(){
-  if(!imWeb())return'';const f=t=>t?`<p class="fehler" role="alert">${esc(t)}</p>`:'',zeit=CL.zeit?`zuletzt gesichert ${isoTag(new Date(CL.zeit))===isoTag(new Date())?'heute':new Date(CL.zeit).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}, ${hhmm(new Date(CL.zeit))} Uhr`:'noch nicht gesichert';
-  const pw=CL.key?'':`<label class="pw" for="clpw">Kennwort für die Cloud</label><div class="pwz"><input id="clpw" type="${CLS.zeig?'text':'password'}" value="${esc(CLS.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button data-tu="clzeig">${CLS.zeig?'Verbergen':'Zeigen'}</button></div><p class="hin">Damit ist die Datei verschlüsselt. Merk es dir gut, du brauchst es beim Laden.</p>`,laden='<label class="knopf rand" for="sidatei">Aus Cloud laden</label>',neuPw=CL.key?'<button class="plus" data-tu="clpwneu">Kennwort ändern</button>':'';
-  let a;
-  if(CLPC&&CL.ordner&&CL.key)a=`<div class="sdatei"><b>Ordner „${esc(CL.ordner.name)}“</b><small>${CLS.laeuft?'wird gesichert …':zeit}</small></div>${CLS.erlaube?'<p class="hin">Der Browser fragt nach einem Neustart wieder, ob die App in den Ordner schreiben darf.</p><button class="knopf" data-tu="cljetzt">Zugriff erlauben und sichern</button>':'<button class="knopf" data-tu="cljetzt">Jetzt sichern</button>'}${laden}<button class="opt cloud-auto" data-tu="clauto" role="switch" aria-checked="${CL.auto!==false}"><span><b>Automatisch sichern</b><small>Nach jeder Änderung, solange die App offen ist.</small></span><i></i></button><button class="plus" data-tu="clwahl">Anderen Ordner wählen</button><br>${neuPw}<br><button class="plus" data-tu="clweg">Cloud trennen</button>`;
-  else if(CLPC)a=`<p>Sichert Optionen, Räder, Gepäck und Checkpoints in einen Ordner deiner Cloud. Das geht mit iCloud Drive, Dropbox, Google Drive und OneDrive, wenn das Programm der Cloud auf diesem PC läuft.</p>${pw}<button class="knopf" data-tu="clwahl" ${CLS.laeuft?'disabled':''}>Cloud-Ordner wählen</button>${laden}${neuPw}`;
-  else a=`<p>Sichert Optionen, Räder, Gepäck und Checkpoints. ${GERAET==='Gerät'?'Lege die Datei danach in deinen Cloud-Ordner. Von selbst sichern können nur Chrome und Edge.':'Das Ziel wählst du beim Sichern:'}</p>${GERAET==='Gerät'?'':`<div class="zl">${['iCloud Drive','Dropbox','Google Drive','OneDrive'].filter(n=>GERAET!=='Handy'||n!=='iCloud Drive').map(n=>`<div>${n}</div>`).join('')}</div><p class="hin">${GERAET==='Handy'?'Die App der Cloud muss installiert sein.':'Wähle „In Dateien sichern“ oder die App der Cloud. Sie muss installiert sein.'}</p>`}${pw}<button class="knopf" data-tu="clsichern" ${CLS.laeuft?'disabled':''}>${CLS.laeuft?'Wird verschlüsselt …':SI.wo==='cloud'&&SI.fertig?'Fertige Sicherung weitergeben':'In Cloud sichern'}</button>${laden}${CL.zeit?`<p class="hin">${zeit[0].toUpperCase()+zeit.slice(1)}.</p>`:''}${neuPw}`;
-  const leer='<p class="hin">Öffne zuerst eine Strecke.</p>',name=S?esc(S.title):'';
-  return`<div class="block cloud" id="cloud"><h2>Cloud${CLPC?` <em class="${CL.ordner&&CL.key?'an':''}">${CL.ordner&&CL.key?'verbunden':'nicht verbunden'}</em>`:''}</h2>${f(CLS.fehler)}${a}<p class="hin">Dein COROS-Zugang ist nicht dabei.</p></div><div class="block cloud"><h2>Strecke teilen</h2>${f(CLS.tfehler)}${CLPC?`<p>Legt Strecken als GPX mit Checkpoints in einen eigenen Ordner. Den gibst du in deiner Cloud für andere frei.</p>${CL.teil?`<div class="sdatei"><b>Ordner „${esc(CL.teil.name)}“</b></div>${S?`<button class="knopf" data-tu="tlin">„${name}“ dort ablegen</button>`:leer}<button class="plus" data-tu="tlwahl">Anderen Ordner wählen</button>`:'<button class="knopf" data-tu="tlwahl">Ordner zum Teilen wählen</button>'}`:`<p>Gibt eine Strecke mit Checkpoints weiter, ohne deine Räder und ohne COROS-Zugang.</p>${S?`<button class="knopf" data-tu="teilen">„${name}“ teilen</button>`:leer}`}</div>`;
+  return`<div class="block" id="sich"><h2>Sichern und wiederherstellen</h2><p>Speichert alles in einer Datei: Optionen, Räder, Gepäck, deine Checkpoints und den COROS-Zugang.</p>${f}${SI.fertig?'<button class="knopf" data-tu="siteilen">Fertige Sicherung weitergeben</button><button class="knopf rand" data-tu="siab">Verwerfen</button>':`${pw('Kennwort für die Datei')}<p class="hin">Damit ist die Datei verschlüsselt. Merk es dir gut, ohne Kennwort lässt sie sich nicht öffnen.</p><button class="knopf" data-tu="sisichern" ${SI.laeuft?'disabled':''}>${SI.laeuft?'Wird verschlüsselt …':'Sicherung speichern'}</button><label class="knopf rand" for="sidatei">Sicherung wiederherstellen</label>`}<p class="hin">Offline-Karten sind nicht dabei. Die lädst du auf dem neuen Gerät neu.</p></div>`};
+addEventListener('input',e=>{if(e.target.id==='sipw')SI.pw=e.target.value;});
+// ---------------------------------------------------------------- Dropbox, nur in der Web-App: sichert von selbst und teilt Touren als Link. Den Zugriff erledigt web.js
+let DB={an:false,auto:true,zeit:0,laeuft:false,fehler:'',geteilt:null,wartet:false},DBU=0,DBL=false;
+const dbPost=(tu,o={})=>post.push({art:'dropbox',tu,...o}),dbTag=t=>`${isoTag(new Date(t))===isoTag(new Date())?'heute':new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}, ${hhmm(new Date(t))} Uhr`;
+window.dbx=o=>{const an=DB.an;Object.assign(DB,o);if(an&&!DB.an)DB.geteilt=null;if(!$('optionen').hidden)optRuhig()};
+// Nach jeder Änderung, wenn vier Sekunden Ruhe ist
+window.geaendert=()=>{if(!DB.an)return;dbPost('offen');if(DB.auto===false)return;clearTimeout(DBU);DBU=setTimeout(()=>dbPost('sichern'),4000)};
+window.dbxZurueck=von=>{if(!S)zeigeStart();if(von==='senden'&&S){A={art:'senden'};if(DB.an){$('start').hidden=true;alles();return}}zeigeOptionen(von);$('dropbox')?.scrollIntoView()};
+// Der Link ist fertig: Teilen und Kopieren brauchen einen eigenen Tipp, sonst erlaubt der Browser es nicht
+window.dbxLink=o=>{DBL=false;if(A.art==='senden')blatt();
+  if(o.fehler){melde(o.fehler);return}
+  const kann=!!navigator.share&&GERAET!=='Gerät',kop=()=>navigator.clipboard.writeText(o.link).then(()=>{frageZu();melde('Der Link ist kopiert.')},()=>{$('frage').querySelector('input').select();melde('Kopiere den Link aus dem Feld.')});
+  frage(o.alt?'Link zur Tour':'Der Link ist fertig',`<p>Er öffnet „${esc(o.name)}“ im Browser, ohne Anmeldung. Jeder mit dem Link kann die Tour sehen.</p><input readonly value="${esc(o.link)}" aria-label="Link">`,[...(kann?[['Link teilen',()=>navigator.share({title:o.name,url:o.link}).then(frageZu,()=>{})]]:[]),['Link kopieren',kop],['Fertig',frageZu]])};
+window.dbxSicherungen=L=>{if(!L.length){melde('In deiner Dropbox liegt noch keine Sicherung.');return}
+  frage('Welche Sicherung laden?','<p>Ersetzt die Optionen auf diesem Gerät. Checkpoints kommen dazu, bei gleichen Strecken gilt die Sicherung. COROS bleibt verbunden.</p>',[...L.slice(0,5).map(s=>[`${esc(s.geraet)}, ${dbTag(s.t)}`,()=>{frageZu();dbPost('lade',{pfad:s.pfad})}]),['Abbrechen',frageZu]])};
+Object.assign(tu,{dbverbinden:()=>{DB.wartet=true;DB.fehler='';optRuhig();dbPost('verbinden',{von:VON})},dbauto:()=>{DB.auto=DB.auto===false;dbPost('auto',{wert:DB.auto});if(DB.auto)dbPost('sichern');optRuhig()},dbsichern:()=>dbPost('sichern'),dbladen:()=>dbPost('sicherungen'),
+  dbtrennen:()=>frage('Dropbox trennen?','<p>Die App sichert dann nicht mehr. Deine Sicherungen und geteilte Links bleiben in der Dropbox.</p>',[['Trennen',()=>{frageZu();DB={an:false,auto:true,zeit:0,fehler:'',geteilt:null};dbPost('trennen');optionen()}],['Behalten',frageZu]]),
+  dblink:()=>{if(!DB.an){VON='senden';zeigeOptionen('senden');$('dropbox')?.scrollIntoView();return}if(DBL)return;DBL=true;const r=paket();blatt();dbPost('teile',{name:r.name,titel:r.titel,gpx:r.gpx})},
+  dbzeig:i=>{const g=DB.geteilt?.[i];if(g)dbxLink({name:g.name,link:g.link,alt:true})},
+  dbende:i=>{const g=DB.geteilt?.[i];if(g)frage(`„${esc(g.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr. Wer die Tour schon übernommen hat, behält sie.</p>',[['Teilen beenden',()=>{frageZu();dbPost('ende',{url:g.url,pfad:g.pfad})}],['Weiter teilen',frageZu]])}});
+function dbHtml(){
+  if(!imWeb())return'';const f=DB.fehler?`<p class="fehler" role="alert">${esc(DB.fehler)}</p>`:'';
+  if(!DB.an)return`<div class="block cloud" id="dropbox"><h2>Dropbox <em>nicht verbunden</em></h2>${f}<p>Einmal anmelden, danach sichert die App von selbst: Optionen, Räder, Gepäck und Checkpoints.</p><p style="margin-top:10px">Mit Dropbox kannst du Touren auch als Link teilen.</p><button class="knopf" data-tu="dbverbinden" ${DB.wartet?'disabled':''}>${DB.wartet?'Anmeldung wird geöffnet …':'Mit Dropbox verbinden'}</button><p class="hin">Du meldest dich auf der Seite von Dropbox an, dein Passwort bekommt die App nicht. Sie sieht nur ihren eigenen Ordner.</p></div>`;
+  const G=DB.geteilt;
+  return`<div class="block cloud" id="dropbox"><h2>Dropbox <em class="an">verbunden</em></h2>${f}<div class="sdatei"><b>${DB.laeuft?'Wird gesichert …':DB.fehler||!DB.zeit?'Noch nicht alles gesichert':'Gesichert'}</b><small>${DB.zeit?'zuletzt '+dbTag(DB.zeit):'noch keine Sicherung'}</small></div><button class="opt cloud-auto" data-tu="dbauto" role="switch" aria-checked="${DB.auto!==false}"><span><b>Automatisch sichern</b><small>Nach jeder Änderung, solange die App offen ist.</small></span><i></i></button>${DB.auto===false||DB.fehler?'<button class="knopf" data-tu="dbsichern">Jetzt sichern</button>':''}<button class="knopf rand" data-tu="dbladen">Sicherung laden</button><p class="hin">Zum Beispiel auf einem neuen Gerät. Dein COROS-Zugang ist nicht dabei.</p><button class="plus" data-tu="dbtrennen">Dropbox trennen</button></div><div class="block cloud"><h2>Geteilte Touren</h2>${G?.length?G.map((g,i)=>`<div class="zeile"><span class="gt"><b>${esc(g.name)}</b><small>geteilt am ${new Date(g.t).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}</small></span><button class="klein2" data-tu="dbzeig" data-i="${i}">Link</button><button class="zu" data-tu="dbende" data-i="${i}" aria-label="${esc(g.name)} nicht mehr teilen">${KREUZ(17)}</button></div>`).join('')+'<p class="hin">Das X beendet das Teilen, der Link öffnet dann nichts mehr.</p>':`<p class="hin">${G?'Noch keine. Öffne eine Tour, tippe auf „Senden“ und dann auf „Link teilen“.':'Wird geladen …'}</p>`}</div>`;
 }
 // Bis 0.0.4 gab es statt MTB ein Tourenrad; eigene Namen und Gewichte bleiben
 const ohneTouren=()=>{if(OPT.rad==='touren')OPT.rad='mtb';OPT.raeder=OPT.raeder.map(r=>r.a!=='touren'?r:r.n==='Tourenrad'&&r.kg===15?{...r,n:'MTB',kg:13,a:'mtb'}:{...r,a:'mtb'});
@@ -1416,7 +1389,7 @@ const ohneTouren=()=>{if(OPT.rad==='touren')OPT.rad='mtb';OPT.raeder=OPT.raeder.
   const H={oben:'mittel-hoch',brems:'mittel-mittel',unten:'mittel-tief',aero:'mittel-mittel'},neu=g=>H[g]||g;OPT.raeder=OPT.raeder.map(r=>r.a!=='mtb'||!(r.g in H)&&!Object.keys(r.cw||{}).some(k=>k in H)?r:{...r,...(r.g?{g:neu(r.g)}:{}),...(r.cw?{cw:Object.fromEntries(Object.entries(r.cw).map(([k,v])=>[neu(k),v]))}:{})})};
 // Bis 0.1.0 galt das Gepäck für alle Räder: Jedes Rad bekommt eine eigene Kopie davon
 const gepaeckJeRad=()=>{for(const r of OPT.raeder)if(!Array.isArray(r.gep))r.gep=(OPT.gep||[]).map(g=>({...g}))};gepaeckJeRad();
-window.beginne=j=>{CL=j.cloud||{};VER=j.version||'';Object.assign(OPT,j.opt||{});ohneTouren();gepaeckJeRad();KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart();cloudStart()};
+window.beginne=j=>{Object.assign(DB,j.dropbox||{});VER=j.version||'';Object.assign(OPT,j.opt||{});ohneTouren();gepaeckJeRad();KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart()};
 window.coros=j=>{
   if('an'in j)KST.an=j.an;if(j.safari!=null)KST.safari=j.safari;KST.weg2=j.weg2||'';KST.adresse=!!j.adresse;
   if('verbunden'in j){KST.wartet=false;KST.fehler=j.fehler||'';VON=j.von||VON;if(!j.verbunden){if(VON==='senden')A={art:'senden'};zeigeOptionen(VON)}else if(VON==='senden'&&S){$('start').hidden=$('optionen').hidden=true;A={art:'senden'};alles()}else if(VON==='start'||!S)zeigeStart();else zeigeOptionen(VON);return}
@@ -1544,7 +1517,7 @@ addEventListener('change',e=>{const t=e.target,k=t.dataset?.opt;if(t.id==='zdatu
 
 // ---------------------------------------------------------------- Optionen
 const merkeOpt=()=>{post.push({art:'optionen',wert:{...OPT}});optionen();if(S){blatt();liste()}};
-function zeigeOptionen(von){OFRAGE='';VON=von||(!$('start').hidden?'start':A.art==='senden'?'senden':'karte');melde('');SI=LEER();CLS={...CLS,pw:'',zeig:false,tfehler:''};DESK=false;$('optionen').innerHTML='';$('optionen').hidden=false;optionen()}
+function zeigeOptionen(von){OFRAGE='';VON=von||(!$('start').hidden?'start':A.art==='senden'?'senden':'karte');melde('');SI=LEER();if(DB.an)dbPost('geteilt');DESK=false;$('optionen').innerHTML='';$('optionen').hidden=false;optionen()}
 // Griffpositionen als Nahaufnahme: Lenker von der Seite, Fahrtrichtung rechts; beim MTB die Lenkerhöhe zum Sattel (gestrichelt)
 const GRIFFB={oben:`<path class="grau" d="M27 58L36 104" stroke-width="13"/><path class="grau" d="M29 62L52 52" stroke-width="11"/><path class="grau" d="M120 40C126 56 132 66 130 86" stroke-width="5"/><path class="band" d="M52 52L84 49C120 46 130 66 114 84C106 93 88 94 64 94" stroke-width="10"/><path class="band" d="M88 47L118 38L123 24" stroke-width="13"/><path class="rand" d="M-8 -12L40 32" stroke-width="23"/><path class="rand" d="M40 32L52 40" stroke-width="24"/><path class="rand" d="M50 36C64 35 71 44 68 60" stroke-width="17"/><path class="haut" d="M-8 -12L40 32" stroke-width="17"/><path class="haut" d="M40 32L52 40" stroke-width="18"/><path class="haut" d="M50 36C64 35 71 44 68 60" stroke-width="11"/><circle class="ende" cx="55" cy="54" r="6.5"/>`,brems:`<path class="grau" d="M27 58L36 104" stroke-width="13"/><path class="grau" d="M29 62L52 52" stroke-width="11"/><path class="grau" d="M120 40C126 56 132 66 130 86" stroke-width="5"/><path class="band" d="M52 52L84 49C120 46 130 66 114 84C106 93 88 94 64 94" stroke-width="10"/><path class="band" d="M88 47L118 38L123 24" stroke-width="13"/><path class="rand" d="M-14 2L70 28" stroke-width="23"/><path class="rand" d="M70 28L98 32" stroke-width="25"/><path class="haut" d="M-14 2L70 28" stroke-width="17"/><path class="haut" d="M70 28L98 32" stroke-width="19"/><path class="rand" d="M94 36L97 57" stroke-width="14"/><path class="haut" d="M94 36L97 57" stroke-width="8"/><path class="rand" d="M103 35L107 57" stroke-width="14"/><path class="haut" d="M103 35L107 57" stroke-width="8"/><path class="rand" d="M112 32L118 54" stroke-width="14"/><path class="haut" d="M112 32L118 54" stroke-width="8"/>`,unten:`<path class="grau" d="M27 58L36 104" stroke-width="13"/><path class="grau" d="M29 62L52 52" stroke-width="11"/><path class="grau" d="M120 40C126 56 132 66 130 86" stroke-width="5"/><path class="band" d="M52 52L84 49C120 46 130 66 114 84C106 93 88 94 64 94" stroke-width="10"/><path class="band" d="M88 47L118 38L123 24" stroke-width="13"/><path class="rand" d="M-14 20L78 66" stroke-width="23"/><path class="rand" d="M78 66L104 72" stroke-width="28"/><path class="haut" d="M-14 20L78 66" stroke-width="17"/><path class="haut" d="M78 66L104 72" stroke-width="22"/><path class="rand" d="M104 59L126 57" stroke-width="14"/><path class="haut" d="M104 59L126 57" stroke-width="8"/><path class="rand" d="M104 69L127 68" stroke-width="14"/><path class="haut" d="M104 69L127 68" stroke-width="8"/><path class="rand" d="M103 79L122 80" stroke-width="14"/><path class="haut" d="M103 79L122 80" stroke-width="8"/><path class="rand" d="M98 88L112 91" stroke-width="14"/><path class="haut" d="M98 88L112 91" stroke-width="8"/>`,aero:`<path class="grau" d="M27 58L36 104" stroke-width="13"/><path class="grau" d="M29 62L52 52" stroke-width="11"/><path class="grau" d="M120 40C126 56 132 66 130 86" stroke-width="5"/><path class="band" d="M52 52L84 49C120 46 130 66 114 84C106 93 88 94 64 94" stroke-width="10"/><path class="band" d="M88 47L118 38L123 24" stroke-width="13"/><path class="band" d="M52 50L52 40M52 38L134 34L150 20" stroke-width="7"/><path class="band" d="M38 35L60 34" stroke-width="7"/><path class="rand" d="M20 -14L40 22" stroke-width="23"/><path class="rand" d="M40 22L112 20" stroke-width="22"/><path class="rand" d="M112 20L132 22" stroke-width="25"/><path class="haut" d="M20 -14L40 22" stroke-width="17"/><path class="haut" d="M40 22L112 20" stroke-width="16"/><path class="haut" d="M112 20L132 22" stroke-width="19"/><path class="rand" d="M132 17L146 27" stroke-width="14"/><path class="haut" d="M132 17L146 27" stroke-width="8"/><path class="rand" d="M125 22L138 34" stroke-width="14"/><path class="haut" d="M125 22L138 34" stroke-width="8"/>`,t_oben:`<path class="linie" d="M6 58H150"/><path class="band" d="M8 58C20 54 34 58 48 58" stroke-width="9"/><path class="grau" d="M28 62L34 104" stroke-width="8"/><path class="grau" d="M112 40L124 104" stroke-width="12"/><path class="grau" d="M112 40L120 34" stroke-width="10"/><path class="rand" d="M5 -60L104 24" stroke-width="22"/><path class="rand" d="M104 24L114 27" stroke-width="23"/><path class="rand" d="M112 24C126 21 134 30 130 43" stroke-width="17"/><path class="haut" d="M5 -60L104 24" stroke-width="16"/><path class="haut" d="M104 24L114 27" stroke-width="17"/><path class="haut" d="M112 24C126 21 134 30 130 43" stroke-width="11"/><circle class="ende" cx="117" cy="39" r="6.5"/>`,t_brems:`<path class="linie" d="M6 58H150"/><path class="band" d="M8 58C20 54 34 58 48 58" stroke-width="9"/><path class="grau" d="M28 62L34 104" stroke-width="8"/><path class="grau" d="M112 60L124 104" stroke-width="12"/><path class="grau" d="M112 60L120 54" stroke-width="10"/><path class="rand" d="M5 -40L104 44" stroke-width="22"/><path class="rand" d="M104 44L114 47" stroke-width="23"/><path class="rand" d="M112 44C126 41 134 50 130 63" stroke-width="17"/><path class="haut" d="M5 -40L104 44" stroke-width="16"/><path class="haut" d="M104 44L114 47" stroke-width="17"/><path class="haut" d="M112 44C126 41 134 50 130 63" stroke-width="11"/><circle class="ende" cx="117" cy="59" r="6.5"/>`,t_unten:`<path class="linie" d="M6 58H150"/><path class="band" d="M8 58C20 54 34 58 48 58" stroke-width="9"/><path class="grau" d="M28 62L34 104" stroke-width="8"/><path class="grau" d="M112 80L124 104" stroke-width="12"/><path class="grau" d="M112 80L120 74" stroke-width="10"/><path class="rand" d="M5 -20L104 64" stroke-width="22"/><path class="rand" d="M104 64L114 67" stroke-width="23"/><path class="rand" d="M112 64C126 61 134 70 130 83" stroke-width="17"/><path class="haut" d="M5 -20L104 64" stroke-width="16"/><path class="haut" d="M104 64L114 67" stroke-width="17"/><path class="haut" d="M112 64C126 61 134 70 130 83" stroke-width="11"/><circle class="ende" cx="117" cy="79" r="6.5"/>`,b_schmal:`<path class="grau" d="M80 2V28" stroke-width="17"/><path class="grau" d="M80 66V46" stroke-width="12"/><circle class="ende" cx="80" cy="67" r="8"/><path class="grau" d="M65 41C56 32 47 31 36 34M95 41C104 32 113 31 124 34" stroke-width="4.5"/><path class="band" d="M32 51C56 49 62 44 80 44S104 49 128 51" stroke-width="8"/><path class="band" d="M32 51L60 48.500M128 51L100 48.500" stroke-width="12"/><path class="rand" d="M46 122L49 62" stroke-width="22"/><path class="haut" d="M46 122L49 62" stroke-width="16"/><path class="rand" d="M35.0 58L35.0 43" stroke-width="11"/><path class="haut" d="M35.0 58L35.0 43" stroke-width="6"/><path class="rand" d="M42.4 58L42.4 43" stroke-width="11"/><path class="haut" d="M42.4 58L42.4 43" stroke-width="6"/><path class="rand" d="M49.8 58L49.8 43" stroke-width="11"/><path class="haut" d="M49.8 58L49.8 43" stroke-width="6"/><path class="rand" d="M57.2 58L57.2 43" stroke-width="11"/><path class="haut" d="M57.2 58L57.2 43" stroke-width="6"/><path class="rand" d="M114 122L111 62" stroke-width="22"/><path class="haut" d="M114 122L111 62" stroke-width="16"/><path class="rand" d="M103.0 58L103.0 43" stroke-width="11"/><path class="haut" d="M103.0 58L103.0 43" stroke-width="6"/><path class="rand" d="M110.4 58L110.4 43" stroke-width="11"/><path class="haut" d="M110.4 58L110.4 43" stroke-width="6"/><path class="rand" d="M117.8 58L117.8 43" stroke-width="11"/><path class="haut" d="M117.8 58L117.8 43" stroke-width="6"/><path class="rand" d="M125.2 58L125.2 43" stroke-width="11"/><path class="haut" d="M125.2 58L125.2 43" stroke-width="6"/><rect class="feld" x="0" y="84" width="160" height="40"/><path class="mass" d="M36 96H124M42 90L36 96L42 102M118 90L124 96L118 102" stroke-width="3.5"/><rect class="feld" x="56" y="84" width="48" height="40"/><text x="80" y="103" text-anchor="middle">70</text>`,b_mittel:`<path class="grau" d="M80 2V28" stroke-width="17"/><path class="grau" d="M80 66V46" stroke-width="12"/><circle class="ende" cx="80" cy="67" r="8"/><path class="grau" d="M53 41C44 32 35 31 24 34M107 41C116 32 125 31 136 34" stroke-width="4.5"/><path class="band" d="M20 51C44 49 62 44 80 44S116 49 140 51" stroke-width="8"/><path class="band" d="M20 51L48 48.500M140 51L112 48.500" stroke-width="12"/><path class="rand" d="M46 122L37 62" stroke-width="22"/><path class="haut" d="M46 122L37 62" stroke-width="16"/><path class="rand" d="M23.0 58L23.0 43" stroke-width="11"/><path class="haut" d="M23.0 58L23.0 43" stroke-width="6"/><path class="rand" d="M30.4 58L30.4 43" stroke-width="11"/><path class="haut" d="M30.4 58L30.4 43" stroke-width="6"/><path class="rand" d="M37.8 58L37.8 43" stroke-width="11"/><path class="haut" d="M37.8 58L37.8 43" stroke-width="6"/><path class="rand" d="M45.2 58L45.2 43" stroke-width="11"/><path class="haut" d="M45.2 58L45.2 43" stroke-width="6"/><path class="rand" d="M114 122L123 62" stroke-width="22"/><path class="haut" d="M114 122L123 62" stroke-width="16"/><path class="rand" d="M115.0 58L115.0 43" stroke-width="11"/><path class="haut" d="M115.0 58L115.0 43" stroke-width="6"/><path class="rand" d="M122.4 58L122.4 43" stroke-width="11"/><path class="haut" d="M122.4 58L122.4 43" stroke-width="6"/><path class="rand" d="M129.8 58L129.8 43" stroke-width="11"/><path class="haut" d="M129.8 58L129.8 43" stroke-width="6"/><path class="rand" d="M137.2 58L137.2 43" stroke-width="11"/><path class="haut" d="M137.2 58L137.2 43" stroke-width="6"/><rect class="feld" x="0" y="84" width="160" height="40"/><path class="mass" d="M24 96H136M30 90L24 96L30 102M130 90L136 96L130 102" stroke-width="3.5"/><rect class="feld" x="56" y="84" width="48" height="40"/><text x="80" y="103" text-anchor="middle">74</text>`,b_breit:`<path class="grau" d="M80 2V28" stroke-width="17"/><path class="grau" d="M80 66V46" stroke-width="12"/><circle class="ende" cx="80" cy="67" r="8"/><path class="grau" d="M41 41C32 32 23 31 12 34M119 41C128 32 137 31 148 34" stroke-width="4.5"/><path class="band" d="M8 51C32 49 62 44 80 44S128 49 152 51" stroke-width="8"/><path class="band" d="M8 51L36 48.500M152 51L124 48.500" stroke-width="12"/><path class="rand" d="M46 122L25 62" stroke-width="22"/><path class="haut" d="M46 122L25 62" stroke-width="16"/><path class="rand" d="M11.0 58L11.0 43" stroke-width="11"/><path class="haut" d="M11.0 58L11.0 43" stroke-width="6"/><path class="rand" d="M18.4 58L18.4 43" stroke-width="11"/><path class="haut" d="M18.4 58L18.4 43" stroke-width="6"/><path class="rand" d="M25.8 58L25.8 43" stroke-width="11"/><path class="haut" d="M25.8 58L25.8 43" stroke-width="6"/><path class="rand" d="M33.2 58L33.2 43" stroke-width="11"/><path class="haut" d="M33.2 58L33.2 43" stroke-width="6"/><path class="rand" d="M114 122L135 62" stroke-width="22"/><path class="haut" d="M114 122L135 62" stroke-width="16"/><path class="rand" d="M127.0 58L127.0 43" stroke-width="11"/><path class="haut" d="M127.0 58L127.0 43" stroke-width="6"/><path class="rand" d="M134.4 58L134.4 43" stroke-width="11"/><path class="haut" d="M134.4 58L134.4 43" stroke-width="6"/><path class="rand" d="M141.8 58L141.8 43" stroke-width="11"/><path class="haut" d="M141.8 58L141.8 43" stroke-width="6"/><path class="rand" d="M149.2 58L149.2 43" stroke-width="11"/><path class="haut" d="M149.2 58L149.2 43" stroke-width="6"/><rect class="feld" x="0" y="84" width="160" height="40"/><path class="mass" d="M12 96H148M18 90L12 96L18 102M142 90L148 96L142 102" stroke-width="3.5"/><rect class="feld" x="56" y="84" width="48" height="40"/><text x="80" y="103" text-anchor="middle">78</text>`},griffBild=k=>`<svg class="lenker" viewBox="0 ${k.startsWith('b_')?0:-2} 160 108" aria-hidden="true">${GRIFFB[k]}</svg>`;
 // Griffpositionen des gewählten Rads, mit dem Tempo, das deine Leistung in der Ebene ohne Wind ergibt
@@ -1560,7 +1533,7 @@ function optionen(){
   const e=$('optionen');if(e.hidden)return;const yalt=e.querySelector('main')?.scrollTop||0;const bsp=OPT.km?'Cp1 +82Km Hamburg':'Hamburg',rad=S?S.rad:OPT.rad||'rennrad';
   const konto=!huelle()?'':`<div class="block"><h2>COROS <em class="${KST.an?'an':''}">${KST.an?'verbunden':'nicht verbunden'}</em></h2>${KST.fehler?`<p class="fehler" role="alert">${esc(KST.fehler)}</p>`:''}${KST.an?'<p>Der Zugangsschlüssel liegt '+(imWeb()?'nur hier, im Speicher der Web-App.':'verschlüsselt im Schlüsselbund dieses iPhones.')+' Trennen löscht ihn und sperrt ihn bei COROS.</p><button class="knopf rand" data-tu="trennen">Verbindung trennen</button>':
     `<p>Du meldest dich auf der Seite von COROS an, dein Passwort bekommt die App nicht. Sie merkt sich nur den Zugangsschlüssel von COROS, ${imWeb()?'im Speicher der Web-App':'verschlüsselt im Schlüsselbund dieses iPhones'}.</p>${KST.adresse?'<button class="knopf" data-tu="adresse">Adresse kopieren</button>':''}<button class="knopf" data-tu="verbinden" ${KST.wartet?'disabled':''}>${KST.wartet?'Anmeldung wird geöffnet …':'Mit COROS verbinden'}</button>${!KST.safari||KST.wartet?'':imWeb()?weg2Html():'<button class="knopf rand" data-tu="safari">Anmeldung in Safari öffnen</button>'}`}<p class="fein">COROS gibt den Zugang nur für alle Daten auf einmal frei. Diese App nutzt davon zwei Dinge: deine Routen laden und neue Routen anlegen.</p></div>`;
-  e.innerHTML=`<header><h1>Optionen</h1><button data-tu="optzu">Fertig</button></header><main>${versionHtml()}${imWeb()?symbolHtml():''}${sichHtml()}${cloudHtml()}${offlineHtml()}${konto}<button class="opt" data-tu="km" role="switch" aria-checked="${OPT.km}"><span><b>Kilometer im Namen</b><small>Auf dem DURA: ${esc(bsp)}</small></span><i></i></button>
+  e.innerHTML=`<header><h1>Optionen</h1><button data-tu="optzu">Fertig</button></header><main>${versionHtml()}${imWeb()?symbolHtml():''}${sichHtml()}${dbHtml()}${offlineHtml()}${konto}<button class="opt" data-tu="km" role="switch" aria-checked="${OPT.km}"><span><b>Kilometer im Namen</b><small>Auf dem DURA: ${esc(bsp)}</small></span><i></i></button>
 <div class="opt"><span><b>Umwege suchen für</b><small>Gilt für neue Punkte neben der Strecke.</small></span></div><div class="drei" role="group" aria-label="Umwege suchen für">${[['rennrad','Rennrad'],['gravel','Gravel'],['mtb','MTB']].map(([k,t])=>`<button data-tu="rad" data-k="${k}" aria-pressed="${k===rad}">${t}</button>`).join('')}</div>
 <div class="opt"><span><b>Fahrzeiten</b><small>Werte für die Seite „Zeiten“. Tippe links an, was du fährst und mitnimmst.</small></span><strong id="summe">${kgT(gewicht())} kg</strong></div>
 <button class="opt" data-tu="wind" role="switch" aria-checked="${OPT.wind}"><span><b>Wind einrechnen</b><small>Holt auf der Seite „Zeiten“ die aktuelle Vorhersage für deinen Start.</small></span><i></i></button><div class="werte">${[['watt','Leistung','Watt'],['fahrer','Gewicht Fahrer','kg'],['pause','Pause je Checkpoint','min']].map(([k,t,z])=>`<label>${t}<span><input data-opt="${k}" inputmode="numeric" enterkeyhint="done" value="${OPT[k]}">${z}</span></label>`).join('')}${dinge('raeder','Räder','Rad')}</div>
@@ -1594,11 +1567,11 @@ document.fonts?.ready.then(()=>{if(S){ordne();neuMalen()}});if(!huelle())setTime
 // Browser-Teil der Web-App: Speicher, Offline-Karten, COROS, Zwischenablage und Updates.
 // Die Seite schickt dieselben Mitteilungen wie an Scriptable (siehe huelle.js), hier werden sie im Browser erledigt.
 (() => {
-const VERSION = "0.1.1", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
+const VERSION = "0.1.2", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
-const FEST = /^(optionen|konto|anmeldung|offline|cloud)$/; // feste Einträge in daten, alles andere sind Strecken
+const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -1888,6 +1861,139 @@ async function geteiltes() {
   if (n && istGpx(t)) { route = { text: t, name: n }; oeffne(); } else await ausText(t);
 }
 
+// ---------------------------------------------------------------- Dropbox: Anmeldung (PKCE), eigener Ordner, geteilte Links
+const DBK = "8vqzjfz262liij2", DBR = "files.content.write files.content.read sharing.write sharing.read"; // öffentliche Kennung der App bei Dropbox
+let dbk = null, dbKette = Promise.resolve();
+const dbMerke = async k => { dbk = k; await ersetze("dropbox", k || {}); };
+const dbOffen = an => { try { if (an === undefined) return localStorage.getItem("gpx-finish-offen"); an ? localStorage.setItem("gpx-finish-offen", "1") : localStorage.removeItem("gpx-finish-offen"); } catch (e) {} };
+const dbStand = o => window.dbx(Object.assign({ an: !!dbk, auto: !dbk || dbk.auto !== false, zeit: (dbk && dbk.zeit) || 0, laeuft: false, wartet: false }, o));
+async function dbHole(url, o, zeit = 60) {
+  const c = new AbortController(), uhr = setTimeout(() => c.abort(), zeit * 1000);
+  try { const r = await fetch(url, Object.assign({ signal: c.signal, cache: "no-store" }, o)); return { code: r.status, text: await r.text(), warte: +r.headers.get("Retry-After") || 0 }; }
+  catch (e) { const f = Error("Dropbox ist gerade nicht erreichbar. Prüfe das Internet."); f.netz = true; throw f; }
+  finally { clearTimeout(uhr); }
+}
+const dbJson = t => { try { return JSON.parse(t); } catch (e) { return {}; } };
+const dbToken = f => dbHole("https://api.dropboxapi.com/oauth2/token", { method: "POST", body: new URLSearchParams(Object.assign({ client_id: DBK }, f)) });
+async function dbNeu() {
+  const r = await dbToken({ grant_type: "refresh_token", refresh_token: dbk.neu }), j = dbJson(r.text);
+  if (r.code === 200 && j.access_token) return dbMerke(Object.assign({}, dbk, { zugang: j.access_token, bis: Date.now() + (Number(j.expires_in) || 14400) * 1000 }));
+  if (r.code === 400 || r.code === 401) { await dbMerke(null); throw Error("Die Anmeldung bei Dropbox ist abgelaufen. Verbinde die App noch einmal."); }
+  throw Error("Dropbox antwortet gerade nicht (Fehler " + r.code + ").");
+}
+// weg: Befehl, arg: Angaben, inhalt: Dateiinhalt zum Hochladen, laden: Antwort ist eine Datei
+async function dbFrage(weg, arg, { inhalt, laden } = {}) {
+  if (dbk.bis - Date.now() < 300000) await dbNeu();
+  for (let i = 0; ; i++) {
+    const datei = laden || inhalt !== undefined, h = { Authorization: "Bearer " + dbk.zugang };
+    if (datei) h["Dropbox-API-Arg"] = JSON.stringify(arg).replace(/[\u007f-\uffff]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    if (!laden) h["Content-Type"] = datei ? "application/octet-stream" : "application/json";
+    const r = await dbHole("https://" + (datei ? "content" : "api") + ".dropboxapi.com/2/" + weg, { method: "POST", headers: h, body: laden ? undefined : datei ? inhalt : JSON.stringify(arg) });
+    if (r.code === 200) return laden ? r.text : dbJson(r.text);
+    const was = String(dbJson(r.text).error_summary || r.text);
+    if (/missing_scope/.test(was)) throw Error("Der App fehlt bei Dropbox eine Erlaubnis. Schalte sie dort unter „Permissions“ ein und verbinde die App neu.");
+    if (r.code === 401 && !i) { await dbNeu(); continue; }
+    if (r.code === 429 && i < 2) { await new Promise(g => setTimeout(g, Math.min(20, r.warte || 2) * 1000)); continue; }
+    if (/insufficient_space/.test(was)) throw Error("Deine Dropbox ist voll.");
+    const f = Error(r.code === 409 ? "Dropbox meldet: " + was.slice(0, 120) : "Dropbox antwortet gerade nicht (Fehler " + r.code + ")."); f.was = was; throw f;
+  }
+}
+async function dbVerbinden(von) {
+  const geheim = zufall(48), marke = "dbx-" + zufall(24);
+  await ersetze("dbxanmeldung", { geheim, marke, von, route });
+  location.assign("https://www.dropbox.com/oauth2/authorize?" + new URLSearchParams({ response_type: "code", client_id: DBK, redirect_uri: HIER, code_challenge: zu64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(geheim)))), code_challenge_method: "S256", token_access_type: "offline", scope: DBR, state: marke, locale: "de" }));
+}
+async function dbAbschliessen(a) {
+  const m = await lies("dbxanmeldung");
+  await ersetze("dbxanmeldung", {});
+  let fehler = "";
+  try {
+    if (a.error || !a.code) throw Error("Die Anmeldung bei Dropbox wurde nicht abgeschlossen.");
+    if (!m.marke || a.state !== m.marke) throw Error("Diese Anmeldung wurde in einem anderen Fenster begonnen. Verbinde die App noch einmal.");
+    const t = await dbToken({ grant_type: "authorization_code", code: a.code, redirect_uri: HIER, code_verifier: m.geheim }), j = dbJson(t.text);
+    if (t.code !== 200 || !j.access_token || !j.refresh_token) throw Error("Dropbox hat die Anmeldung nicht bestätigt (Fehler " + t.code + "). Versuche es noch einmal.");
+    await dbMerke({ neu: j.refresh_token, zugang: j.access_token, bis: Date.now() + (Number(j.expires_in) || 14400) * 1000, auto: true, zeit: 0, nr: zufall(4).replace(/[^a-z0-9]/gi, "x").slice(0, 4).toLowerCase() });
+    bleib();
+  } catch (e) { fehler = e.message; }
+  if (m.route) { route = m.route; oeffne(); }
+  dbStand({ fehler });
+  window.dbxZurueck(m.von);
+  if (!fehler) { dropbox({ tu: "sichern" }); dropbox({ tu: "geteilt" }); }
+}
+const geraet = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "PC" : /Macintosh/.test(u) ? "Mac" : "Computer"; };
+// Aus dem Link von Dropbox wird ein Link auf diese App. Alles hinter # bleibt im Browser und geht nicht an GitHub
+const TOUR = /^(scl\/fi\/[\w-]+|s\/[\w-]+)\/[^/?#\s]+$/;
+function tourLink(url) {
+  const u = new URL(url), p = u.pathname.slice(1).replace(/[()'!*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  if (!/(^|\.)dropbox\.com$/.test(u.hostname) || !TOUR.test(p)) throw Error("Dropbox hat einen unerwarteten Link geschickt.");
+  return HIER + "#tour=" + p + (u.searchParams.get("rlkey") ? "&k=" + u.searchParams.get("rlkey") : "");
+}
+async function geteilteTour(h) {
+  const m = h.match(/^#tour=([^&]+)(?:&k=([\w-]+))?/);
+  history.replaceState(history.state, "", HIER);
+  if (!m || !TOUR.test(m[1])) throw Error("Dieser Link ist unvollständig. Bitte um einen neuen.");
+  let r;
+  try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}); } catch (e) { throw Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); }
+  if (r.code !== 200 || !istGpx(r.text)) throw Error(r.code === 429 || r.code >= 500 ? "Dropbox antwortet gerade nicht. Öffne den Link später noch einmal." : "Diese Tour wird nicht mehr geteilt.");
+  let name = "Tour.gpx";
+  try { name = decodeURIComponent(m[1].split("/").pop()); } catch (e) {}
+  route = { text: r.text, name, o: { ablage: true, mitdir: true } };
+  oeffne();
+}
+const sammle = async () => ({ optionen: await lies("optionen"), strecken: await fach("daten", "readonly", (s, g) => { const L = {}; g(L); s("daten").openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value && c.value.stand) L[c.key] = Object.assign({ stand: c.value.stand }, "strecke" in c.value ? { strecke: c.value.strecke } : {}); c.continue(); }; }) });
+const dropbox = o => { if (o.tu === "offen") return dbOffen(true); dbKette = dbKette.then(() => dbTu(o)); return dbKette; };
+async function dbTu(o) {
+  try {
+    if (o.tu === "verbinden") return await dbVerbinden(o.von);
+    if (o.tu === "trennen") {
+      const k = dbk; await dbMerke(null); dbOffen(false); dbStand({ fehler: "" });
+      if (k) await dbHole("https://api.dropboxapi.com/2/auth/token/revoke", { method: "POST", headers: { Authorization: "Bearer " + k.zugang } }).catch(() => {});
+      return;
+    }
+    if (!dbk) { if (o.tu === "teile") throw Error("Dropbox ist nicht verbunden. Das geht in den Optionen."); return; }
+    if (o.tu === "auto") return await dbMerke(Object.assign({}, dbk, { auto: o.wert }));
+    if (o.tu === "sichern") {
+      dbStand({ laeuft: true }); dbOffen(false);
+      try {
+        await kette; // erst alles Gemerkte schreiben
+        const zeit = Date.now(), g = geraet();
+        // Jedes Gerät hat seine eigene Datei, so überschreibt keins das andere
+        await dbFrage("files/upload", { path: "/Sicherung/" + g + " " + dbk.nr + ".json", mode: "overwrite", mute: true }, { inhalt: JSON.stringify({ art: "GPX-Finish Dropbox", v: 1, zeit, geraet: g, daten: await sammle() }) });
+        await dbMerke(Object.assign({}, dbk, { zeit })); dbStand({ fehler: "" });
+      } catch (e) { dbOffen(true); throw e; }
+    } else if (o.tu === "sicherungen") {
+      let r = { entries: [] };
+      try { r = await dbFrage("files/list_folder", { path: "/Sicherung" }); } catch (e) { if (!/not_found/.test(e.was || "")) throw e; }
+      window.dbxSicherungen(r.entries.filter(f => f[".tag"] === "file" && /\.json$/.test(f.name)).map(f => ({ pfad: f.path_lower, geraet: f.name.replace(/\.json$/, ""), t: Date.parse(f.server_modified) })).sort((a, b) => b.t - a.t));
+    } else if (o.tu === "lade") {
+      const j = dbJson(await dbFrage("files/download", { path: o.pfad }, { laden: true }));
+      if (j.art !== "GPX-Finish Dropbox" || j.v !== 1 || !j.daten || typeof j.daten.optionen !== "object") throw Error("Diese Datei ist keine Sicherung von GPX-Finish.");
+      post.push({ art: "zurueckspielen", daten: { optionen: j.daten.optionen, strecken: j.daten.strecken } });
+    } else if (o.tu === "teile") {
+      const f = await dbFrage("files/upload", { path: "/Geteilt/" + o.name, mode: "add", autorename: true, mute: true }, { inhalt: o.gpx });
+      const l = await dbFrage("sharing/create_shared_link_with_settings", { path: f.path_lower, settings: { audience: "public", access: "viewer", allow_download: true } });
+      window.dbxLink({ name: o.titel, link: tourLink(l.url) });
+      await dbGeteilt();
+    } else if (o.tu === "ende") {
+      await dbFrage("sharing/revoke_shared_link", { url: o.url }).catch(e => { if (!/not_found|malformed/.test(e.was || "")) throw e; });
+      await dbFrage("files/delete_v2", { path: o.pfad }).catch(e => { if (!/not_found/.test(e.was || "")) throw e; });
+      await dbGeteilt();
+    } else if (o.tu === "geteilt") await dbGeteilt();
+  } catch (e) {
+    if (o.tu === "teile") { window.dbxLink({ fehler: e.message }); dbStand({}); }
+    else if (o.tu === "geteilt" && e.netz) dbStand({});
+    else dbStand({ fehler: e.message });
+  }
+}
+async function dbGeteilt() {
+  const L = []; let c;
+  do { const r = await dbFrage("sharing/list_shared_links", c ? { cursor: c } : {}); L.push(...(r.links || [])); c = r.has_more && r.cursor; } while (c && L.length < 500);
+  dbStand({ geteilt: L.filter(l => /^\/geteilt\//.test(l.path_lower || "")).flatMap(l => { try { return [{ name: l.name.replace(/\.gpx$/i, ""), url: l.url, pfad: l.path_lower, link: tourLink(l.url), t: Date.parse(l.server_modified) || Date.now() }]; } catch (e) { return []; } }).sort((a, b) => b.t - a.t) });
+}
+// Was ohne Internet liegen blieb, geht hinaus, sobald es wieder da ist
+const dbNachholen = () => { if (dbk && dbk.auto !== false && dbOffen()) dropbox({ tu: "sichern" }); };
+addEventListener("online", dbNachholen);
+
 // ---------------------------------------------------------------- Updates: sw.js lädt neue Fassungen, sie gelten ab dem nächsten Start
 let dienst = null, geladen = null;
 const meldeNeu = o => window.update(Object.assign({ stand: "geladen" }, geladen, o));
@@ -1917,10 +2023,9 @@ async function erledige(o) {
   else if (o.art === "belag" || o.art === "wind" || o.art === "info") await merke(o.id, { [o.art]: o.wert });
   else if (o.art === "optionen") await merke("optionen", o.wert);
   else if (o.art === "offline") await offline(o);
-  else if (o.art === "cloud") await ersetze("cloud", o.wert);
   else if (o.art === "vergiss") { if (!FEST.test(o.id)) { delete RAM[o.id]; await fach("daten", "readwrite", s => s("daten").delete(o.id)); } }
   else if (o.art === "sichern") {
-    const optionen = await lies("optionen"), k = await lies("konto"), strecken = await fach("daten", "readonly", (s, g) => { const L = {}; g(L); s("daten").openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value && c.value.stand) L[c.key] = Object.assign({ stand: c.value.stand }, "strecke" in c.value ? { strecke: c.value.strecke } : {}); c.continue(); }; });
+const k = await lies("konto"), { optionen, strecken } = await sammle();
     window.sicherung({ optionen, konto: k.zugang ? k : null, strecken });
   } else if (o.art === "zurueckspielen") {
     try {
@@ -1946,6 +2051,7 @@ post.push = (...L) => {
     else if (o.art === "adresse") navigator.clipboard.writeText(adresse).catch(() => {});
     else if (o.art === "update") update();
     else if (o.art === "offen") route = { text: o.text, name: o.name };
+    else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
   }
@@ -1963,17 +2069,23 @@ if (/Android/.test(navigator.userAgent)) {
 // ---------------------------------------------------------------- Start
 let adresse = "";
 (async () => {
-  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q;
+  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#tour=/.test(location.hash) ? location.hash : "";
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off, cloud] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("cloud")]);
-  konto = k.zugang ? k : null;
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, cloud, version: VERSION, datei: !!rueckkehr || geteilt });
-  if (rueckkehr) {
+  const [opt, k, m, off, dk] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox")]);
+  konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
+  fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
+  const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
+  if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
+  else if (rueckkehr) {
     const zeig = o => { if (m.route) { route = m.route; oeffne(); } window.coros(Object.assign({ von: m.route || m.von !== "senden" ? m.von || "start" : "start" }, o)); };
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
-  } else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, cloud, version: VERSION }); meldeAblage(e); });
+  } else if (tour) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); });
+  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
+  dbNachholen();
+  addEventListener("hashchange", () => { if (/^#tour=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); } catch (e) {}
 })();
 })();
