@@ -5,7 +5,7 @@ const VERSION = "%%VERSION%%", HIER = location.origin + location.pathname.replac
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
-const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung)$/; // feste Einträge in daten, alles andere sind Strecken
+const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -264,6 +264,8 @@ async function coros(o) {
 // ---------------------------------------------------------------- Zwischenablage und geteilte Dateien: GPX-Text oder Link auf eine GPX-Datei
 async function ausText(t) {
   t = String(t || "").trim();
+  const eigen = t.match(/#(tour|zurueck)=[^\s"'<>]+/);
+  if (eigen && t.includes(HIER.replace(/^https?:/, ""))) return geteilteTour(eigen[0]);
   let text = t, name = "Route.gpx";
   if (!istGpx(t)) {
     const u = (t.match(/https:\/\/[^\s"'<>]+/i) || [])[0], selbst = "Lade die GPX-Datei herunter und öffne sie über „GPX-Datei“.";
@@ -362,17 +364,61 @@ function tourLink(url) {
   if (!/(^|\.)dropbox\.com$/.test(u.hostname) || !TOUR.test(p)) throw Error("Dropbox hat einen unerwarteten Link geschickt.");
   return HIER + "#tour=" + p + (u.searchParams.get("rlkey") ? "&k=" + u.searchParams.get("rlkey") : "");
 }
-async function geteilteTour(h) {
-  const m = h.match(/^#tour=([^&]+)(?:&k=([\w-]+))?/);
-  history.replaceState(history.state, "", HIER);
+// ort: Weg und Schlüssel eines geteilten Links, so wie er hinter #tour= steht
+async function holeGeteiltes(ort) {
+  const m = String(ort).match(/^([^&]+)(?:&k=([\w-]+))?$/);
   if (!m || !TOUR.test(m[1])) throw Error("Dieser Link ist unvollständig. Bitte um einen neuen.");
   let r;
-  try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}); } catch (e) { throw Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); }
-  if (r.code !== 200 || !istGpx(r.text)) throw Error(r.code === 429 || r.code >= 500 ? "Dropbox antwortet gerade nicht. Öffne den Link später noch einmal." : "Diese Tour wird nicht mehr geteilt.");
+  try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}); } catch (e) { const f = Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); f.netz = true; throw f; }
+  if (r.code === 429 || r.code >= 500) { const f = Error("Dropbox antwortet gerade nicht. Öffne den Link später noch einmal."); f.netz = true; throw f; }
+  if (r.code !== 200) throw Error("Diese Tour wird nicht mehr geteilt.");
+  return r.text;
+}
+async function geteilteTour(h) {
+  history.replaceState(history.state, "", HIER);
+  if (/^#zurueck=/.test(h)) return rueckLink(h.slice(9));
+  const ort = h.replace(/^#tour=/, ""), text = await holeGeteiltes(ort);
+  if (!istGpx(text)) throw Error("Diese Tour wird nicht mehr geteilt.");
   let name = "Tour.gpx";
-  try { name = decodeURIComponent(m[1].split("/").pop()); } catch (e) {}
-  route = { text: r.text, name, o: { ablage: true, mitdir: true } };
+  try { name = decodeURIComponent(ort.split("&")[0].split("/").pop()); } catch (e) {}
+  await zeigeGeteilt(text, name, ort);
+}
+async function zeigeGeteilt(text, name, ort) {
+  const sid = window.teilOffen(text, ort);
+  if (sid === "von") { const m = text.match(/<!--gpx-finish:([A-Za-z0-9+/=]+)-->/); return oeffneEigene(JSON.parse(atob(m[1]).replace(/[^\x20-\x7e]/g, "")).sid); }
+  route = { text, name, o: { ablage: true, mitdir: true, sid } };
+  if (sid) await ersetze("tour_" + sid, route);
   oeffne();
+}
+async function oeffneEigene(sid) {
+  const r = await lies("tour_" + sid);
+  if (!r.text) throw Error("Diese Tour liegt nicht mehr auf diesem Gerät. Öffne sie über COROS oder die GPX-Datei.");
+  route = r; oeffne();
+}
+// Änderungen, die jemand als Link zurückschickt
+async function rueckLink(t) {
+  let j;
+  try {
+    const b = Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    j = JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text());
+  } catch (e) { throw Error("Dieser Link ist unvollständig. Bitte um einen neuen."); }
+  const sid = window.teilRueck(j);
+  if (!sid) throw Error("Diese Änderungen gehören zu einer Tour, die hier nicht geteilt wurde. Kopiere den Link, öffne GPX-Finish so wie beim Teilen und tippe auf „Zwischenablage“.");
+  await oeffneEigene(sid);
+}
+async function teil(o) {
+  if (o.tu === "pruefe") { for (const p of o.L) try { window.teilNeu({ sid: p.sid, pid: p.pid, text: await holeGeteiltes(p.ort) }); } catch (e) {} return; }
+  try {
+    await kette;
+    if (!o.link) return await oeffneEigene(o.sid);
+    try { const t = await holeGeteiltes(o.link); if (!istGpx(t)) throw Error("Diese Tour wird nicht mehr geteilt."); await zeigeGeteilt(t, "Tour.gpx", o.link); }
+    catch (e) {
+      // Ohne Internet gilt der zuletzt geladene Stand
+      const r = await lies("tour_" + o.sid);
+      if (!r.text) throw e;
+      route = r; oeffne(); window.teilFehler(e.netz ? "Kein Internet, das ist der zuletzt geladene Stand." : e.message + " Das ist der letzte Stand.");
+    }
+  } catch (e) { window.teilFehler(e.message); }
 }
 const sammle = async () => ({ optionen: await lies("optionen"), strecken: await fach("daten", "readonly", (s, g) => { const L = {}; g(L); s("daten").openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value && c.value.stand) L[c.key] = Object.assign({ stand: c.value.stand }, "strecke" in c.value ? { strecke: c.value.strecke } : {}); c.continue(); }; }) });
 const dropbox = o => { if (o.tu === "offen") return dbOffen(true); dbKette = dbKette.then(() => dbTu(o)); return dbKette; };
@@ -406,15 +452,33 @@ async function dbTu(o) {
     } else if (o.tu === "teile") {
       const f = await dbFrage("files/upload", { path: "/Geteilt/" + o.name, mode: "add", autorename: true, mute: true }, { inhalt: o.gpx });
       const l = await dbFrage("sharing/create_shared_link_with_settings", { path: f.path_lower, settings: { audience: "public", access: "viewer", allow_download: true } });
-      window.dbxLink({ name: o.titel, link: tourLink(l.url) });
+      await ersetze("tour_" + o.sid, route);
+      window.dbxLink({ name: o.titel, link: tourLink(l.url), url: l.url, pfad: f.path_lower, sid: o.sid, sig: o.sig });
       await dbGeteilt();
     } else if (o.tu === "ende") {
       await dbFrage("sharing/revoke_shared_link", { url: o.url }).catch(e => { if (!/not_found|malformed/.test(e.was || "")) throw e; });
       await dbFrage("files/delete_v2", { path: o.pfad }).catch(e => { if (!/not_found/.test(e.was || "")) throw e; });
+      window.dbxEnde(o.pfad);
       await dbGeteilt();
+    } else if (o.tu === "aktual") {
+      await dbFrage("files/upload", { path: o.pfad, mode: "overwrite", mute: true }, { inhalt: o.gpx });
+      window.teilAktuell(o.sid, o.sig);
+    } else if (o.tu === "zurueck") {
+      const pfad = "/Zurueck/" + o.sid + ".json";
+      await dbFrage("files/upload", { path: pfad, mode: "overwrite", mute: true }, { inhalt: JSON.stringify(o.paket) });
+      let kanal = o.kanal;
+      if (!kanal) {
+        let u;
+        try { u = (await dbFrage("sharing/create_shared_link_with_settings", { path: pfad, settings: { audience: "public", access: "viewer", allow_download: true } })).url; }
+        catch (e) { if (!/shared_link_already_exists/.test(e.was || "")) throw e; u = ((await dbFrage("sharing/list_shared_links", { path: pfad, direct_only: true })).links[0] || {}).url; }
+        kanal = tourLink(u).split("#tour=")[1];
+      }
+      window.teilZurueck({ sid: o.sid, kanal, hand: o.hand });
     } else if (o.tu === "geteilt") await dbGeteilt();
   } catch (e) {
-    if (o.tu === "teile") { window.dbxLink({ fehler: e.message }); dbStand({}); }
+    if (o.tu === "zurueck") { window.teilZurueck({ sid: o.sid, fehler: e.message, hand: o.hand }); dbStand({}); }
+    else if (o.tu === "aktual") dbStand(e.netz ? {} : { fehler: e.message });
+    else if (o.tu === "teile") { window.dbxLink({ fehler: e.message }); dbStand({}); }
     else if (o.tu === "geteilt" && e.netz) dbStand({});
     else dbStand({ fehler: e.message });
   }
@@ -457,6 +521,8 @@ async function erledige(o) {
   else if (o.art === "belag" || o.art === "wind" || o.art === "info") await merke(o.id, { [o.art]: o.wert });
   else if (o.art === "optionen") await merke("optionen", o.wert);
   else if (o.art === "offline") await offline(o);
+  else if (o.art === "teile") await ersetze("teile", o.wert);
+  else if (o.art === "teil" && o.tu === "weg") { delete RAM["tour_" + o.sid]; await fach("daten", "readwrite", s => s("daten").delete("tour_" + o.sid)); }
   else if (o.art === "vergiss") { if (!FEST.test(o.id)) { delete RAM[o.id]; await fach("daten", "readwrite", s => s("daten").delete(o.id)); } }
   else if (o.art === "sichern") {
 const k = await lies("konto"), { optionen, strecken } = await sammle();
@@ -486,6 +552,7 @@ post.push = (...L) => {
     else if (o.art === "update") update();
     else if (o.art === "offen") route = { text: o.text, name: o.name };
     else if (o.art === "dropbox") dropbox(o);
+    else if (o.art === "teil" && o.tu !== "weg") teil(o);
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
   }
@@ -503,12 +570,12 @@ if (/Android/.test(navigator.userAgent)) {
 // ---------------------------------------------------------------- Start
 let adresse = "";
 (async () => {
-  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#tour=/.test(location.hash) ? location.hash : "";
+  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) ? location.hash : "";
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off, dk] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox")]);
+  const [opt, k, m, off, dk, teile] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile")]);
   konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
   fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
   const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
   if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
   else if (rueckkehr) {
@@ -516,10 +583,10 @@ let adresse = "";
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
   } else if (tour) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); });
-  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, version: VERSION }); meldeAblage(e); });
+  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
   dbNachholen();
-  addEventListener("hashchange", () => { if (/^#tour=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
+  addEventListener("hashchange", () => { if (/^#(tour|zurueck)=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); } catch (e) {}
 })();
 })();

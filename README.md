@@ -15,7 +15,7 @@ Web-App für iPhone, Android und PC, dazu eine Fassung für Scriptable: lädt ei
 - **Android:** Seite öffnen und installieren. GPX-Dateien lassen sich danach direkt an GPX-Finish teilen.
 - **PC:** Seite öffnen. In den Optionen gibt es „Desktop-App erstellen“.
 
-Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst, ohne COROS-Zugang, in einen eigenen Ordner. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet.
+Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst, ohne COROS-Zugang, in einen eigenen Ordner. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet. Wer den Link öffnet, kann Änderungen zurückgeben, übernommen wird nur, was der Absender auswählt.
 
 ## Auf dem iPhone mit Scriptable installieren
 
