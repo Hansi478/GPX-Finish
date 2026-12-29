@@ -20,7 +20,7 @@ function lies(id) { try { return JSON.parse(fm.readString(pfad(id))) || {}; } ca
 function merke(id, neu) { try { fm.writeString(pfad(id), JSON.stringify(Object.assign(lies(id), neu))); } catch (e) {} }
 
 // Dateien im Ordner, die keine Strecke sind
-const SONST = /^(optionen|offline|anmeldung|konto)$/;
+const SONST = /^(optionen|offline|anmeldung|konto|cloud)$/;
 
 const uhren = new Set();
 const warte = ms => new Promise(r => { const u = Timer.schedule(ms, false, () => { uhren.delete(u); r(); }); uhren.add(u); });
@@ -233,7 +233,7 @@ async function coros(o) {
     if (!konto) throw Error("COROS ist nicht verbunden. Das geht in den Optionen.");
     if (o.tu === "hole") {
       const text = await holeRoute(o.id), z = zuletzt.find(r => r.id === o.id) || {};
-      route = { text, name: (z.name || "Route") + ".gpx", o: { name: z.name, sport: z.sport } };
+      route = { text, name: (z.name || "Route") + ".gpx", o: { name: z.name, sport: z.sport, cid: o.id } };
       await ruf("oeffne", route.text, route.name, route.o);
     } else if (o.tu === "sende") { await sendeRoute(o); await ruf("coros", { an: true, gesendet: true }); }
     else { const l = await liste(o.weiter); await ruf("coros", { an: true, neu: !o.weiter, routen: l.routen, weiter: l.weiter }); }
@@ -349,6 +349,7 @@ async function erledige(o) {
   else if (o.art === "offen") route = { text: o.text, name: o.name };
   else if (o.art === "ort") { ortAn = !!o.an; if (ortAn) ortung(); }
   else if (o.art === "offline") await offline(o);
+  else if (o.art === "vergiss") { if (!SONST.test(o.id)) offWeg(pfad(o.id)); }
   else if (o.art === "update") update(o.tu);
   else if (o.art === "ablage") ausAblage();
   else if (o.art === "logo") {
@@ -372,7 +373,7 @@ async function erledige(o) {
       const { optionen, konto: k, strecken } = o.daten;
       if (k) [k.mcp, k.token].forEach(vonCoros);
       fm.writeString(pfad("optionen"), JSON.stringify(Object(optionen)));
-      merkeKonto(k || null); merke("anmeldung", { offen: 0 });
+      if ("konto" in o.daten) { merkeKonto(k || null); merke("anmeldung", { offen: 0 }); }
       for (const [id, v] of Object.entries(strecken || {})) if (v && v.stand && !SONST.test(id)) { fm.writeString(pfad(id), JSON.stringify(Object.assign(lies(id), { stand: v.stand, strecke: v.strecke || null }))); n++; }
       route = null;
       await zeige();

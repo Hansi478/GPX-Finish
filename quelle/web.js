@@ -5,6 +5,7 @@ const VERSION = "%%VERSION%%", HIER = location.origin + location.pathname.replac
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
+const FEST = /^(optionen|konto|anmeldung|offline|cloud)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -249,7 +250,7 @@ async function coros(o) {
     if (!konto) throw Error("COROS ist nicht verbunden. Das geht in den Optionen.");
     if (o.tu === "hole") {
       const text = await holeRoute(o.id), z = zuletzt.find(r => r.id === o.id) || {};
-      route = { text, name: (z.name || "Route") + ".gpx", o: { name: z.name, sport: z.sport } };
+      route = { text, name: (z.name || "Route") + ".gpx", o: { name: z.name, sport: z.sport, cid: o.id } };
       oeffne();
     } else if (o.tu === "sende") { await sendeRoute(o); window.coros({ an: true, gesendet: true }); }
     else { const l = await liste(o.weiter); window.coros({ an: true, neu: !o.weiter, routen: l.routen, weiter: l.weiter }); }
@@ -323,6 +324,8 @@ async function erledige(o) {
   else if (o.art === "belag" || o.art === "wind" || o.art === "info") await merke(o.id, { [o.art]: o.wert });
   else if (o.art === "optionen") await merke("optionen", o.wert);
   else if (o.art === "offline") await offline(o);
+  else if (o.art === "cloud") await ersetze("cloud", o.wert);
+  else if (o.art === "vergiss") { if (!FEST.test(o.id)) { delete RAM[o.id]; await fach("daten", "readwrite", s => s("daten").delete(o.id)); } }
   else if (o.art === "sichern") {
     const optionen = await lies("optionen"), k = await lies("konto"), strecken = await fach("daten", "readonly", (s, g) => { const L = {}; g(L); s("daten").openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (c.value && c.value.stand) L[c.key] = Object.assign({ stand: c.value.stand }, "strecke" in c.value ? { strecke: c.value.strecke } : {}); c.continue(); }; });
     window.sicherung({ optionen, konto: k.zugang ? k : null, strecken });
@@ -332,8 +335,8 @@ async function erledige(o) {
       if (k) [k.mcp, k.token].forEach(vonCoros);
       await fach("daten", "readwrite", s => {
         const d = s("daten");
-        d.put(Object(optionen), "optionen"); d.put(k || {}, "konto"); d.put({}, "anmeldung");
-        for (const [id, v] of S) if (!/^(optionen|konto|anmeldung|offline)$/.test(id)) dann(d.get(id), alt => d.put(Object.assign({}, alt, { stand: v.stand, strecke: v.strecke || null }), id));
+        d.put(Object(optionen), "optionen"); if ("konto" in o.daten) { d.put(k || {}, "konto"); d.put({}, "anmeldung"); } // Sicherungen aus der Cloud enthalten keinen COROS-Zugang
+        for (const [id, v] of S) if (!FEST.test(id)) dann(d.get(id), alt => d.put(Object.assign({}, alt, { stand: v.stand, strecke: v.strecke || null }), id));
       });
       try { sessionStorage.setItem("gpx-finish-zurueck", S.length); } catch (e) {}
       location.reload();
@@ -345,6 +348,7 @@ let kette = Promise.resolve(), corosKette = Promise.resolve();
 // In der Liste steht nur, was noch nicht erledigt ist; daran sieht die Seite, ob der Speicher nachkommt
 post.push = (...L) => {
   for (const o of L) {
+    if (/^(optionen|stand|vergiss)$/.test(o.art)) window.geaendert?.();
     if (o.art === "ablage") ausAblage();
     else if (o.art === "adresse") navigator.clipboard.writeText(adresse).catch(() => {});
     else if (o.art === "update") update();
@@ -358,7 +362,7 @@ post.push = (...L) => {
 // ---------------------------------------------------------------- Android: Die Zurück-Geste schließt erst die offene Seite und verlässt die App erst von der Startseite aus
 if (/Android/.test(navigator.userAgent)) {
   const da = i => !$(i).hidden, tipp = q => { const b = document.querySelector(q); if (b) b.click(); return !!b; };
-  const zurueck = () => !$("wmenu").hidden ? tipp("#wetter") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
+  const zurueck = () => da("frage") ? tipp("#frage .knopf:last-child") : !$("wmenu").hidden ? tipp("#wetter") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
   addEventListener("click", () => { if (!history.state) history.pushState({ app: 1 }, ""); });
   addEventListener("popstate", () => { if (zurueck()) history.pushState({ app: 1 }, ""); });
 }
@@ -368,14 +372,14 @@ let adresse = "";
 (async () => {
   const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q;
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 }))]);
+  const [opt, k, m, off, cloud] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("cloud")]);
   konto = k.zugang ? k : null;
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, version: VERSION, datei: !!rueckkehr || geteilt });
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, cloud, version: VERSION, datei: !!rueckkehr || geteilt });
   if (rueckkehr) {
     const zeig = o => { if (m.route) { route = m.route; oeffne(); } window.coros(Object.assign({ von: m.route || m.von !== "senden" ? m.von || "start" : "start" }, o)); };
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
-  } else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION }); meldeAblage(e); });
+  } else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, cloud, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); } catch (e) {}
 })();
