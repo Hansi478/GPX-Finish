@@ -1,6 +1,6 @@
 {
-  "version": "0.0.5",
-  "neu": "Zwischenablage, Suchen und Sortieren, MTB statt Tourenrad, Untergrund in den Fahrzeiten.",
-  "stand": "a34f68ea44ad37e67e1b540847bfea2d7e7b4345",
-  "sha256": "v6LmKAW8tIaYYAsL7njclaaI9UFC05ShwSQazWPuCv4"
+  "version": "0.0.6",
+  "neu": "MTB: Lenkerbreite und Lenkerhöhe wählbar.",
+  "stand": "761ad935e099b2fa34f95c12c680a0fe9394aebc",
+  "sha256": "a_tTDXpSElXjGC37GATE6VC5MKVbsl7jnZXMVlAuLKI"
 }
