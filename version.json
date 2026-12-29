@@ -1,6 +1,6 @@
 {
-  "version": "0.1.2",
-  "neu": "Dropbox einmal verbinden, dann sichert die App von selbst. Touren als Link teilen, er öffnet sich beim anderen im Browser.",
-  "stand": "73e0feb8c0dd5ac31617a85079c2507cbbbc263d",
-  "sha256": "kD0_iNyqbLie2QEyfLZvy9-3PIVU7HJ7GkQ_EYq__qA"
+  "version": "0.1.3",
+  "neu": "Gemeinsam an Touren arbeiten: Wer deinen Link öffnet, kann Änderungen zurückgeben. Kürzere Namen auf dem DURA (Cp1+6Km). Hinweise zu Fähren lassen sich wegklicken.",
+  "stand": "a457a422b9cbd95a2cd8cbba80abb9d6873181ae",
+  "sha256": "CjA2CM54WWzLhXRo23t0fbhGoW40dFbj0NWhjq1l4Ps"
 }
