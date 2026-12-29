@@ -6,7 +6,11 @@ const GRUND={rennrad:{b:[.005,50],u:[.012,25]},gravel:{b:[.0065,46],u:[.011,32]}
 // Griffposition: Luftwiderstand cwA in m², übliche Mittelwerte; die zweite ist jeweils die Voreinstellung
 const GRIFF={rennrad:[['oben','Oberlenker',.40],['brems','Bremsgriffe',.35],['unten','Unterlenker',.32],['aero','Aerolenker',.27]],
   gravel:[['oben','Oberlenker',.45],['brems','Bremsgriffe',.40],['unten','Unterlenker',.36],['aero','Aerolenker',.31]],
-  mtb:[['oben','Aufrecht',.55],['brems','Normal',.50],['unten','Gebeugt',.45]]};
+mtb:[]};
+// MTB: Lenkerbreite und Lenkerhöhe zusammen, Schlüssel 'breite-höhe'; die Voreinstellung steht auch hier an zweiter Stelle
+const BREITE={schmal:['70 cm',.48],mittel:['74 cm',.50],breit:['78 cm',.52]},HOEHE={hoch:['hoch',.04],mittel:['mittel',0],tief:['tief',-.03]};
+for(const h of['hoch','mittel','tief'])for(const b of['mittel','schmal','breit'])GRIFF.mtb.push([b+'-'+h,BREITE[b][0]+', Lenker '+HOEHE[h][0],Math.round((BREITE[b][1]+HOEHE[h][1])*100)/100]);
+GRIFF.mtb.sort((a,b)=>(a[0]==='mittel-mittel'?1:a[0]==='mittel-hoch'?0:2)-(b[0]==='mittel-mittel'?1:b[0]==='mittel-hoch'?0:2));
 const griff=(a,g)=>{const L=GRIFF[a]||GRIFF.rennrad;return L.find(x=>x[0]===g)||L[1]};
 // rad: 'rennrad', mit Griffposition 'rennrad/unten' oder mit eigenem cwA 'rennrad/unten/0.31'
 function tempo(watt,kg,steig,rad,gegen=0,grund=''){
@@ -27,5 +31,5 @@ function rechne(P,at,watt,kg,rad,wind,ab=0,grund=null){
     let p=0;if(G[i]>oben){oben=G[i]}if(oben-tief>=2&&G[i]>=oben){p=oben-tief;tief=oben}else if(oben-G[i]>=2||G[i]<tief){tief=oben=G[i]}hm.push(hm[i-1]+p)}
   const bei=A=>d=>{const x=Math.max(0,Math.min(n,d/s)),i=Math.min(n-1,Math.floor(x));return A[i]+(A[i+1]-A[i])*(x-i)};return{zeit:bei(zeit),hm:bei(hm),geg:bei(geg),luecke:luecke/n,hoch};
 }
-return{tempo,rechne,GRIFF,griff};
+return{tempo,rechne,GRIFF,griff,BREITE,HOEHE};
 })();
