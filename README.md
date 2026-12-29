@@ -25,7 +25,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Routen aus COROS laden (auch von Komoot übertragene) oder eine GPX-Datei öffnen
 - Checkpoints setzen, verschieben, benennen und löschen, Umwege direkt auf dem iPhone berechnen
 - Shelter, Wasser, Essen, Läden, Tankstellen und mehr entlang der Strecke, mit Öffnungszeiten
-- Fahrzeiten aus Leistung, Gewicht, Höhenmetern und Windvorhersage
+- Fahrzeiten aus Leistung, Gewicht, Griffposition (cwA), Höhenmetern und Windvorhersage
 - Warnung vor Fähren
 - Offline-Karten mit einstellbarer Breite
 - Senden an COROS oder Teilen als GPX. Es entsteht immer eine neue Route.

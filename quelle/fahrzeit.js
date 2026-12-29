@@ -1,8 +1,14 @@
 // Fahrzeit aus Leistung, Gewicht, Strecke und Steigung. Wind auf Wunsch. Ohne Ampeln und Müdigkeit
 const Fahrzeit=(()=>{
 const RAD={rennrad:[.005,.35,50],gravel:[.008,.40,42],touren:[.007,.50,40]};
+// Griffposition: Luftwiderstand cwA in m², übliche Mittelwerte; die zweite ist jeweils die Voreinstellung
+const GRIFF={rennrad:[['oben','Oberlenker',.40],['brems','Bremsgriffe',.35],['unten','Unterlenker',.32],['aero','Aerolenker',.27]],
+  gravel:[['oben','Oberlenker',.45],['brems','Bremsgriffe',.40],['unten','Unterlenker',.36],['aero','Aerolenker',.31]],
+  touren:[['oben','Aufrecht',.55],['brems','Normal',.50],['unten','Gebeugt',.45]]};
+const griff=(a,g)=>{const L=GRIFF[a]||GRIFF.rennrad;return L.find(x=>x[0]===g)||L[1]};
+// rad: 'rennrad', mit Griffposition 'rennrad/unten' oder mit eigenem cwA 'rennrad/unten/0.31'
 function tempo(watt,kg,steig,rad,gegen=0){
-  const[cr,cw,vmax]=RAD[rad]||RAD.rennrad,w=Math.atan(steig),F=kg*9.81*(Math.sin(w)+cr*Math.cos(w));let a=.3,b=vmax/3.6;
+  const[art,gr,eig]=String(rad).split('/'),[cr,,vmax]=RAD[art]||RAD.rennrad,cw=+eig||griff(art,gr)[2],w=Math.atan(steig),F=kg*9.81*(Math.sin(w)+cr*Math.cos(w));let a=.3,b=vmax/3.6;
   for(let i=0;i<30;i++){const v=(a+b)/2;v*(F+.6125*cw*(v+gegen)*Math.abs(v+gegen))>watt*.97?b=v:a=v}return Math.max(a,.9); // unter 3 km/h wird geschoben
 }
 // Alle 50 m Zeit und Höhenmeter aufsummiert; Höhen vorher geglättet, damit Messrauschen nicht als Anstieg zählt
@@ -18,5 +24,5 @@ function rechne(P,at,watt,kg,rad,wind,ab=0){
     let p=0;if(G[i]>oben){oben=G[i]}if(oben-tief>=2&&G[i]>=oben){p=oben-tief;tief=oben}else if(oben-G[i]>=2||G[i]<tief){tief=oben=G[i]}hm.push(hm[i-1]+p)}
   const bei=A=>d=>{const x=Math.max(0,Math.min(n,d/s)),i=Math.min(n-1,Math.floor(x));return A[i]+(A[i+1]-A[i])*(x-i)};return{zeit:bei(zeit),hm:bei(hm),geg:bei(geg),luecke:luecke/n,hoch};
 }
-return{tempo,rechne};
+return{tempo,rechne,GRIFF,griff};
 })();
