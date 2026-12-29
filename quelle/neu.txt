@@ -1,1 +1,1 @@
-Windstärke an den Pfeilen einblendbar, neutral bis 5 km/h.
+Kürzere Checkpoint-Namen, zum Beispiel Cp1 +82Km Hamburg.

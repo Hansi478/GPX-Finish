@@ -79,7 +79,7 @@ function parse(text){
 }
 const safe=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Tour';
 // Nummern und Kilometerangaben, die schon im Namen stehen, fallen weg; die App schreibt sie neu
-const KM='\\d{1,4}(?:[.,]\\d+)?\\s*(?:km|kilometer)(?![\\p{L}\\d/])',TR='[\\s:|,;.–—-]*',RAUS=[
+const KM='\\+?\\s*\\d{1,4}(?:[.,]\\d+)?\\s*(?:km|kilometer)(?![\\p{L}\\d/])',TR='[\\s:|,;.–—-]*',RAUS=[
   [`^(.*\\S)\\s+(?:bis zum |bis )?ziel\\s+(?:noch\\s+)?${KM}$`,'$1'],
   [`${TR}[([]?\\bnoch:?\\s*${KM}(?:\\s+bis\\s+(?:zum\\s+)?ziel)?[)\\]]?${TR}`,' '],
   [`^(?:cp|checkpoint)\\.?\\s*\\d{1,3}(?=[\\s:|,;.–—-])${TR}(?=\\S)`,''],
@@ -96,9 +96,9 @@ function short(n){
   if(n.length<=24)return n;
   const l=n.split(/[\s,–-]+/).pop();return l.length>2&&l.length<=24?l:n.slice(0,23).trim();
 }
-// Name auf dem DURA: Cp1 noch 20Km Name, die Zahl ist die Strecke von dort bis zum Ziel
+// Name auf dem DURA: Cp1 +20Km Name, die Zahl ist die Strecke von dort bis zum Ziel (bis 0.0.8: Cp1 noch 20Km Name)
 // Ohne Kilometer steht nur der Name da
-const label=(p,c,i,km=true)=>km?`Cp${i+1} noch ${Math.round((total(p)-c.d)/1000)}Km${c.name?' '+c.name:''}`:c.name||`Cp${i+1}`;
+const label=(p,c,i,km=true)=>km?`Cp${i+1} +${Math.round((total(p)-c.d)/1000)}Km${c.name?' '+c.name:''}`:c.name||`Cp${i+1}`;
 // Kopie der GPX-Datei: Wegpunkte und Routenname neu, alles andere bleibt Zeichen für Zeichen.
 // km: Kilometer im Namen. neu: Strecke wurde durch Umwege geändert und wird neu geschrieben. typ: fehlender Radtyp
 function edit(src,p,cps,title,{km=true,neu=false,typ=''}={}){
