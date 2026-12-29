@@ -1,6 +1,6 @@
 {
-  "version": "0.0.3",
-  "neu": "Neues Logo, Logo als Widget und zum Sichern in Fotos.",
-  "stand": "f46138e295df37e2ebdf14705d83e748b636c6c0",
-  "sha256": "vs7Omyhjm1KltWZtMiwJ2ZzxhUQ_x_mjJmafSuSDGhY"
+  "version": "0.0.4",
+  "neu": "Griffposition je Rad mit Bildern, cwA-Wert anpassbar.",
+  "stand": "0416eb689a8f499522d587bed0332cab960a331c",
+  "sha256": "yBk-BmGBoXhs7yS6QJB_5Tu26bs1WDmQoOPvGxv6yW4"
 }
