@@ -36,6 +36,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Routen nach Name, Datum oder Kilometern suchen und sortieren
 - Checkpoints setzen, verschieben, benennen und löschen, Umwege direkt auf dem iPhone berechnen
 - Route ändern: Linie auf einen anderen Weg ziehen oder einen Ort als Zwischenstopp antippen, geteilte Änderungen einzeln annehmen oder ablehnen
+- Protokoll aller Änderungen an einer Tour, auch von wem ein Vorschlag kam, mit Zurück und Wiederholen
 - Lässt ein neuer Weg einen Checkpoint aus, nennt die App ihn und fragt vorher
 - Bereich unter der Karte einklappen und mehr Karte sehen
 - Shelter, Wasser, Essen, Läden, Tankstellen und mehr entlang der Strecke, mit Öffnungszeiten

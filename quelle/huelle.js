@@ -286,7 +286,7 @@ async function offline(o) {
       for (const id of o.tu === "alles" ? Object.keys(L) : [o.id]) {
         offWeg(offOrdner(id)); offWeg(offOrdner(id) + "-neu"); delete L[id]; fm.writeString(pfad("offline"), JSON.stringify(L));
         // Punkte und Öffnungszeiten mit löschen, eigene Checkpoints und Umwege bleiben
-        const g = lies(id), b = {}; for (const k of ["stand", "strecke"]) if (k in g) b[k] = g[k]; fm.writeString(pfad(id), JSON.stringify(b));
+        const g = lies(id), b = {}; for (const k of ["stand", "strecke", "log"]) if (k in g) b[k] = g[k]; fm.writeString(pfad(id), JSON.stringify(b));
       }
       offRaeume();
     } else if (o.tu === "oeffne") {
@@ -337,9 +337,10 @@ async function erledige(o) {
     // Gespeicherte Punkte sofort zeigen, die Karte kommt Paket für Paket nach
     const sofort = f && (g.punkte || []).length && g.faehren;
     if (f && !sofort) await teile();
-    await ruf("gemerkt", { id: o.id, stand: g.stand || null, strecke: g.strecke || null, punkte: g.punkte || [], orte: g.orte || [], faehren: g.faehren || null, info: g.info || {}, wind: g.wind || null, belag: g.belag || null, mehr: g.mehr || [], alt: f ? !g.punkte : !g.zeit || Date.now() - g.zeit > 30 * 86400000 });
+    await ruf("gemerkt", { id: o.id, stand: g.stand || null, strecke: g.strecke || null, log: g.log || null, punkte: g.punkte || [], orte: g.orte || [], faehren: g.faehren || null, info: g.info || {}, wind: g.wind || null, belag: g.belag || null, mehr: g.mehr || [], alt: f ? !g.punkte : !g.zeit || Date.now() - g.zeit > 30 * 86400000 });
     if (sofort) { await teile(); await ruf("offDa"); }
-  } else if (o.art === "stand") merke(o.id, "strecke" in o ? { stand: o.wert, strecke: o.strecke } : { stand: o.wert });
+  } else if (o.art === "log") merke(o.id, { log: o.wert });
+  else if (o.art === "stand") merke(o.id, "strecke" in o ? { stand: o.wert, strecke: o.strecke } : { stand: o.wert });
   else if (o.art === "lege") merke(o.id, Object.assign({ punkte: o.punkte, orte: o.orte, faehren: o.faehren || [], mehr: o.mehr || [] }, o.mehr ? {} : { zeit: Date.now() }));
   else if (o.art === "belag") merke(o.id, { belag: o.wert });
   else if (o.art === "wind") merke(o.id, { wind: o.wert });

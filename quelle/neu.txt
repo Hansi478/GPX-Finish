@@ -1,1 +1,1 @@
-Die Optionen haben drei Reiter: Karten, Räder und Allgemein. Den orangenen Bereich klappst du mit dem Pfeil ein und siehst mehr Karte. Welche Punkte du auf der Karte ausschaltest, merkt sich die App. Lässt ein neuer Weg einen Checkpoint aus, nennt sie ihn und fragt vorher.
+Neu ist das Protokoll: Der Knopf mit der Uhr zeigt alle Änderungen an der Tour, auch von wem ein Vorschlag kam. Jeden Schritt kannst du zurücknehmen und wiederholen. Dazu weiche Übergänge, der orangene Bereich folgt deinem Finger.

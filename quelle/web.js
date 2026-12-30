@@ -81,7 +81,7 @@ async function offline(o) {
         for (const id of weg) {
           s("strecken").delete(id);
           // Punkte und Öffnungszeiten mit löschen, eigene Checkpoints und Umwege bleiben
-          dann(s("daten").get(id), g => { if (!g) return; const b = {}; for (const k of ["stand", "strecke"]) if (k in g) b[k] = g[k]; s("daten").put(b, id); });
+          dann(s("daten").get(id), g => { if (!g) return; const b = {}; for (const k of ["stand", "strecke", "log"]) if (k in g) b[k] = g[k]; s("daten").put(b, id); });
         }
       });
       await offRaeume();
@@ -106,7 +106,7 @@ async function hole(id) {
   // Gespeicherte Punkte sofort zeigen, die Karte kommt Paket für Paket nach
   const sofort = f && (g.punkte || []).length && g.faehren;
   if (f && !sofort) await teile();
-  window.gemerkt({ id, stand: g.stand || null, strecke: g.strecke || null, punkte: g.punkte || [], orte: g.orte || [], faehren: g.faehren || null, info: g.info || {}, wind: g.wind || null, belag: g.belag || null, mehr: g.mehr || [], alt: f ? !g.punkte : !g.zeit || Date.now() - g.zeit > 30 * 864e5 });
+  window.gemerkt({ id, stand: g.stand || null, strecke: g.strecke || null, log: g.log || null, punkte: g.punkte || [], orte: g.orte || [], faehren: g.faehren || null, info: g.info || {}, wind: g.wind || null, belag: g.belag || null, mehr: g.mehr || [], alt: f ? !g.punkte : !g.zeit || Date.now() - g.zeit > 30 * 864e5 });
   if (sofort) { await teile(); window.offDa(); }
 }
 
@@ -631,6 +631,7 @@ async function update() {
 // ---------------------------------------------------------------- Mitteilungen der Seite
 async function erledige(o) {
   if (o.art === "hole") await hole(o.id);
+  else if (o.art === "log") await merke(o.id, { log: o.wert });
   else if (o.art === "stand") await merke(o.id, "strecke" in o ? { stand: o.wert, strecke: o.strecke } : { stand: o.wert });
   else if (o.art === "lege") await merke(o.id, Object.assign({ punkte: o.punkte, orte: o.orte, faehren: o.faehren || [], mehr: o.mehr || [] }, o.mehr ? {} : { zeit: Date.now() }));
   else if (o.art === "belag" || o.art === "wind" || o.art === "info") await merke(o.id, { [o.art]: o.wert });
@@ -678,7 +679,7 @@ post.push = (...L) => {
 // ---------------------------------------------------------------- Android: Die Zurück-Geste schließt erst die offene Seite und verlässt die App erst von der Startseite aus
 if (/Android/.test(navigator.userAgent)) {
   const da = i => !$(i).hidden, tipp = q => { const b = document.querySelector(q); if (b) b.click(); return !!b; };
-  const zurueck = () => da("frage") ? tipp("#frage .knopf:last-child") : !$("wmenu").hidden ? tipp("#wetter") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
+  const zurueck = () => da("frage") ? tipp("#frage .knopf:last-child") : !$("wmenu").hidden ? tipp("#wetter") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("verlauf") ? tipp("#verlauf [data-tu=verlaufzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
   addEventListener("click", () => { if (!history.state) history.pushState({ app: 1 }, ""); });
   addEventListener("popstate", () => { if (zurueck()) history.pushState({ app: 1 }, ""); });
 }
