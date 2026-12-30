@@ -1,6 +1,6 @@
 {
-  "version": "0.1.3",
-  "neu": "Gemeinsam an Touren arbeiten: Wer deinen Link öffnet, kann Änderungen zurückgeben. Kürzere Namen auf dem DURA (Cp1+6Km). Hinweise zu Fähren lassen sich wegklicken.",
-  "stand": "a457a422b9cbd95a2cd8cbba80abb9d6873181ae",
-  "sha256": "CjA2CM54WWzLhXRo23t0fbhGoW40dFbj0NWhjq1l4Ps"
+  "version": "0.1.4",
+  "neu": "Route ändern: Linie ziehen oder einen Ort als Zwischenstopp antippen. Änderungen an geteilten Touren siehst du auf der Karte und nimmst jede einzeln an. Dazu Benachrichtigungen mit Zahl am Symbol. Geteilte Touren siehst du auf allen Geräten mit deiner Dropbox.",
+  "stand": "62bdc486f88adecf42d51102a46ba51a87eb48b8",
+  "sha256": "w4FpZjfqmMpyPuC7Kp7EERR8s1uOa8_FofZZu4OSbk4"
 }
