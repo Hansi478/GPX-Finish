@@ -46,6 +46,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Wind, Regen, Sonne und Temperatur entlang der Strecke zur jeweiligen Ankunftszeit, einzeln einblendbar
 - Warnung vor Fähren
 - Offline-Karten mit einstellbarer Breite
+- Jede geteilte Tour nur einmal auf der Startseite, eigene Vorschläge mit „offen“ oder „abgelehnt“
 - Aktualisieren durch Ziehen nach unten auf jeder Seite
 - Links aus WhatsApp und Mail auf dem iPhone per Meldung in der abgelegten App öffnen
 - Kurze Führung durch die Neuerungen nach einem Update
