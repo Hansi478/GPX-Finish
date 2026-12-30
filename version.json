@@ -1,6 +1,6 @@
 {
-  "version": "0.1.5",
-  "neu": "Die Optionen haben drei Reiter: Karten, Räder und Allgemein. Den orangenen Bereich klappst du mit dem Pfeil ein und siehst mehr Karte. Welche Punkte du auf der Karte ausschaltest, merkt sich die App. Lässt ein neuer Weg einen Checkpoint aus, nennt sie ihn und fragt vorher.",
-  "stand": "932fc4cf4b9acd2356940ac6eb336f5f39d33ec2",
-  "sha256": "HKGX7TxSnEeXZb16LEg33dgUjEpL1ojZ-uq8IxHPQ_g"
+  "version": "0.1.6",
+  "neu": "Neu ist das Protokoll: Der Knopf mit der Uhr zeigt alle Änderungen an der Tour, auch von wem ein Vorschlag kam. Jeden Schritt kannst du zurücknehmen und wiederholen. Dazu weiche Übergänge, der orangene Bereich folgt deinem Finger.",
+  "stand": "464226e18d28906632b1fa82b710b42e961d44d9",
+  "sha256": "oYi6XhAgQYwICfJXxAcg7GfeQ3yIWxPbMAG25HLaO38"
 }
