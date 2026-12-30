@@ -5,7 +5,7 @@ const VERSION = "%%VERSION%%", HIER = location.origin + location.pathname.replac
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
-const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
+const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|meldung|eingang|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -391,7 +391,10 @@ async function zeigeGeteilt(text, name, ort) {
   oeffne();
 }
 async function oeffneEigene(sid) {
-  const r = await lies("tour_" + sid);
+  let r = await lies("tour_" + sid);
+  const pfad = window.teilPfad(sid);
+  // Neuer Stand von einem anderen eigenen Gerät, oder die Tour wurde dort geteilt
+  if (dbk && pfad) try { const t = await dbFrage("files/download", { path: pfad }, { laden: true }), rev = window.teilMetaRev(t); if (rev && (!r.text || rev > window.teilRev(sid, rev))) { r = { text: t, name: "Tour.gpx", o: { eigen: sid } }; await ersetze("tour_" + sid, r); } } catch (e) { if (!r.text) throw e; }
   if (!r.text) throw Error("Diese Tour liegt nicht mehr auf diesem Gerät. Öffne sie über COROS oder die GPX-Datei.");
   route = r; oeffne();
 }
@@ -453,18 +456,22 @@ async function dbTu(o) {
       const f = await dbFrage("files/upload", { path: "/Geteilt/" + o.name, mode: "add", autorename: true, mute: true }, { inhalt: o.gpx });
       const l = await dbFrage("sharing/create_shared_link_with_settings", { path: f.path_lower, settings: { audience: "public", access: "viewer", allow_download: true } });
       await ersetze("tour_" + o.sid, route);
-      window.dbxLink({ name: o.titel, link: tourLink(l.url), url: l.url, pfad: f.path_lower, sid: o.sid, sig: o.sig });
+      window.dbxLink({ name: o.titel, link: tourLink(l.url), url: l.url, pfad: f.path_lower, sid: o.sid, sig: o.sig, rev: o.rev });
       await dbGeteilt();
     } else if (o.tu === "ende") {
       await dbFrage("sharing/revoke_shared_link", { url: o.url }).catch(e => { if (!/not_found|malformed/.test(e.was || "")) throw e; });
       await dbFrage("files/delete_v2", { path: o.pfad }).catch(e => { if (!/not_found/.test(e.was || "")) throw e; });
       window.dbxEnde(o.pfad);
       await dbGeteilt();
-    } else if (o.tu === "aktual") {
+    } else if (o.tu === "stimmt") {
+      if (await dbNeuer(o.sid, o.pfad)) window.teilFremd(o.sid);
+    } else if (o.tu === "abgleich") await dbAbgleich();
+    else if (o.tu === "aktual") {
+      if (await dbNeuer(o.sid, o.pfad)) return window.teilFremd(o.sid);
       await dbFrage("files/upload", { path: o.pfad, mode: "overwrite", mute: true }, { inhalt: o.gpx });
-      window.teilAktuell(o.sid, o.sig);
+      window.teilAktuell(o.sid, o.sig, o.rev, o.cps);
     } else if (o.tu === "zurueck") {
-      const pfad = "/Zurueck/" + o.sid + ".json";
+      const pfad = o.pfad || "/Zurueck/" + o.sid + (o.kanal ? "" : "-" + o.pid) + ".json"; // je Gerät eine eigene Datei, bis 0.1.3 eine gemeinsame
       await dbFrage("files/upload", { path: pfad, mode: "overwrite", mute: true }, { inhalt: JSON.stringify(o.paket) });
       let kanal = o.kanal;
       if (!kanal) {
@@ -473,15 +480,40 @@ async function dbTu(o) {
         catch (e) { if (!/shared_link_already_exists/.test(e.was || "")) throw e; u = ((await dbFrage("sharing/list_shared_links", { path: pfad, direct_only: true })).links[0] || {}).url; }
         kanal = tourLink(u).split("#tour=")[1];
       }
-      window.teilZurueck({ sid: o.sid, kanal, hand: o.hand });
+      window.teilZurueck({ sid: o.sid, kanal, pfad, hand: o.hand });
     } else if (o.tu === "geteilt") await dbGeteilt();
   } catch (e) {
     if (o.tu === "zurueck") { window.teilZurueck({ sid: o.sid, fehler: e.message, hand: o.hand }); dbStand({}); }
+    else if (/^(stimmt|abgleich)$/.test(o.tu)) dbStand(dbk ? {} : { fehler: e.message });
     else if (o.tu === "aktual") dbStand(e.netz ? {} : { fehler: e.message });
     else if (o.tu === "teile") { window.dbxLink({ fehler: e.message }); dbStand({}); }
     else if (o.tu === "geteilt" && e.netz) dbStand({});
     else dbStand({ fehler: e.message });
   }
+}
+// Liegt in der Dropbox ein neuerer Stand als der, den dieses Gerät zuletzt geladen oder veröffentlicht hat?
+async function dbNeuer(sid, pfad) {
+  let t; try { t = await dbFrage("files/download", { path: pfad }, { laden: true }); } catch (e) { if (/not_found/.test(e.was || "")) return false; throw e; }
+  const rev = window.teilMetaRev(t);
+  return rev > window.teilRev(sid, rev);
+}
+// Geteilte Touren und Adressen aller eigenen Geräte zusammenführen
+async function dbAbgleich() {
+  let alt = "{}"; try { alt = await dbFrage("files/download", { path: "/Teilen.json" }, { laden: true }); } catch (e) { if (!/not_found/.test(e.was || "")) throw e; }
+  const j = dbJson(alt), G = Object.assign({}, j.geraete), tag = Math.floor(Date.now() / 864e5), m = await lies("meldung");
+  for (const k in G) if (!G[k] || tag - G[k].tag > 120) delete G[k];
+  if (m.id) { if (m.adr) G[m.id] = Object.assign({ tag }, m.adr); else delete G[m.id]; }
+  const neu = JSON.stringify(window.teilMisch(j, G));
+  if (neu !== alt) await dbFrage("files/upload", { path: "/Teilen.json", mode: "overwrite", mute: true }, { inhalt: neu });
+  const L = Object.entries(G).sort(([a], [b]) => (b === m.id) - (a === m.id) || (a < b ? -1 : 1)).map(([, o]) => o), fuer = L.map(o => o.e).sort().join("\n");
+  window.meldung({ L, laeuft: false }); const sauber = L.map(({ e, p, a, k, v }) => ({ e, p, a, k, v })).slice(0, 4);
+  await merke("meldung", { alle: sauber });
+  if (fuer === (m.letzte || "")) return;
+  for (const [ordner, f] of [["/Geteilt", t => window.teilAdressen(t, sauber)], ["/Zurueck", t => { const r = dbJson(t); if (r.v !== 1) return ""; if (sauber.length) r.melde = sauber; else delete r.melde; return JSON.stringify(r); }]]) {
+    let r = { entries: [] }; try { r = await dbFrage("files/list_folder", { path: ordner }); } catch (e) { if (!/not_found/.test(e.was || "")) throw e; }
+    for (const d of r.entries) { const t = await dbFrage("files/download", { path: d.path_lower }, { laden: true }), n = f(t); if (n && n !== t) await dbFrage("files/upload", { path: d.path_lower, mode: "overwrite", mute: true }, { inhalt: n }); }
+  }
+  await merke("meldung", { letzte: fuer });
 }
 async function dbGeteilt() {
   const L = []; let c;
@@ -491,6 +523,89 @@ async function dbGeteilt() {
 // Was ohne Internet liegen blieb, geht hinaus, sobald es wieder da ist
 const dbNachholen = () => { if (dbk && dbk.auto !== false && dbOffen()) dropbox({ tu: "sichern" }); };
 addEventListener("online", dbNachholen);
+
+// ---------------------------------------------------------------- Meldungen: Anmeldung am Gerät, Verschlüsseln nach RFC 8291 und Senden über den Vermittler (bote/vermittler.js)
+const BOTE = "%%BOTE%%"; window.__bote = !!BOTE;
+const aus64url = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), klebe = (...L) => { const r = new Uint8Array(L.reduce((s, b) => s + b.length, 0)); let i = 0; for (const b of L) { r.set(b, i); i += b.length; } return r; }, tenc = t => new TextEncoder().encode(t);
+let RAUS = {};
+async function verschluessle(a, text) {
+  const ihr = aus64url(a.p), ich = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]), mein = new Uint8Array(await crypto.subtle.exportKey("raw", ich.publicKey));
+  const geheim = await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", ihr, { name: "ECDH", namedCurve: "P-256" }, false, []) }, ich.privateKey, 256);
+  const hkdf = async (ikm, salt, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]), n * 8));
+  const ikm = await hkdf(geheim, aus64url(a.a), klebe(tenc("WebPush: info\0"), ihr, mein), 32), salz = crypto.getRandomValues(new Uint8Array(16));
+  const k = await crypto.subtle.importKey("raw", await hkdf(ikm, salz, tenc("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["encrypt"]), iv = await hkdf(ikm, salz, tenc("Content-Encoding: nonce\0"), 12);
+  return klebe(salz, new Uint8Array([0, 0, 16, 0, 65]), mein, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, klebe(tenc(text), new Uint8Array([2])))));
+}
+async function ausweis(a) {
+  const v = aus64url(a.v), k = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d: a.k, x: zu64url(v.slice(1, 33)), y: zu64url(v.slice(33, 65)) }, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const t = zu64url(tenc(JSON.stringify({ typ: "JWT", alg: "ES256" }))) + "." + zu64url(tenc(JSON.stringify({ aud: new URL(a.e).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: HIER })));
+  return "vapid t=" + t + "." + zu64url(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, tenc(t)))) + ", k=" + a.v;
+}
+// Das Paket mit den Änderungen fährt gepackt mit, wenn es in die 4 KB einer Meldung passt. Sonst holt es der Empfänger über den Link
+async function baue(an, was) {
+  const w = Object.assign({}, was), pk = w.paket; delete w.paket; let text = JSON.stringify(w), mit = !pk;
+  if (pk) for (const p of pk.kanal ? [pk, Object.assign({}, pk, { ops: [] })] : [pk]) {
+    const b = tenc(JSON.stringify(p)), z = typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    const t = JSON.stringify(Object.assign({ p: zu64url(z) }, w)); if (tenc(t).length <= 3900) { text = t; mit = true; break; }
+  }
+  const alle = an.slice(0, 100), L = await Promise.all(alle.map(async a => ({ an: a.e, von: await ausweis(a), was: zu64url(await verschluessle(a, text)), ttl: 1209600, thema: (was.sid + "-" + (was.pid || was.art)).slice(0, 32) })));
+  const P = []; for (let i = 0; i < L.length; i += 10) P.push(JSON.stringify({ L: L.slice(i, i + 10) }));
+  return { P, mit, e: alle.map(a => a.e) };
+}
+async function schicke(P) {
+  const codes = [];
+  for (const b of P) { const c = new AbortController(), u = setTimeout(() => c.abort(), 20000); try { const r = await fetch(BOTE, { method: "POST", body: b, signal: c.signal }); if (!r.ok) throw Error(r.status); codes.push(...(await r.json()).codes); } finally { clearTimeout(u); } }
+  return codes;
+}
+async function anmelden(alt) {
+  if (await Notification.requestPermission() !== "granted") throw Error("Benachrichtigungen sind für GPX-Finish gesperrt. Erlaube sie in den Einstellungen des " + (/iPhone|iPad/.test(geraet()) ? geraet() + "s unter „Mitteilungen“." : "Browsers."));
+  const reg = await navigator.serviceWorker.ready; let v = alt && alt.v, k = alt && alt.k;
+  if (!k) { const p = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]); v = zu64url(new Uint8Array(await crypto.subtle.exportKey("raw", p.publicKey))); k = (await crypto.subtle.exportKey("jwk", p.privateKey)).d; }
+  const da = await reg.pushManager.getSubscription(); if (da) await da.unsubscribe();
+  let s; try { s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aus64url(v) }); } catch (e) { throw Error("Der Browser konnte dieses Gerät nicht anmelden. Prüfe das Internet und versuche es noch einmal."); }
+  const j = s.toJSON(); return { e: s.endpoint, p: j.keys.p256dh.replace(/=+$/, ""), a: j.keys.auth.replace(/=+$/, ""), k, v };
+}
+const eigeneListe = async () => { const m = await lies("meldung"), L = (m.alle || []).filter(a => !m.adr || a.e !== m.adr.e); return m.adr ? [m.adr, ...L] : L; };
+async function melden(o) {
+  if (o.tu === "gesehen") { if (dienst && dienst.getNotifications) for (const n of await dienst.getNotifications()) if (n.data && n.data.sid === o.sid) n.close(); return; }
+  if (o.tu === "doch nicht") { delete RAUS[o.sid]; return; }
+  if (o.tu === "bereit") { RAUS[o.sid] = await baue(o.an, o.was); return; }
+  if (o.tu === "sende") {
+    delete RAUS[o.sid];
+    try { const b = await baue(o.an, o.was); window.gemeldet({ sid: o.sid, codes: await schicke(b.P), e: b.e, paket: b.mit }); } catch (e) { window.gemeldet({ sid: o.sid, netz: true }); }
+    return;
+  }
+  try {
+    if (o.tu === "probe") {
+      const m = await lies("meldung"), c = await schicke((await baue([m.adr], { v: 1, art: "probe", sid: "probe" })).P);
+      window.meldung({ text: c[0] >= 200 && c[0] < 300 ? "Die Probemeldung ist unterwegs." : "Der Push-Dienst hat die Meldung nicht angenommen (Fehler " + c[0] + "). Schalte die Benachrichtigungen aus und wieder ein." });
+    } else if (o.tu === "an") {
+      const adr = await anmelden(), m = await lies("meldung"); bleib();
+      await merke("meldung", { adr, aus: false, id: m.id || zufall(6) }); window.meldung({ an: true, aus: false, L: await eigeneListe(), dann: o.dann, text: o.dann ? "" : "Benachrichtigungen sind an." });
+      dropbox({ tu: "abgleich" });
+    } else if (o.tu === "aus") {
+      const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s) await s.unsubscribe();
+      const m = await lies("meldung"); await merke("meldung", { adr: null, aus: true, alle: (m.alle || []).filter(a => !m.adr || a.e !== m.adr.e) }); window.meldung({ an: false, aus: true, L: await eigeneListe() });
+      dropbox({ tu: "abgleich" });
+    }
+  } catch (e) { window.meldung({ fehler: o.still ? "" : /^(Benachr|Der Browser)/.test(e.message) ? e.message : "Der Vermittler ist gerade nicht erreichbar. Prüfe das Internet." }); }
+}
+// Beim Verlassen gleich hinausschicken, was sonst nach zwei Minuten ginge. Danach zählt es als gemeldet
+document.addEventListener("visibilitychange", () => { if (!document.hidden) return; for (const sid in RAUS) { const b = RAUS[sid]; if (b.P.every(t => navigator.sendBeacon(BOTE, t))) { delete RAUS[sid]; window.gemeldet({ sid, codes: [201], e: [] }); } } });
+// Meldungen, die sw.js im Hintergrund abgelegt hat
+async function holeEingang() {
+  const L = await fach("daten", "readwrite", (s, g) => dann(s("daten").get("eingang"), v => { g((v && v.L) || []); s("daten").delete("eingang"); })).catch(() => []), R = [];
+  for (const j of L) { try { if (j.p) { const b = aus64url(j.p); j.paket = JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text()); } } catch (e) {} delete j.p; R.push(j); }
+  if (R.length) window.eingang(R);
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); });
+// Hat der Browser die Anmeldung verworfen oder erneuert, wird sie beim Start berichtigt
+async function pruefeMeldung() {
+  const m = await lies("meldung"); if (!BOTE || !m.adr || !("PushManager" in window)) return;
+  if (Notification.permission !== "granted") { await merke("meldung", { adr: null }); window.meldung({ an: false, L: await eigeneListe() }); return dropbox({ tu: "abgleich" }); }
+  const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s && s.endpoint === m.adr.e) return;
+  try { await merke("meldung", { adr: await anmelden(m.adr) }); window.meldung({ an: true, L: await eigeneListe() }); dropbox({ tu: "abgleich" }); } catch (e) {}
+}
 
 // ---------------------------------------------------------------- Updates: sw.js lädt neue Fassungen, sie gelten ab dem nächsten Start
 let dienst = null, geladen = null;
@@ -553,6 +668,7 @@ post.push = (...L) => {
     else if (o.art === "offen") route = { text: o.text, name: o.name };
     else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "teil" && o.tu !== "weg") teil(o);
+    else if (o.art === "melden") melden(o).catch(() => {});
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
   }
@@ -570,12 +686,13 @@ if (/Android/.test(navigator.userAgent)) {
 // ---------------------------------------------------------------- Start
 let adresse = "";
 (async () => {
-  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) ? location.hash : "";
+  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1];
+  if (auf) history.replaceState(history.state, "", HIER);
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off, dk, teile] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile")]);
+  const [opt, k, m, off, dk, teile, ml, eigL] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe()]);
   konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
   fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
   const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
   if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
   else if (rueckkehr) {
@@ -583,10 +700,11 @@ let adresse = "";
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
   } else if (tour) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); });
-  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, version: VERSION }); meldeAblage(e); });
+  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
-  dbNachholen();
+  dbNachholen(); if (dbk && BOTE) dropbox({ tu: "abgleich" });
+  holeEingang().then(() => { if (auf) window.meldungAuf(auf); }); setTimeout(() => window.meldeNach(), 3000);
   addEventListener("hashchange", () => { if (/^#(tour|zurueck)=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
-  if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); } catch (e) {}
+  if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); pruefeMeldung().catch(() => {}); } catch (e) {}
 })();
 })();

@@ -1,5 +1,5 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.3", NEU = "Gemeinsam an Touren arbeiten: Wer deinen Link öffnet, kann Änderungen zurückgeben. Kürzere Namen auf dem DURA (Cp1+6Km). Hinweise zu Fähren lassen sich wegklicken.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.4", NEU = "Route ändern: Linie ziehen oder einen Ort als Zwischenstopp antippen. Änderungen an geteilten Touren siehst du auf der Karte und nimmst jede einzeln an. Dazu Benachrichtigungen mit Zahl am Symbol. Geteilte Touren siehst du auf allen Geräten mit deiner Dropbox.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
   const seite = await (await hole("./?v=" + V)).text();
@@ -28,4 +28,37 @@ self.addEventListener("fetch", e => {
   if (r.method === "POST" && u.pathname.endsWith("/teilen")) return e.respondWith(geteilt(r));
   if (r.method !== "GET") return;
   e.respondWith((async () => (await caches.match(r.mode === "navigate" ? GRUND : r, { ignoreSearch: true, cacheName: FACH })) || fetch(r))());
+});
+// ---- Meldungen: anzeigen, für die App ablegen, Zahl am Symbol setzen
+const speicher = (art, f) => new Promise((gut, schlecht) => {
+  const r = indexedDB.open("GPX-Finish", 1);
+  r.onupgradeneeded = () => { for (const n of ["daten", "kacheln", "strecken"]) r.result.createObjectStore(n); };
+  r.onerror = () => schlecht(r.error);
+  r.onsuccess = () => { const t = r.result.transaction("daten", art); let e; t.oncomplete = () => { r.result.close(); gut(e); }; t.onerror = () => schlecht(t.error); f(t.objectStore("daten"), v => { e = v; }); };
+});
+const kurz = (s, n) => typeof s === "string" ? s.replace(/\s+/g, " ").slice(0, n) : "";
+const neues = r => r.art === "mit" ? !!r.neuerStand : (r.partner || []).some(p => p.neu && p.neu.t > Math.max(p.t || 0, p.gesehen || 0) && p.neu.ops.length);
+async function zeige(j) {
+  let titel = "GPX-Finish", text = "Bei einer geteilten Tour gibt es etwas Neues.", sid = "";
+  if (j.art === "probe") text = "Die Benachrichtigungen funktionieren.";
+  else if (j.v === 1 && /^[a-z0-9]{4,12}$/.test(j.sid) && /^(rueck|dabei|neu)$/.test(j.art)) {
+    sid = j.sid;
+    let T = {}; try { T = await speicher("readwrite", (s, g) => { s.get("eingang").onsuccess = e => { const L = ((e.target.result || {}).L || []).filter(o => o.sid !== j.sid || o.art !== j.art || o.pid !== j.pid); s.put({ L: [...L, j].slice(-50) }, "eingang"); s.get("teile").onsuccess = q => g({ T: q.target.result || {}, L: [...L, j] }); }; }); } catch (e) {}
+    const r = (T.T || {})[sid], tour = kurz(r && r.name, 60) || kurz(j.tour, 60) || "Geteilte Tour", wer = kurz(j.name, 30) || "Jemand", was = kurz(j.kurz, 160), n = +j.n || 0;
+    if (j.art === "neu") { titel = tour + " hat einen neuen Stand"; text = was || "Die Tour wurde geändert."; }
+    else if (j.art === "dabei") { titel = wer + " ist jetzt dabei"; text = tour + ": " + wer + " bekommt Bescheid, wenn du etwas änderst."; }
+    else { titel = wer + (n > 1 ? " hat " + n + " Dinge geändert" : n ? " hat etwas geändert" : " hat Änderungen zurückgenommen"); text = tour + (was ? ": " + was : ""); }
+    const S = new Set(Object.values(T.T || {}).filter(neues).map(o => o.sid)); for (const o of T.L || [j]) if (o.art !== "dabei" && (o.art === "neu" || o.n)) S.add(o.sid);
+    if (S.size && self.navigator.setAppBadge) try { await self.navigator.setAppBadge(S.size); } catch (e) {}
+  }
+  await self.registration.showNotification(titel, { body: text, tag: (sid || "probe") + (j.pid || ""), icon: "logo/app-192.png", badge: "logo/app-melde-96.png", lang: "de", data: { sid } });
+  for (const f of await self.clients.matchAll({ type: "window" })) f.postMessage({ eingang: true });
+}
+self.addEventListener("push", e => { let j = {}; try { j = Object(e.data.json()); } catch (x) {} e.waitUntil(zeige(j)); });
+self.addEventListener("notificationclick", e => {
+  e.notification.close(); const sid = (e.notification.data || {}).sid;
+  e.waitUntil((async () => {
+    for (const f of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) if (f.url.startsWith(GRUND)) { try { await f.focus(); } catch (x) {} if (sid) f.postMessage({ meldung: sid }); return; }
+    await self.clients.openWindow(GRUND + (sid ? "#meldung=" + sid : ""));
+  })());
 });

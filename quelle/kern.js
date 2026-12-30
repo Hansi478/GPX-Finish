@@ -138,7 +138,8 @@ function nahe(p,w,von=0,bis=1e12){
 const laenge=L=>L.reduce((s,o,i)=>i?s+hav(L[i-1],o):0,0),runde=o=>({...o,lat:+o.lat.toFixed(6),lon:+o.lon.toFixed(6)});
 // weg: Antwort des Planers, von der Strecke über das Ziel z zurück zur Strecke. m: Meter der Strecke bei z, w: Suchweite.
 // Ergebnis: hin (gleicher Weg hin und zurück) und durch (vorn ab, hinten wieder drauf), je mit Mehrweg in Metern
-function umweg(p,weg,z,m,w,fest){
+// immer: durch auch dann, wenn hin und zurück kürzer wäre, zum Beispiel beim Ziehen der Linie
+function umweg(p,weg,z,m,w,fest,immer){
   const von=m-w-400,bis=m+w+400;let k=0,v=1e12;weg.forEach((o,i)=>{const e=hav(o,z);if(e<v){v=e;k=i}});
   const spitze=weg[k];if(nahe(p,spitze,von,bis).off<=14)return{an:nahe(p,spitze,von,bis).d,rest:v};
   // Vom Ziel weg gehen, bis die Strecke erreicht ist
@@ -163,7 +164,7 @@ function umweg(p,weg,z,m,w,fest){
     const u=A-L[0].ele,x=B-L[L.length-1].ele;let s=0;return L.map((o,i)=>{if(i)s+=hav(L[i-1],o);const t=g?s/g:0;return{lat:o.lat,lon:o.lon,ele:+(o.ele+(1-t)*u+t*x).toFixed(1)}})};
   const r={rest:v};const b=!hinten||vorn&&vorn.l<=hinten.l?vorn:hinten;if(!b)return null;
   r.hin={von:b.d,bis:b.d,zu:b.l,mehr:2*b.l,k:1+b.G.length,L:hoehen([ab(b),...[...b.G].reverse(),spitze,...b.G,ab(b)].map(runde),b.d,b.d)};
-  if(vorn&&hinten&&hinten.d-vorn.d>20){const e=hinten.d-vorn.d,mehr=vorn.l+hinten.l-e;if(mehr<r.hin.mehr-50)r.durch={von:vorn.d,bis:hinten.d,zu:vorn.l,mehr,ersetzt:e,k:1+vorn.G.length,L:hoehen([ab(vorn),...[...vorn.G].reverse(),spitze,...hinten.G,ab(hinten)].map(runde),vorn.d,hinten.d)}}
+  if(vorn&&hinten&&hinten.d-vorn.d>20){const e=hinten.d-vorn.d,mehr=vorn.l+hinten.l-e;if(immer||mehr<r.hin.mehr-50)r.durch={von:vorn.d,bis:hinten.d,zu:vorn.l,mehr,ersetzt:e,k:1+vorn.G.length,L:hoehen([ab(vorn),...[...vorn.G].reverse(),spitze,...hinten.G,ab(hinten)].map(runde),vorn.d,hinten.d)}}
   return r;
 }
 // Umweg v in die Strecke setzen, u ist seine Kennung. alt: was er ersetzt, für den Rückweg
@@ -174,9 +175,9 @@ function einbau(p,v,u){
 const aus=a=>a.map(([lat,lon,ele,u])=>({lat,lon,ele:ele==null?NaN:ele,...(u?{u}:{})}));
 function ausbau(p,u,alt){let a=-1,z=-1;p.forEach((o,i)=>{if(o.u===u){if(a<0)a=i;z=i}});return a<0?p:measure([...p.slice(0,a),...aus(alt),...p.slice(z+1)])}
 // Ergebnis der Wegsuche auf dem iPhone in dieselbe Form bringen wie die Antwort des Planers
-function ausNetz(p,e,z,m,w){
+function ausNetz(p,e,z,m,w,immer){
   if(e.an!=null)return{an:e.an,rest:e.rest};const H=e.hin,r=umweg(p,[...H].reverse().concat(H.slice(1)),H[0],m,w,true);if(!r)return null;if(!r.hin)return{...r,rest:e.rest};
-  delete r.durch;r.rest=e.rest;if(e.durch){const d=umweg(p,[...e.durch[0]].reverse().concat(e.durch[1].slice(1)),H[0],m,w,true)?.durch;if(d&&d.mehr<r.hin.mehr-50)r.durch=d}return r;
+  delete r.durch;r.rest=e.rest;if(e.durch){const d=umweg(p,[...e.durch[0]].reverse().concat(e.durch[1].slice(1)),H[0],m,w,true,immer)?.durch;if(d&&(immer||d.mehr<r.hin.mehr-50))r.durch=d}return r;
 }
 return{measure,total,at,passes,place,tidy,legs,parse,esc,safe,rein,short,label,breit,kuerze,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
 })();

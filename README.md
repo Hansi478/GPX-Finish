@@ -15,7 +15,7 @@ Web-App für iPhone, Android und PC, dazu eine Fassung für Scriptable: lädt ei
 - **Android:** Seite öffnen und installieren. GPX-Dateien lassen sich danach direkt an GPX-Finish teilen.
 - **PC:** Seite öffnen. In den Optionen gibt es „Desktop-App erstellen“.
 
-Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst, ohne COROS-Zugang, in einen eigenen Ordner. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet. Wer den Link öffnet, kann Änderungen zurückgeben, übernommen wird nur, was der Absender auswählt.
+Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst, ohne COROS-Zugang, in einen eigenen Ordner. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet. Wer den Link öffnet, kann Änderungen zurückgeben, übernommen wird nur, was der Absender auswählt. Auf Wunsch melden sich die Geräte, wenn sich eine geteilte Tour ändert.
 
 ## Auf dem iPhone mit Scriptable installieren
 
@@ -35,6 +35,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Routen aus COROS laden (auch von Komoot übertragene), eine GPX-Datei öffnen oder GPX-Text und GPX-Links aus der Zwischenablage übernehmen
 - Routen nach Name, Datum oder Kilometern suchen und sortieren
 - Checkpoints setzen, verschieben, benennen und löschen, Umwege direkt auf dem iPhone berechnen
+- Route ändern: Linie auf einen anderen Weg ziehen oder einen Ort als Zwischenstopp antippen, geteilte Änderungen einzeln annehmen oder ablehnen
 - Shelter, Wasser, Essen, Läden, Tankstellen und mehr entlang der Strecke, mit Öffnungszeiten
 - Fahrzeiten aus Leistung, Gewicht, Griffposition (cwA), Untergrund, Höhenmetern und Windvorhersage
 - Wind, Regen, Sonne und Temperatur entlang der Strecke zur jeweiligen Ankunftszeit, einzeln einblendbar
@@ -54,6 +55,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 | `quelle/app.js`, `app.html`, `app.css` | Bedienung und Aussehen |
 | `quelle/huelle.js` | Scriptable-Teil: Speicher, Standort, COROS-Anmeldung |
 | `quelle/web.js`, `quelle/sw.js`, `quelle/manifest.webmanifest` | Web-App: Speicher, COROS-Anmeldung, Offline-Start, Updates |
+| `quelle/bote/vermittler.js`, `quelle/bote.txt` | Cloudflare Worker, der verschlüsselte Benachrichtigungen an Apple, Google, Microsoft und Mozilla weitergibt, und seine Adresse |
 | `quelle/sha.js`, `quelle/mvt.min.js` | Prüfsummen und Lesen der Kartenkacheln |
 
 Neu bauen:
