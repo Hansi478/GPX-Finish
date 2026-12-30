@@ -1,1 +1,1 @@
-Route ändern: Linie ziehen oder einen Ort als Zwischenstopp antippen. Änderungen an geteilten Touren siehst du auf der Karte und nimmst jede einzeln an. Dazu Benachrichtigungen mit Zahl am Symbol. Geteilte Touren siehst du auf allen Geräten mit deiner Dropbox.
+Die Optionen haben drei Reiter: Karten, Räder und Allgemein. Den orangenen Bereich klappst du mit dem Pfeil ein und siehst mehr Karte. Welche Punkte du auf der Karte ausschaltest, merkt sich die App. Lässt ein neuer Weg einen Checkpoint aus, nennt sie ihn und fragt vorher.
