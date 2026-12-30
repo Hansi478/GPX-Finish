@@ -17,6 +17,8 @@ Web-App für iPhone, Android und PC, dazu eine Fassung für Scriptable: lädt ei
 
 Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst, ohne COROS-Zugang, in einen eigenen Ordner. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet. Wer den Link öffnet, kann Änderungen zurückgeben, übernommen wird nur, was der Absender auswählt. Auf Wunsch melden sich die Geräte, wenn sich eine geteilte Tour ändert.
 
+**[Handbuch als PDF](Handbuch.pdf)** mit allen Funktionen und Bildern. In der App steht es unter Optionen, Allgemein.
+
 ## Auf dem iPhone mit Scriptable installieren
 
 1. Scriptable aus dem App Store laden.
@@ -44,6 +46,9 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Wind, Regen, Sonne und Temperatur entlang der Strecke zur jeweiligen Ankunftszeit, einzeln einblendbar
 - Warnung vor Fähren
 - Offline-Karten mit einstellbarer Breite
+- Aktualisieren durch Ziehen nach unten auf jeder Seite
+- Links aus WhatsApp und Mail auf dem iPhone per Meldung in der abgelegten App öffnen
+- Kurze Führung durch die Neuerungen nach einem Update
 - Senden an COROS oder Teilen als GPX. Es entsteht immer eine neue Route.
 
 ## Aufbau

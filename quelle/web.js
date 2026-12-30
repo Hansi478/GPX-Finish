@@ -5,7 +5,7 @@ const VERSION = "%%VERSION%%", HIER = location.origin + location.pathname.replac
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
-const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|meldung|eingang|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
+const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|meldung|eingang|applink|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -374,6 +374,23 @@ async function holeGeteiltes(ort) {
   if (r.code !== 200) throw Error("Diese Tour wird nicht mehr geteilt.");
   return r.text;
 }
+// Auf iPhone und iPad gehen Links aus anderen Apps immer im Browser auf. Ist die abgelegte App eingerichtet, bekommt sie den Link als Meldung
+const LINK = /^#(tour|zurueck)=[^\s"'<>]+$/, symbol = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
+let linkh = "";
+async function anApp(h) {
+  if (!BOTE || symbol() || !/iPhone|iPad/.test(geraet()) || !LINK.test(h)) return false;
+  const a = (await lies("applink")).adr; if (!a) return false;
+  const was = { v: 1, art: "link", sid: "link", h };
+  try { if (/^#tour=/.test(h)) was.tour = decodeURIComponent(h.slice(6).split("&")[0].split("/").pop()).replace(/\.gpx$/i, "").slice(0, 60); else { const j = await packAus(h.slice(9)); was.name = String(j.name || "").slice(0, 30); was.von = String(j.sid || ""); } } catch (e) {}
+  if (tenc(JSON.stringify(was)).length > 3900) return false;
+  history.replaceState(history.state, "", HIER); window.geschickt({ laeuft: true });
+  let c = [0]; try { c = await schicke((await baue([a], was)).P); } catch (e) {}
+  if (c[0] >= 200 && c[0] < 300) { linkh = h; window.geschickt({}); return true; }
+  window.geschickt(null);
+  if (c[0] === 404 || c[0] === 410) { await merke("applink", { adr: null }); window.appLink(false); setTimeout(() => window.meldung({ text: "Die Verbindung zu deiner App gilt nicht mehr. Richte sie dort in den Optionen neu ein." }), 1500); }
+  return false;
+}
+const linkOffen = h => geteilteTour(h).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e));
 async function geteilteTour(h) {
   history.replaceState(history.state, "", HIER);
   if (/^#zurueck=/.test(h)) return rueckLink(h.slice(9));
@@ -398,12 +415,12 @@ async function oeffneEigene(sid) {
   if (!r.text) throw Error("Diese Tour liegt nicht mehr auf diesem Gerät. Öffne sie über COROS oder die GPX-Datei.");
   route = r; oeffne();
 }
+const packAus = async t => { const b = aus64url(t); return JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text()); };
 // Änderungen, die jemand als Link zurückschickt
 async function rueckLink(t) {
   let j;
   try {
-    const b = Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    j = JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text());
+    j = await packAus(t);
   } catch (e) { throw Error("Dieser Link ist unvollständig. Bitte um einen neuen."); }
   const sid = window.teilRueck(j);
   if (!sid) throw Error("Diese Änderungen gehören zu einer Tour, die hier nicht geteilt wurde. Kopiere den Link, öffne GPX-Finish so wie beim Teilen und tippe auf „Zwischenablage“.");
@@ -587,18 +604,22 @@ async function melden(o) {
       const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s) await s.unsubscribe();
       const m = await lies("meldung"); await merke("meldung", { adr: null, aus: true, alle: (m.alle || []).filter(a => !m.adr || a.e !== m.adr.e) }); window.meldung({ an: false, aus: true, L: await eigeneListe() });
       dropbox({ tu: "abgleich" });
-    }
-  } catch (e) { window.meldung({ fehler: o.still ? "" : /^(Benachr|Der Browser)/.test(e.message) ? e.message : "Der Vermittler ist gerade nicht erreichbar. Prüfe das Internet." }); }
+    } else if (o.tu === "koppeln") {
+      const c = await schicke((await baue([o.adr], { v: 1, art: "gekoppelt", sid: "gekoppelt" })).P);
+      if (c[0] >= 200 && c[0] < 300) { await merke("applink", { adr: o.adr }); bleib(); window.appLink(true); window.meldung({ text: "Eingerichtet. Deine App hat eine Meldung bekommen." }); }
+      else window.meldung({ text: "Deine App ist so nicht erreichbar. Schalte dort die Benachrichtigungen aus und wieder ein, dann richte es neu ein." });
+    } else if (o.tu === "entkoppeln") { await merke("applink", { adr: null }); window.appLink(false); }
+  } catch (e) { if (o.tu === "koppeln") return window.meldung({ text: "Das hat nicht geklappt. Prüfe das Internet und richte es in der App noch einmal ein." }); window.meldung({ fehler: o.still ? "" : /^(Benachr|Der Browser)/.test(e.message) ? e.message : "Der Vermittler ist gerade nicht erreichbar. Prüfe das Internet." }); }
 }
 // Beim Verlassen gleich hinausschicken, was sonst nach zwei Minuten ginge. Danach zählt es als gemeldet
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; for (const sid in RAUS) { const b = RAUS[sid]; if (b.P.every(t => navigator.sendBeacon(BOTE, t))) { delete RAUS[sid]; window.gemeldet({ sid, codes: [201], e: [] }); } } });
 // Meldungen, die sw.js im Hintergrund abgelegt hat
 async function holeEingang() {
   const L = await fach("daten", "readwrite", (s, g) => dann(s("daten").get("eingang"), v => { g((v && v.L) || []); s("daten").delete("eingang"); })).catch(() => []), R = [];
-  for (const j of L) { try { if (j.p) { const b = aus64url(j.p); j.paket = JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text()); } } catch (e) {} delete j.p; R.push(j); }
+  for (const j of L) { if (j.art === "gekoppelt") { window.gekoppelt(); continue; } try { if (j.p) j.paket = await packAus(j.p); } catch (e) {} delete j.p; R.push(j); }
   if (R.length) window.eingang(R);
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (typeof d.link === "string" && LINK.test(d.link)) { window.neuesWeg(); linkOffen(d.link); } if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); });
 // Hat der Browser die Anmeldung verworfen oder erneuert, wird sie beim Start berichtigt
 async function pruefeMeldung() {
   const m = await lies("meldung"); if (!BOTE || !m.adr || !("PushManager" in window)) return;
@@ -657,6 +678,14 @@ const k = await lies("konto"), { optionen, strecken } = await sammle();
     } catch (e) { window.sichFertig(-1); }
   }
 }
+// Alles auf einmal nachsehen, still: Was nicht klappt, bleibt einfach, wie es ist
+async function frisch(o) {
+  const J = [holeEingang(), teil({ tu: "pruefe", L: o.L })];
+  if (dbk) J.push(dropbox({ tu: "abgleich" }));
+  if (dienst) J.push(dienst.update());
+  if (o.coros && konto) J.push(corosKette = corosKette.then(async () => { const l = await liste(); window.coros({ neu: true, routen: l.routen, weiter: l.weiter }); }).catch(() => {}));
+  await Promise.allSettled(J); window.frisch?.();
+}
 const post = window.__post;
 let kette = Promise.resolve(), corosKette = Promise.resolve();
 // In der Liste steht nur, was noch nicht erledigt ist; daran sieht die Seite, ob der Speicher nachkommt
@@ -669,7 +698,9 @@ post.push = (...L) => {
     else if (o.art === "offen") route = { text: o.text, name: o.name };
     else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "teil" && o.tu !== "weg") teil(o);
+    else if (o.art === "linkhier") linkOffen(linkh);
     else if (o.art === "melden") melden(o).catch(() => {});
+    else if (o.art === "frisch") frisch(o);
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
   }
@@ -688,24 +719,28 @@ if (/Android/.test(navigator.userAgent)) {
 let adresse = "";
 (async () => {
   const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1];
-  if (auf) history.replaceState(history.state, "", HIER);
+  const kopp = (location.hash.match(/^#app=([\w-]{100,3000})$/) || [])[1];
+  if (auf || kopp) history.replaceState(history.state, "", HIER);
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off, dk, teile, ml, eigL] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe()]);
+  const [opt, k, m, off, dk, teile, ml, eigL, al] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe(), lies("applink")]);
   konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
   fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour, still: !!auf || !!kopp });
+  window.appLink(!!al.adr);
   const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
   if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
   else if (rueckkehr) {
     const zeig = o => { if (m.route) { route = m.route; oeffne(); } window.coros(Object.assign({ von: m.route || m.von !== "senden" ? m.von || "start" : "start" }, o)); };
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
-  } else if (tour) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); });
+  } else if (tour) { if (!await anApp(tour)) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); }); }
   else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
   dbNachholen(); if (dbk && BOTE) dropbox({ tu: "abgleich" });
   holeEingang().then(() => { if (auf) window.meldungAuf(auf); }); setTimeout(() => window.meldeNach(), 3000);
-  addEventListener("hashchange", () => { if (/^#(tour|zurueck)=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
+  const koppel = t => { if (/iPhone|iPad/.test(geraet()) && !symbol() && BOTE) window.koppelFrage(t); };
+  if (kopp) koppel(kopp);
+  addEventListener("hashchange", async () => { const h = location.hash, k = h.match(/^#app=([\w-]{100,3000})$/); if (k) { history.replaceState(history.state, "", HIER); koppel(k[1]); } else if (/^#(tour|zurueck)=/.test(h)) { window.geschickt(null); if (!await anApp(h)) linkOffen(h); } });
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); pruefeMeldung().catch(() => {}); } catch (e) {}
 })();
 })();

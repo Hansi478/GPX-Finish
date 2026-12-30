@@ -172,3 +172,14 @@ html:not(.weit) #blatt::after{content:"";position:absolute;left:0;right:0;top:10
 .vz button{flex:none;height:44px;padding:0 13px;border:2px solid var(--k);border-radius:9px;font-size:15.500px;font-weight:700}.vz.weg b{color:#6b655d;text-decoration:line-through}.vz.weg small{color:#6b655d}
 @media (max-width:374px){.reihe .vkn{width:46px}.reihe:has(.vkn){gap:7px}#blatt .reihe:has(.vkn) .knopf{font-size:16px}.vz{gap:8px;padding-left:14px;padding-right:14px}}
 @media (max-height:620px){#blatt .reihe .iz{height:42px}}
+
+/* Aktualisieren durch Ziehen */
+#zieher{position:fixed;z-index:13;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgb(27 31 26/.32);display:grid;place-items:center;pointer-events:none}#zieher[hidden]{display:none}#zieher path{fill:none;stroke:var(--o);stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}#zieher .hk{stroke:#1a7f37;stroke-dasharray:18;stroke-dashoffset:18}
+#zieher.reif path:first-child{stroke:#d95f00}#zieher.weich{transition:translate .28s cubic-bezier(.22,.8,.28,1),opacity .22s ease-out}#zieher.dreht{opacity:1!important}#zieher.dreht svg{animation:dreh .75s linear infinite}#zieher.dreht path:first-child{stroke-dashoffset:16!important}
+#zieher.da{rotate:0deg!important}#zieher.da path:first-child{stroke:#1a7f37;stroke-dashoffset:0!important;transition:stroke-dashoffset .18s,stroke .18s}#zieher.da .hk{stroke-dashoffset:0;transition:stroke-dashoffset .24s .08s ease-out}
+.seite main.weich{transition:translate .3s cubic-bezier(.22,.8,.28,1)}.seite header{position:relative;z-index:2}.seite footer{position:relative;z-index:2}.seite{overflow:hidden}#arten{touch-action:pan-x}
+@keyframes dreh{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#zieher.dreht svg{animation-duration:2s}}
+.nw small{font-size:15px;font-weight:650}.nw svg{display:block;width:100%;margin:10px 0 14px;border-radius:14px}.nwp{display:flex;justify-content:center;gap:7px;margin:14px 0 4px}.nwp i{width:8px;height:8px;border-radius:9px;background:#cfc7ba}.nwp .an{width:22px;background:var(--o)}#frage .nw .knopf{flex:1;width:auto}#frage .nw p{margin:0;min-height:66px}
+@media(prefers-reduced-motion:no-preference){.nwb{animation:nwauf .24s ease-out}@keyframes nwauf{from{opacity:0;translate:22px 0}}}
+@media(max-height:620px){.nw svg{max-height:120px}}
+#geschickt{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#fff;text-align:center}#geschickt img{border-radius:22px}#geschickt h1{margin:26px 0 8px;font-size:26px;line-height:31px;font-weight:800}#geschickt p{margin:0 0 26px;max-width:320px;font-size:18px;line-height:25px}

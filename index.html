@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GPX-Finish</title>
-<meta name="version" content="0.1.6">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lOkmveMQ7selTMZ/1BSENUde997V3wF6sCRwik/RoWA=' 'sha256-fnMapSEYL14G8q7aDLp8dxqyrM6GL24Ui1AjT4kwlkI=' 'sha256-/JzYBiq4pSLvbwNYroIrKcIHINhMNxVJ7m2zEpGO/iU=' 'sha256-COBM5GF/1gQ8MKqXhIJwQjtDyfbZcssmCQYcw5e/U0o=' 'sha256-0rfpApVCkJxaXo4vcjlWLmwSrHeA5FLHyzLp8BXnm1M=' 'sha256-Mv6aX1N1xayijUHrglPipAKY6WZb5fH6vvwxesRcBFM=' 'sha256-NbTCJy+WuIK8b+K1N6VT3WpkyZrqyIXPHAYTrm3T+Y8=' 'sha256-JHfxjFgdeILyvCmcClL/qvI4UdSeZpuh85SOUWznBPU=' 'sha256-yiguj1XQgM1JTp9v+QVffuPEnekKSQE0LezuNTYNo68='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="version" content="0.1.7">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lOkmveMQ7selTMZ/1BSENUde997V3wF6sCRwik/RoWA=' 'sha256-fnMapSEYL14G8q7aDLp8dxqyrM6GL24Ui1AjT4kwlkI=' 'sha256-/JzYBiq4pSLvbwNYroIrKcIHINhMNxVJ7m2zEpGO/iU=' 'sha256-COBM5GF/1gQ8MKqXhIJwQjtDyfbZcssmCQYcw5e/U0o=' 'sha256-0rfpApVCkJxaXo4vcjlWLmwSrHeA5FLHyzLp8BXnm1M=' 'sha256-Mv6aX1N1xayijUHrglPipAKY6WZb5fH6vvwxesRcBFM=' 'sha256-NbTCJy+WuIK8b+K1N6VT3WpkyZrqyIXPHAYTrm3T+Y8=' 'sha256-eodj3/SvIIBs9kGCXVCS5qs0hSIKU3CmewqQPN6dgVs=' 'sha256-Fbfiyrid0ra5pflSW6KzC62nwScbBGtVPoeL/Ftew/c='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Checkpoints in GPX-Routen setzen und an COROS senden">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
@@ -192,6 +192,17 @@ html:not(.weit) #blatt::after{content:"";position:absolute;left:0;right:0;top:10
 .vz button{flex:none;height:44px;padding:0 13px;border:2px solid var(--k);border-radius:9px;font-size:15.500px;font-weight:700}.vz.weg b{color:#6b655d;text-decoration:line-through}.vz.weg small{color:#6b655d}
 @media (max-width:374px){.reihe .vkn{width:46px}.reihe:has(.vkn){gap:7px}#blatt .reihe:has(.vkn) .knopf{font-size:16px}.vz{gap:8px;padding-left:14px;padding-right:14px}}
 @media (max-height:620px){#blatt .reihe .iz{height:42px}}
+
+/* Aktualisieren durch Ziehen */
+#zieher{position:fixed;z-index:13;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgb(27 31 26/.32);display:grid;place-items:center;pointer-events:none}#zieher[hidden]{display:none}#zieher path{fill:none;stroke:var(--o);stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}#zieher .hk{stroke:#1a7f37;stroke-dasharray:18;stroke-dashoffset:18}
+#zieher.reif path:first-child{stroke:#d95f00}#zieher.weich{transition:translate .28s cubic-bezier(.22,.8,.28,1),opacity .22s ease-out}#zieher.dreht{opacity:1!important}#zieher.dreht svg{animation:dreh .75s linear infinite}#zieher.dreht path:first-child{stroke-dashoffset:16!important}
+#zieher.da{rotate:0deg!important}#zieher.da path:first-child{stroke:#1a7f37;stroke-dashoffset:0!important;transition:stroke-dashoffset .18s,stroke .18s}#zieher.da .hk{stroke-dashoffset:0;transition:stroke-dashoffset .24s .08s ease-out}
+.seite main.weich{transition:translate .3s cubic-bezier(.22,.8,.28,1)}.seite header{position:relative;z-index:2}.seite footer{position:relative;z-index:2}.seite{overflow:hidden}#arten{touch-action:pan-x}
+@keyframes dreh{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#zieher.dreht svg{animation-duration:2s}}
+.nw small{font-size:15px;font-weight:650}.nw svg{display:block;width:100%;margin:10px 0 14px;border-radius:14px}.nwp{display:flex;justify-content:center;gap:7px;margin:14px 0 4px}.nwp i{width:8px;height:8px;border-radius:9px;background:#cfc7ba}.nwp .an{width:22px;background:var(--o)}#frage .nw .knopf{flex:1;width:auto}#frage .nw p{margin:0;min-height:66px}
+@media(prefers-reduced-motion:no-preference){.nwb{animation:nwauf .24s ease-out}@keyframes nwauf{from{opacity:0;translate:22px 0}}}
+@media(max-height:620px){.nw svg{max-height:120px}}
+#geschickt{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#fff;text-align:center}#geschickt img{border-radius:22px}#geschickt h1{margin:26px 0 8px;font-size:26px;line-height:31px;font-weight:800}#geschickt p{margin:0 0 26px;max-width:320px;font-size:18px;line-height:25px}
 </style>
 </head>
 <body>
@@ -208,6 +219,7 @@ html:not(.weit) #blatt::after{content:"";position:absolute;left:0;right:0;top:10
 <section id="blatt" aria-label="Tour"></section>
 <section id="liste" class="seite" aria-label="Checkpoints" hidden></section>
 <section id="zeiten" class="seite" aria-label="Fahrzeiten" hidden></section>
+<div id="zieher" role="status" aria-label="Wird aktualisiert" hidden><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3.500a9.500 9.500 0 1 1-.01 0"/><path class="hk" d="M7.500 13.500l4 4 7.500-8.500"/></svg></div>
 <section id="verlauf" class="seite" aria-label="Änderungen" hidden></section>
 <section id="optionen" class="seite" aria-label="Optionen" hidden></section>
 <section id="frage" hidden></section>
@@ -1078,7 +1090,7 @@ const tu={
   dingweg:(i,b)=>{const k=b.dataset.k,v=JSON.stringify([OPT.raeder,OPT.rnr]),L=dingL(k),n=L[i].n;L.splice(i,1);if(k==='raeder'&&(OPT.rnr>i||OPT.rnr>=OPT.raeder.length))OPT.rnr=Math.max(0,OPT.rnr-1);dingNeu();melde(n+' gelöscht.',()=>{[OPT.raeder,OPT.rnr]=JSON.parse(v);dingNeu()})},
   dingneu:(i,b)=>{const k=b.dataset.k;dingL(k).push(k==='gep'?{n:'Neues Gepäck',kg:1,an:true}:{n:'Neues Rad',kg:10,a:'rennrad',gep:meinRad().gep.map(g=>({...g}))});if(k==='raeder')OPT.rnr=OPT.raeder.length-1;dingNeu();const f=[...document.querySelectorAll(`[data-ding=${k}][data-f=n]`)].pop();f?.focus();f?.select()},
   hierladen:()=>ladeHier(),zeiten:()=>{WF='';HIERAB=!!ORT&&!ORT.fehlt&&ORT.nah;melde('');$('zeiten').hidden=false;zeiten()},zeitzu:()=>{$('zeiten').hidden=true;AB=null;WF='';alles()},zeitopt:()=>{$('zeiten').hidden=true;zeigeOptionen('zeiten')},
-  bereich:()=>klapp(!OPT.zuk),
+  bereich:()=>klapp(!OPT.zuk),hblade:()=>hbLaden(),hbzeig:()=>{const u=hbLink();if(alsApp()&&/^(iPhone|iPad)$/.test(GERAET))location.href='x-safari-'+u;else window.open(u,'_blank','noopener')},
   verlauf:()=>{melde('');$('verlauf').hidden=false;verlauf();$('verlauf').querySelector('main').scrollTop=0},verlaufzu:()=>{$('verlauf').hidden=true;alles()},
   rueck:i=>{if(!protZu(i))melde('Dieser Schritt lässt sich nicht mehr zurücknehmen.');verlauf()},vor:i=>{if(!protZu(i+1))melde('Dieser Schritt lässt sich nicht wiederholen.');verlauf()},
   reiter:(i,b)=>{const x=REITER.findIndex(r=>r[0]===RT),y=REITER.findIndex(r=>r[0]===b.dataset.k);RT=b.dataset.k;OFRAGE='';optionen();$('optseite').scrollTop=0;if(x!==y&&regt())$('optseite').animate([{opacity:0,translate:(y>x?22:-22)+'px 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:EASE});$('rt-'+RT).focus({preventScroll:true})},
@@ -1353,7 +1365,8 @@ function ohneUmweg(u){
 
 // ---------------------------------------------------------------- Öffnen, Punkte sammeln, abgeben
 const kennung=P=>[P.length,Math.round(Core.total(P)),P[0].lat.toFixed(4),P[0].lon.toFixed(4),P[P.length>>1].lat.toFixed(4)].join('_').replace(/[^\d_-]/g,'');
-const neuerName=n=>{const m=n.match(/^(.*?) CP(?: (\d+))?$/);return m?`${m[1]} CP ${(+m[2]||1)+1}`:n.slice(0,86)+' CP'};
+// „CP“ steht vorn, damit es auch in einer kurzen Liste auf dem Gerät zu sehen ist. Beim nächsten Mal CP2, CP3. Bis 0.1.6 stand es hinten
+const cpName=n=>{let m=n.match(/^CP(\d*) (.+)$/);if(m)return[m[2],+m[1]||1];m=n.match(/^(.+?) CP(?: (\d+))?$/);return m?[m[1],+m[2]||1]:[n,0]},neuerName=n=>{const[k,z]=cpName(n);return`CP${z?z+1:''} ${k}`.slice(0,90)},altName=n=>{const m=n.match(/^(.*?) CP(?: (\d+))?$/);return m?`${m[1]} CP ${(+m[2]||1)+1}`:n.slice(0,86)+' CP'};
 const ausSport=s=>!s?'':/gravel/i.test(s)?'gravel_cycling':/mountain|mtb/i.test(s)?'mountain_biking':/cycl|bike|road/i.test(s)?'cycling':/hik/i.test(s)?'hiking':/walk/i.test(s)?'walking':/run/i.test(s)?'running':'';
 function oeffne(text,datei,o={}){
   try{
@@ -1397,7 +1410,7 @@ window.gemerkt=j=>{
   // Früher übernommene Namen mit doppelter Kilometerangabe berichtigen, selbst geschriebene bleiben
   if(w&&w.basis===S.basis)for(const c of w.cps||[])if(Object.hasOwn(S.alt,c.name))c.name=S.alt[c.name];
   if(w&&!S.mit&&w.basis===S.basis&&wie(w)!==wie(S)){const v=foto(),mit=Array.isArray(j.strecke);
-    if(mit||!Object.keys(w.umwege||{}).length){[S.cps,S.finish,S.title,S.umwege]=[w.cps,w.finish,w.title,w.umwege||{}];if(mit){setzeStrecke(Core.measure(Core.aus(j.strecke)));S.wegNeu=false}alles();melde('Deine letzten Änderungen sind geladen.',()=>zurueck(v))}}
+    if(mit||!Object.keys(w.umwege||{}).length){[S.cps,S.finish,S.title,S.umwege]=[w.cps,w.finish,w.title===altName(S.name)?neuerName(S.name):w.title,w.umwege||{}];if(mit){setzeStrecke(Core.measure(Core.aus(j.strecke)));S.wegNeu=false}alles();melde('Deine letzten Änderungen sind geladen.',()=>zurueck(v))}}
   protStart(j.log);teilNach();setzeBelag(j.belag);INFO=j.info||{};WIND=j.wind||null;if(!j.alt)for(const k of MEHR=j.mehr||[])GEL.add(k.join('/'));if(j.punkte?.length){nimmPunkte(j.punkte,j.orte||[],j.faehren||[]);if(!j.alt&&j.faehren&&j.punkte.some(p=>p.i)){if(!BEL)holeBelag();return}}sammle();
 };
 let lauf=0;
@@ -1492,7 +1505,7 @@ const zeilen=()=>{const L=auswahl(routen()),v=ROUTEN.length-routen().length;
 // Rückfrage über der Seite. Knöpfe: [Text, Aktion]
 let FRAGE=null,FRV=null;
 function frage(titel,html,knoepfe){FRV=document.activeElement;FRAGE=knoepfe;const e=$('frage');e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="frt"><h2 id="frt">${titel}</h2>${html}${knoepfe.map(([t],i)=>`<button class="knopf${i?' rand':''}" data-tu="fr" data-i="${i}">${t}</button>`).join('')}</div>`;e.hidden=false;e.querySelector('.knopf:last-child').focus()}
-function frageZu(){$('frage').hidden=true;FRAGE=null;if(FRV?.isConnected)FRV.focus();FRV=null}
+function frageZu(){$('frage').hidden=true;FRAGE=null;NSCH=null;if(FRV?.isConnected)FRV.focus();FRV=null}
 $('frage').addEventListener('click',e=>{if(e.target===$('frage'))frageZu()});
 addEventListener('keydown',e=>{if(!FRAGE)return;if(e.key==='Escape')frageZu();else if(e.key==='Tab'){const K=[...$('frage').querySelectorAll('button')],i=K.indexOf(document.activeElement);e.preventDefault();K[(i+(e.shiftKey?-1:1)+K.length)%K.length].focus()}});
 // Löschen aus der App. COROS bietet dafür keinen Weg an, dort wird die Route nur hier ausgeblendet. OPT.rid: welche COROS-Route zu welcher Strecke gehört
@@ -1538,7 +1551,7 @@ let VER='',UPD={stand:''};
 window.update=o=>{UPD=o;if(!$('optionen').hidden){const m=$('optionen').querySelector('main'),y=m.scrollTop;if(document.activeElement?.tagName!=='INPUT')optionen();$('optionen').querySelector('main').scrollTop=y}else if(o.frisch&&$('meldung').hidden)melde(`Version ${o.version} ist geladen und gilt ab dem nächsten Start.`)};
 function versionHtml(){
   if(!VER)return'';const t={laedt:UPD.version?`Version ${UPD.version} wird geladen …`:'Eine neue Version wird geladen …',geladen:`<b>Version ${UPD.version} ist geladen.</b>${imWeb()?'':' Schließe die App und öffne sie neu.'}`,da:`<b>Version ${UPD.version} ist da.</b>`,aktuell:'Du hast die neueste Version.',fehler:`Die Suche nach Updates hat nicht geklappt. Dafür braucht das ${GERAET} Internet.`,sucht:'Suche nach Updates …'}[UPD.stand]||'';
-  return`<div class="block ver"><h2 class="mitlogo">${LOGO}<span>${NAME}<small>Version ${esc(VER)}</small></span></h2>${t?`<p role="status">${t}${UPD.neu&&/geladen|da/.test(UPD.stand)?' Neu: '+esc(UPD.neu):''}</p>`:''}${UPD.stand==='da'?'<button class="knopf" data-tu="updlade">Update laden</button>':imWeb()&&UPD.stand==='geladen'?'<button class="knopf" data-tu="neustart">Jetzt neu starten</button>':/laedt|sucht|geladen/.test(UPD.stand)?'':'<button class="knopf rand" data-tu="updsuche">Nach Updates suchen</button>'}${imWeb()?`${UPD.stand==='geladen'?'':'<p class="fein">Neue Versionen lädt die App beim Start von selbst.</p>'}</div>`:`</div><button class="opt autoupd" data-tu="auto" role="switch" aria-checked="${OPT.auto!==false}"><span><b>Automatisch aktualisieren</b><small>Prüft bei jedem Start auf GitHub.</small></span><i></i></button>`}`;
+  return`<div class="block ver"><h2 class="mitlogo">${LOGO}<span>${NAME}<small>Version ${esc(VER)}</small></span></h2>${t?`<p role="status">${t}${UPD.neu&&/geladen|da/.test(UPD.stand)?' Neu: '+esc(UPD.neu):''}</p>`:''}${UPD.stand==='da'?'<button class="knopf" data-tu="updlade">Update laden</button>':imWeb()&&UPD.stand==='geladen'?'<button class="knopf" data-tu="neustart">Jetzt neu starten</button>':/laedt|sucht|geladen/.test(UPD.stand)?'':'<button class="knopf rand" data-tu="updsuche">Nach Updates suchen</button>'}${NEUES.v===VER&&imWeb()?'<button class="knopf rand" data-tu="neues">Was ist neu?</button>':''}${imWeb()?`${UPD.stand==='geladen'?'':'<p class="fein">Neue Versionen lädt die App beim Start von selbst.</p>'}</div>`:`</div><button class="opt autoupd" data-tu="auto" role="switch" aria-checked="${OPT.auto!==false}"><span><b>Automatisch aktualisieren</b><small>Prüft bei jedem Start auf GitHub.</small></span><i></i></button>`}`;
 }
 // Web-App als Symbol ablegen. INST: Installation, die der Browser von sich aus anbietet (Android, PC)
 let INST=null;
@@ -1749,7 +1762,7 @@ function setzeFremdenUmweg(o,cp){
 // ---- Beim anderen: mit dir geteilt
 window.teilOffen=(text,link)=>{const m=metaAus(text);if(!m)return'';const r=TEILE[m.sid];if(r?.art==='von')return'von';TEILE[m.sid]={ops:[],...r,art:'mit',sid:m.sid,name:m.name,link,t:Date.now()};merkeTeile();return m.sid};
 function ladeMit(sid,m){
-  const r=TEILE[sid];S.mit={sid,basis:m.cps,rev:m.rev};S.id+='_'+sid;S.name=m.name;S.title=neuerName(m.name);S.cps=m.cps.map(c=>({...c}));r.km=Math.round(T()/100)/10;r.bekannt=m.bekannt.includes(OPT.pid);r.neuerStand=false;r.melde=m.melde;
+  const r=TEILE[sid];S.mit={sid,basis:m.cps,rev:m.rev};S.id+='_'+sid;S.name=m.name;S.title=neuerName(m.name);S.cps=m.cps.map(c=>({...c}));r.km=Math.round(T()/100)/10;r.bekannt=m.bekannt.includes(OPT.pid);r.grev=m.rev;r.neuerStand=false;r.melde=m.melde;
   // Hat der Besitzer entschieden, fällt weg, was er schon gesehen hat
   let L=opsGut(r.ops);if(r.gesendet&&(m.fertig[OPT.pid]||0)>=r.gesendet.t){L=L.filter(o=>!schonDabei(r.gesendet.ops,o));r.gesendet=null}
   if(L.length)wendeAn(neuFuerMich(L));S.wegNeu=false;r.ops=aenderungen();merkeTeile();
@@ -1783,7 +1796,9 @@ function ladeEigen(sid,m){const r=TEILE[sid];S.id+='_'+sid;S.name=m.name;S.title
 const teilOffenL=()=>{const r=eigenerTeil();return(r?.partner||[]).map((p,i)=>({p,i,n:partnerNeu(r,p).length})).filter(o=>o.n)};
 function teilHtml(){const L=teilOffenL();if(eigenerTeil()?.fremd)return'<div class="neuz"><button data-tu="eigneu">'+STIFT+'<span><b>Neuer Stand von deinem anderen Gerät</b><small>Antippen zum Laden. Was du hier zuletzt geändert hast, fällt dann weg.</small></span></button></div>';if(!L.length||still('p',L.map(o=>o.p.neu.t).join()))return'';return L.map(({p,i,n},k)=>`<div class="neuz"><button data-tu="teilzeig" data-i="${i}">${STIFT}<span><b>${esc(p.name)} hat etwas geändert</b><small>${n===1?'1 Änderung':n+' Änderungen'}, ${dbTag(p.neu.t)}</small></span></button>${k?'':zuX('p','Hinweis auf Änderungen')}</div>`).join('')}
 function nimmRueck(r,j){
-  if(!j||j.v!==1||j.sid!==r.sid||!istId(j.pid)||!zahlOk(j.t))return false;r.partner=r.partner||[];let p=r.partner.find(x=>x.pid===j.pid);if(!p){if(r.partner.length>=30)return false;r.partner.push(p={pid:j.pid,t:0})}p.name=kurzT(j.name,30)||'Jemand';const ml=adrGut(j.melde);if(ml.length)p.melde=ml;const k=j.kanal;if(k&&typeof k==='string'&&k.length<400)p.kanal=k;if(j.t>(p.neu?.t||0)&&j.t<Date.now()+864e5)p.neu={t:j.t,ops:opsGut(j.ops)};return p;
+  if(!j||j.v!==1||j.sid!==r.sid||!istId(j.pid)||!zahlOk(j.t))return false;r.partner=r.partner||[];let p=r.partner.find(x=>x.pid===j.pid);if(!p){if(r.partner.length>=30)return false;r.partner.push(p={pid:j.pid,t:0})}p.name=kurzT(j.name,30)||'Jemand';const ml=adrGut(j.melde);if(ml.length)p.melde=ml;const k=j.kanal;if(k&&typeof k==='string'&&k.length<400)p.kanal=k;
+  // Große Änderungen passen in keine Meldung und keinen Link: Dann kommt nur der Verweis, und die Datei wird gleich nachgeladen
+  if(k&&Array.isArray(j.ops)&&!j.ops.length)return p;if(j.t>(p.neu?.t||0)&&j.t<Date.now()+864e5)p.neu={t:j.t,ops:opsGut(j.ops)};return p;
 }
 // Kam ein Link mit Änderungen zurück: '' heißt, die Tour wurde nicht von hier geteilt
 window.teilRueck=j=>{const r=TEILE[j?.sid];if(r?.art!=='von')return'';const p=nimmRueck(r,j);if(!p)return'';r.zeig=p.pid;merkeTeile();return r.sid};
@@ -1817,8 +1832,28 @@ function teilPruefe(gleich){
   if(!imWeb()||navigator.onLine===false||document.hidden||!gleich&&Date.now()-TEILT<30000)return;TEILT=Date.now();const L=[];for(const r of Object.values(TEILE)){if(r.art==='von')for(const p of r.partner||[])if(p.kanal)L.push({sid:r.sid,pid:p.pid,ort:p.kanal});if(r.art==='mit'&&S?.mit?.sid===r.sid)L.push({sid:r.sid,ort:r.link})}
   if(L.length)post.push({art:'teil',tu:'pruefe',L:L.slice(0,30)});
 }
-window.teilNeu=o=>{const r=TEILE[o.sid];if(!r)return;let neu=false;if(o.pid){let j;try{j=JSON.parse(o.text)}catch(e){return}if(j.pid!==o.pid)return;const v=r.partner?.find(p=>p.pid===o.pid)?.neu?.t;delete j.kanal;const p=nimmRueck(r,j);neu=p&&p.neu?.t!==v}else if(S?.mit?.sid===o.sid){const m=metaAus(o.text);if(m)r.melde=m.melde;if(m&&m.rev>S.mit.rev){r.neuerStand=true;neu=true}}
+window.teilNeu=o=>{const r=TEILE[o.sid];if(!r)return;let neu=false;if(o.pid){let j;try{j=JSON.parse(o.text)}catch(e){return}if(j.pid!==o.pid)return;const v=r.partner?.find(p=>p.pid===o.pid)?.neu?.t;delete j.kanal;const p=nimmRueck(r,j);neu=p&&p.neu?.t!==v}else if(S?.mit?.sid===o.sid){const m=metaAus(o.text);if(m)r.melde=m.melde;if(m&&m.rev>S.mit.rev){r.neuerStand=true;neu=true}}else if(r.art==='mit'){const m=metaAus(o.text);if(m){r.melde=m.melde;if(!r.grev)r.grev=m.rev;else if(m.rev>r.grev&&!r.neuerStand){r.neuerStand=true;neu=true}}}
   if(!neu)return;merkeTeile();if(S&&A.art==='tour'&&document.activeElement?.tagName!=='INPUT')blatt();if(!$('start').hidden&&$('bereiche'))zeigeBereiche()};
+// ---- Aktualisieren: auf jeder Seite nach unten ziehen, in der Tour an der Leiste mit den Punkten. Ein Kreis kommt mit dem Finger, dreht sich beim Nachsehen und verschwindet wieder
+// Sieht nach zurückgegebenen Änderungen, neuen Ständen geteilter Touren, eigenen Geräten, Routen in COROS, Updates und Wetter
+let FRISCH=null;
+function frische(){
+  if(FRISCH)return FRISCH;const L=[];TEILT=Date.now();for(const r of Object.values(TEILE)){if(r.art==='von')for(const p of r.partner||[])if(p.kanal)L.push({sid:r.sid,pid:p.pid,ort:p.kanal});if(r.art==='mit'&&r.link)L.push({sid:r.sid,ort:r.link})}
+  const W=[];if(imWeb()&&navigator.onLine!==false)W.push(new Promise(ok=>{window.frisch=ok;post.push({art:'frisch',L:L.slice(0,60),coros:KST.an&&!KST.laedt})}));
+  if(S&&brauchtWetter()&&!WL&&navigator.onLine!==false&&(!WIND||Date.now()-WIND.t>6e5)){WF='';W.push(Promise.resolve(holeWind()).catch(()=>{}))}
+  return FRISCH=Promise.all([new Promise(ok=>setTimeout(ok,800)),Promise.race([Promise.all(W),new Promise(ok=>setTimeout(ok,12000))])]).finally(()=>{FRISCH=null});
+}
+{const z=$('zieher'),bogen=z.querySelector('path'),SOLL=58;let t=null,seite=null;
+  const lage2=(y,dreh)=>{z.style.translate=`-50% ${y}px`;z.style.rotate=dreh+'deg';z.style.opacity=Math.min(1,y/26);bogen.style.strokeDashoffset=60*(1-.82*Math.min(1,y/SOLL))},weich=an=>{z.classList.toggle('weich',an);seite?.classList.toggle('weich',an)},schiebe=y=>{if(seite)seite.style.translate=y?`0 ${y}px`:''};
+  const zurueck2=()=>{weich(true);z.style.translate='-50% 0px';z.style.opacity=0;schiebe(0);const s=seite;setTimeout(()=>{if(t?.an||FRISCH)return;z.hidden=true;z.classList.remove('weich','dreht','da');s?.classList.remove('weich')},280)};
+  document.addEventListener('touchstart',e=>{t=null;if(e.touches.length!==1||FRISCH||!z.hidden||!$('frage').hidden)return;const x=e.target,p=x.closest?.('.seite'),m=p?.querySelector('main');if(p?!m||m.scrollTop>0||x.closest('.schritt,.profil,input,select'):!x.closest?.('#leiste')||!S)return;const q=e.touches[0];t={x:q.clientX,y:q.clientY,an:false,m:p?m:null,oben:(p?p.querySelector('header'):$('leiste')).getBoundingClientRect()}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!t)return;const q=e.touches[0],dx=q.clientX-t.x,dy=q.clientY-t.y;if(e.touches.length>1&&!t.an){t=null;return}
+    if(!t.an){if(dy<=0||Math.abs(dx)>dy||t.m&&t.m.scrollTop>0){if(Math.hypot(dx,dy)>5)t=null;return}if(e.cancelable)e.preventDefault();if(dy<8)return;t.an=true;seite=t.m;z.hidden=false;z.classList.remove('dreht','da');weich(false);z.style.left=t.oben.left+t.oben.width/2+'px';z.style.top=t.oben.bottom-44+'px';z.style.clipPath=''}
+    if(e.cancelable)e.preventDefault();const y=t.zug=Math.max(0,(dy-8)*.52),g=y<SOLL?y:SOLL+(y-SOLL)*.25;lage2(g,g*3.200);schiebe(g*.9);const reif=y>=SOLL;if(reif!==z.classList.contains('reif'))z.classList.toggle('reif',reif)},{passive:false});
+  const los=ab=>{const g=t;t=null;if(!g?.an)return;const reif=z.classList.contains('reif');z.classList.remove('reif');if(ab||!reif){zurueck2();return}
+    weich(true);z.style.translate=`-50% ${SOLL-4}px`;schiebe(SOLL-6);z.classList.add('dreht');frische().catch(()=>{}).then(()=>{z.classList.remove('dreht');z.classList.add('da');seite=document.contains(seite)?seite:null;setTimeout(zurueck2,420)})};
+  document.addEventListener('touchend',()=>los(false));document.addEventListener('touchcancel',()=>los(true));
+}
 setInterval(()=>teilPruefe(),90000);document.addEventListener('visibilitychange',()=>teilPruefe());
 const teilNach=()=>{if(!imWeb()||!S)return;const r=eigenerTeil();if(r){if(DB.an&&r.pfad)dbPost('stimmt',{sid:r.sid,pfad:r.pfad});teilPlan();if(r.zeig){const i=(r.partner||[]).findIndex(p=>p.pid===r.zeig);r.zeig='';merkeTeile();if(i>=0)zeigeRueck(i)}}teilPruefe(true);if(A.art==='tour'&&(r||S.mit))blatt()};
 function teilListe(){
@@ -1847,7 +1882,7 @@ const ohneTouren=()=>{if(OPT.rad==='touren')OPT.rad='mtb';OPT.raeder=OPT.raeder.
   const H={oben:'mittel-hoch',brems:'mittel-mittel',unten:'mittel-tief',aero:'mittel-mittel'},neu=g=>H[g]||g;OPT.raeder=OPT.raeder.map(r=>r.a!=='mtb'||!(r.g in H)&&!Object.keys(r.cw||{}).some(k=>k in H)?r:{...r,...(r.g?{g:neu(r.g)}:{}),...(r.cw?{cw:Object.fromEntries(Object.entries(r.cw).map(([k,v])=>[neu(k),v]))}:{})})};
 // Bis 0.1.0 galt das Gepäck für alle Räder: Jedes Rad bekommt eine eigene Kopie davon
 const gepaeckJeRad=()=>{for(const r of OPT.raeder)if(!Array.isArray(r.gep))r.gep=(OPT.gep||[]).map(g=>({...g}))};gepaeckJeRad();
-window.beginne=j=>{Object.assign(MELD,j.meldung||{});MELD.L=adrGut(MELD.L);Object.assign(DB,j.dropbox||{});if(j.teile)TEILE=j.teile;VER=j.version||'';Object.assign(OPT,j.opt||{});ohneTouren();gepaeckJeRad();KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart()};
+window.beginne=j=>{Object.assign(MELD,j.meldung||{});MELD.L=adrGut(MELD.L);Object.assign(DB,j.dropbox||{});if(j.teile)TEILE=j.teile;VER=j.version||'';Object.assign(OPT,j.opt||{});ohneTouren();gepaeckJeRad();KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart();neuesPruefe(j)};
 window.coros=j=>{
   if('an'in j)KST.an=j.an;if(j.safari!=null)KST.safari=j.safari;KST.weg2=j.weg2||'';KST.adresse=!!j.adresse;
   if('verbunden'in j){KST.wartet=false;KST.fehler=j.fehler||'';VON=j.von||VON;if(!j.verbunden){if(VON==='senden')A={art:'senden'};zeigeOptionen(VON)}else if(VON==='senden'&&S){$('start').hidden=$('optionen').hidden=true;A={art:'senden'};alles()}else if(VON==='start'||!S)zeigeStart();else zeigeOptionen(VON);return}
@@ -1988,6 +2023,65 @@ const dingL=k=>k==='gep'?meinRad().gep:OPT.raeder;
 const dinge=(k,titel,wort)=>`<h3>${titel}</h3>${dingL(k).map((o,i)=>{const an=k==='gep'?o.an:i===OPT.rnr;return`<div class="ding"><button class="wahl ${k}" data-tu="ding" data-k="${k}" data-i="${i}" role="${k==='gep'?'checkbox':'radio'}" aria-checked="${an}" aria-label="${esc(o.n)}"></button><input data-ding="${k}" data-i="${i}" data-f="n" value="${esc(o.n)}" maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="Name">${k==='raeder'?`<select data-ding="raeder" data-i="${i}" data-f="a" aria-label="Art">${ARTEN.map(([a,t])=>`<option value="${a}" ${a===o.a?'selected':''}>${t}</option>`).join('')}</select>`:''}<input class="kg" data-ding="${k}" data-i="${i}" data-f="kg" inputmode="decimal" enterkeyhint="done" value="${kgT(o.kg)}" aria-label="Kilogramm">kg<button class="zu" data-tu="dingweg" data-k="${k}" data-i="${i}" aria-label="${esc(o.n)} löschen" ${k==='raeder'&&OPT.raeder.length<2?'disabled':''}>${KREUZ(15)}</button></div>${k==='raeder'&&an?`<div class="griffe" id="griffe">${griffe()}</div><div class="amrad">${dinge('gep','Gepäck an diesem Rad','Gepäck')}</div>`:''}`}).join('')}<button class="plus" data-tu="dingneu" data-k="${k}">+ ${wort} hinzufügen</button>`;
 // Ersatz, falls der Weg zurück von COROS nicht klappt: Die Adresse der letzten Seite enthält alles für den Abschluss
 const weg2Html=()=>`<div class="weg2">${KST.weg2?`<p>COROS leitet nicht von selbst hierher zurück. In drei Schritten klappt es trotzdem.</p><p><b>1.</b> Öffne COROS und melde dich an.</p><a class="knopf rand" href="${esc(KST.weg2)}" target="_blank" rel="noopener">COROS öffnen</a><p><b>2.</b> Danach meldet der Browser, dass er die Seite nicht findet. Das ist richtig so. Kopiere die ganze Adresse, sie beginnt mit 127.0.0.1.</p><p><b>3.</b> Füge sie hier ein.</p>`:'<p>Bist du nach der Anmeldung nicht hierher zurückgekommen? Dann kopiere die Adresse der Seite, auf der du gelandet bist, und füge sie hier ein.</p>'}<input id="w2" placeholder="Adresse einfügen" aria-label="Adresse nach der Anmeldung" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="knopf" data-tu="w2fertig">Anmeldung abschließen</button>${KST.weg2?'':'<button class="knopf rand" data-tu="safari">Anderen Weg nehmen</button>'}</div>`;
+// ---------------------------------------------------------------- Nach einem Update: kurz durch die Neuerungen führen
+// Je Schritt: Bild, Überschrift, Text und, falls nötig, für wen er gilt
+const nHand=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="13" fill="none" stroke="#1a1108" stroke-width="1.800" opacity=".45"/><path d="M-6 0a6 6 0 0 1 12 0v13l9 3c4 1.500 6 4 5 8l-2.500 12H-4L-14 21c-2-3 1-6 4-4l4 3Z" fill="#fff" stroke="#1a1108" stroke-width="2.200" stroke-linejoin="round"/></g>`,nPfeil=d=>`<path d="${d}" fill="none" stroke="#1a1108" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>`,nTel=(x,i)=>`<g transform="translate(${x} 14)"><rect width="98" height="170" rx="15" fill="#fff" stroke="#1a1108" stroke-width="3"/><rect x="37" y="7" width="24" height="4" rx="2" fill="#1a1108"/>${i}</g>`;
+const NEUES={v:'0.1.7',S:[
+  [`${nTel(116,'<rect x="9" y="18" width="80" height="20" rx="4" fill="#ff7a00"/><path d="M49 46a8 8 0 1 1-8 8" fill="none" stroke="#ff7a00" stroke-width="3.500" stroke-linecap="round"/><rect x="9" y="72" width="80" height="16" rx="4" fill="#eee"/><rect x="9" y="94" width="80" height="16" rx="4" fill="#eee"/>')}${nPfeil('M238 34V84M232 77L238 84L244 77')}${nHand(238,102)}`,'Zieh nach unten zum Aktualisieren','Auf jeder Seite. Die App holt dann neue Routen, Änderungen an geteilten Touren und das Wetter.'],
+  ['<text x="24" y="38" font-size="13">Bisher</text><rect x="20" y="46" width="290" height="30" rx="8" fill="#fff" opacity=".65"/><text x="34" y="66" font-size="15" fill="#6d655a">Heiderunde CP</text><text x="24" y="98" font-size="13" font-weight="700">Jetzt</text><rect x="20" y="106" width="290" height="32" rx="8" fill="#fff" stroke="#1a1108" stroke-width="2"/><rect x="29" y="112" width="28" height="20" rx="5" fill="#ff7a00"/><text x="43" y="127.500" font-size="15" font-weight="750" text-anchor="middle">CP</text><text x="63" y="127.500" font-size="15" font-weight="600">Heiderunde</text>','CP steht vorn im Namen','So findest du deine Routen in COROS auch dann, wenn der Name gekürzt wird.'],
+  [`${nTel(36,'<rect x="22" y="30" width="66" height="34" rx="9" fill="#cde2b6"/><path d="M32 42h46M32 52h28" stroke="#1a1108" stroke-width="3" stroke-linecap="round"/>')}${nPfeil('M150 74H184M177 68L184 74L177 80')}${nTel(200,'<rect x="6" y="18" width="86" height="34" rx="9" fill="#ff7a00" stroke="#1a1108" stroke-width="2"/><path d="M16 30h46M16 40h60" stroke="#1a1108" stroke-width="3" stroke-linecap="round"/><rect x="9" y="62" width="80" height="60" rx="5" fill="#f4f0e4"/><path d="M16 112q8-34 26-26t38-18" fill="none" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/>')}`,'Links aus WhatsApp in der App öffnen','Safari schickt den Link als Meldung an deine App. Das richtest du einmal ein: Optionen, Allgemein.',()=>linkKann()],
+  ['<g transform="rotate(-6 120 80)"><rect x="76" y="18" width="84" height="118" rx="5" fill="#ff7a00" stroke="#1a1108" stroke-width="2.500"/><text x="118" y="42" font-size="14" font-weight="750" text-anchor="middle">Handbuch</text><rect x="94" y="54" width="48" height="80" rx="6" fill="#fff" stroke="#1a1108" stroke-width="2"/><path d="M100 108q8-30 20-22t16-20" fill="none" stroke="#ff7a00" stroke-width="4" stroke-linecap="round"/></g><g transform="rotate(5 210 80)"><rect x="172" y="22" width="80" height="112" rx="5" fill="#fff" stroke="#1a1108" stroke-width="2.500"/><rect x="172" y="22" width="80" height="20" fill="#ff7a00" stroke="#1a1108" stroke-width="2.500"/><path d="M182 56h60M182 66h50M182 76h56M182 116h60M182 124h40" stroke="#b9ae9f" stroke-width="3" stroke-linecap="round"/><rect x="182" y="84" width="60" height="24" rx="4" fill="#cde2b6"/></g>','Es gibt ein Handbuch','Alle Funktionen mit Bildern, als PDF. Du findest es unter Optionen, Allgemein.']]};
+let NSCH=null;const nSchritte=()=>NEUES.S.filter(s=>!s[3]||s[3]()),nrV=v=>String(v||'0').split('.').reduce((s,n)=>s*1000+(+n||0),0);
+// Nur einmal, nur nach einem Update und nur, wenn gerade nichts anderes aufgeht. Wer neu anfängt, sieht sie nicht
+function neuesPruefe(j){
+  if(!imWeb()||!VER)return;const alt=j.opt&&Object.keys(j.opt).length>0,gesehen=nrV(OPT.neuV);if(gesehen>=nrV(VER))return;
+  if(!alt||NEUES.v!==VER){OPT.neuV=VER;return}if(j.datei||j.still||S)return;
+  OPT.neuV=VER;sichere();neuesAuf();
+}
+function neuesAuf(){if(FRAGE)frageZu();FRV=document.activeElement;FRAGE=[];neuesZeig(0)}
+function neuesZeig(i){
+  const L=nSchritte(),[b,h,t]=L[NSCH=i],ende=i===L.length-1,e=$('frage');
+  e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="frt" class="nw"><small>Neu in Version ${esc(NEUES.v)}</small><div class="nwb"><svg viewBox="0 0 330 150" aria-hidden="true"><rect width="330" height="150" fill="#f4f0e4"/>${b}</svg><h2 id="frt">${h}</h2><p>${t}</p></div><div class="nwp" role="img" aria-label="Schritt ${i+1} von ${L.length}">${L.map((_,k)=>`<i${k===i?' class="an"':''}></i>`).join('')}</div><div class="reihe">${ende?'<button class="knopf rand halb" data-tu="nwhb">Handbuch zeigen</button><button class="knopf halb" data-tu="nwzu">Fertig</button>':'<button class="knopf rand halb" data-tu="nwzu">Überspringen</button><button class="knopf halb" data-tu="nwweiter">Weiter</button>'}</div></div>`;e.hidden=false;e.querySelector('.knopf:last-child').focus({preventScroll:true});
+}
+const nwGeh=d=>{const i=NSCH+d;if(i>=0&&i<nSchritte().length)neuesZeig(i)};let NWX=null;
+$('frage').addEventListener('touchstart',e=>{NWX=NSCH!==null&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+$('frage').addEventListener('touchend',e=>{if(!NWX||NSCH===null)return;const t=e.changedTouches[0],x=t.clientX-NWX[0],y=t.clientY-NWX[1];NWX=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y))nwGeh(x<0?1:-1)});
+addEventListener('keydown',e=>{if(NSCH!==null&&/^Arrow(Left|Right)$/.test(e.key))nwGeh(e.key==='ArrowRight'?1:-1)});
+
+// ---------------------------------------------------------------- Links aus WhatsApp: iPhone und iPad öffnen sie immer im Browser. Safari kennt nach dem Einrichten die Adresse
+// der abgelegten App und schickt ihr den Link als verschlüsselte Meldung. Antippen öffnet die Tour in der App
+let inSafari=u=>{location.href='x-safari-'+u},APPL=false;
+const linkKann=()=>/^iP/.test(GERAET)&&alsApp()&&meldeKann()==='ja',eigAdr=()=>MELD.an&&MELD.L[0]||null,linkDa=()=>!!OPT.link&&eigAdr()?.e.slice(-24)===OPT.link;
+const linkWeg=()=>location.origin+location.pathname+'#app='+btoa(JSON.stringify(eigAdr())).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function linkHtml(){
+  if(imWeb()&&APPL&&!alsApp())return'<div class="block" id="links"><h2>Links aus WhatsApp und Mail <em class="an">eingerichtet</em></h2><p>Dieser Browser schickt Links zu Touren an deine App.</p><button class="knopf rand" data-tu="linkaus">Nicht mehr schicken</button></div>';
+  if(!linkKann())return'';
+  return`<div class="block" id="links"><h2>Links aus WhatsApp und Mail${linkDa()?' <em class="an">eingerichtet</em>':''}</h2><p>${linkDa()?'Safari schickt Links zu Touren an diese App. Tippe dann auf die Meldung.':'Safari schickt Links zu Touren an diese App. Dafür richtest du es einmal ein.'}</p>${MELD.an?`<button class="knopf${linkDa()?' rand':''}" data-tu="linkan">${linkDa()?'Neu einrichten':'In Safari einrichten'}</button>`:'<p class="fein">Schalte dafür zuerst die Benachrichtigungen ein.</p>'}</div>`;
+}
+window.neuesWeg=()=>{if(NSCH!==null)frageZu()};
+window.appLink=an=>{APPL=an;optRuhig()};
+window.gekoppelt=()=>{const a=eigAdr();if(!a)return;OPT.link=a.e.slice(-24);sichere();optRuhig();melde('Eingerichtet. Links zu Touren kommen jetzt als Meldung hierher.')};
+// In Safari: erst fragen, denn diesen Link könnte auch jemand anderes geschickt haben
+window.koppelFrage=t=>{
+  let a=null;try{a=adrGut([JSON.parse(atob(t.replace(/-/g,'+').replace(/_/g,'/')))])[0]}catch(e){}
+  if(!a)return melde('Dieser Link ist unvollständig. Tippe in der App noch einmal auf „In Safari einrichten“.');
+  frage('Links an deine App schicken?','<p>Links zu Touren gehen dann als Meldung an GPX-Finish auf deinem Home-Bildschirm.</p><p>Bestätige nur, wenn du gerade selbst in der App auf „In Safari einrichten“ getippt hast.</p>',[['Einschalten',()=>{frageZu();post.push({art:'melden',tu:'koppeln',adr:a})}],['Abbrechen',frageZu]]);
+};
+window.geschickt=o=>{
+  let e=$('geschickt');if(!o){e?.remove();return}if(!e){e=document.createElement('section');e.id='geschickt';document.body.append(e)}
+  e.innerHTML=`<img src="logo/app-192.png" width="96" height="96" alt=""><h1 role="status">${o.laeuft?'Geht an deine App …':'An deine App geschickt'}</h1>${o.laeuft?'':'<p>Tippe oben auf die Meldung. Dann öffnet sich die Tour in GPX-Finish.</p><button class="plus" data-tu="linkhier">Lieber hier im Browser öffnen</button>'}`;
+};
+Object.assign(tu,{neues:()=>neuesAuf(),nwzu:()=>frageZu(),nwweiter:()=>nwGeh(1),nwhb:()=>{frageZu();tu.hbzeig()},
+  linkaus:()=>post.push({art:'melden',tu:'entkoppeln'}),linkhier:()=>{window.geschickt(null);post.push({art:'linkhier'})},
+  linkan:()=>{if(!eigAdr())return;const u=linkWeg();inSafari(u);setTimeout(()=>{if(!document.hidden&&!linkDa())frage('Safari ist nicht aufgegangen?','<p>Kopiere die Adresse und füge sie in Safari oben ein.</p>',[['Adresse kopieren',()=>{navigator.clipboard?.writeText(u).then(()=>melde('Die Adresse ist kopiert.'),()=>melde('Kopieren ist hier gesperrt.'));frageZu()}],['Schließen',frageZu]])},4000)}});
+// Das Handbuch liegt als PDF neben der App. Aus der abgelegten App öffnet es Safari, denn dort gäbe es sonst keinen Weg zurück
+let HBD=null,HBL=false;const hbLink=()=>new URL('Handbuch.pdf?v='+VER,location.origin+location.pathname).href;
+const handbuchHtml=()=>imWeb()?`<div class="block" id="handbuch"><h2>Handbuch</h2><p>Alle Funktionen mit Bildern, als PDF.</p><div class="reihe"><button class="knopf halb" data-tu="hbzeig">Anzeigen</button><button class="knopf rand halb" data-tu="hblade" ${HBL?'disabled':''}>${HBL?'Wird geladen …':'Herunterladen'}</button></div></div>`:'';
+async function hbLaden(){
+  if(HBL)return;if(!HBD){HBL=true;optRuhig();try{const r=await fetch(hbLink());if(!r.ok)throw 0;HBD=new File([await r.blob()],'GPX-Finish Handbuch.pdf',{type:'application/pdf'})}catch(e){melde('Das Handbuch ließ sich nicht laden. Dafür brauchst du Internet.')}HBL=false;optRuhig();if(!HBD)return}
+  if(GERAET!=='Gerät'&&navigator.canShare?.({files:[HBD]}))try{await navigator.share({files:[HBD]});return}catch(e){if(e.name!=='AbortError')melde('Das Handbuch ist geladen. Tippe noch einmal auf „Herunterladen“.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(HBD);a.download=HBD.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);melde('Das Handbuch liegt jetzt bei deinen Downloads.');
+}
 // Punkte, die auf der Karte fehlen sollen, merkt sich die App für alle Touren
 function ausLesen(){AUS.clear();for(const k of Array.isArray(OPT.aus)?OPT.aus:['m'])if(WORT[k])AUS.add(k)}
 const poiHtml=()=>`<div class="block pois"><h2>Punkte auf der Karte</h2><p>Was du hier ausschaltest, bleibt auch bei neuen Touren aus.</p><div>${Object.keys(WORT).map(k=>`<button data-art="${k}" aria-pressed="${!AUS.has(k)}">${svg(k,24)}<span>${WORT[k]}</span></button>`).join('')}</div></div>`;
@@ -1997,7 +2091,7 @@ function optionen(){
     `<p>Du meldest dich auf der Seite von COROS an, dein Passwort bekommt die App nicht. Sie merkt sich nur den Zugangsschlüssel von COROS, ${imWeb()?'im Speicher der Web-App':'verschlüsselt im Schlüsselbund dieses iPhones'}.</p>${KST.adresse?'<button class="knopf" data-tu="adresse">Adresse kopieren</button>':''}<button class="knopf" data-tu="verbinden" ${KST.wartet?'disabled':''}>${KST.wartet?'Anmeldung wird geöffnet …':'Mit COROS verbinden'}</button>${!KST.safari||KST.wartet?'':imWeb()?weg2Html():'<button class="knopf rand" data-tu="safari">Anmeldung in Safari öffnen</button>'}`}<p class="fein">COROS gibt den Zugang nur für alle Daten auf einmal frei. Diese App nutzt davon zwei Dinge: deine Routen laden und neue Routen anlegen.</p></div>`;
   ausLesen();const neuV=/^(da|geladen)$/.test(UPD.stand)&&UPD.version,T={karte:()=>`${poiHtml()}${offlineHtml()}<div class="opt"><span><b>Umwege suchen für</b><small>Gilt für neue Punkte neben der Strecke.</small></span></div><div class="drei" role="group" aria-label="Umwege suchen für">${[['rennrad','Rennrad'],['gravel','Gravel'],['mtb','MTB']].map(([k,t])=>`<button data-tu="rad" data-k="${k}" aria-pressed="${k===rad}">${t}</button>`).join('')}</div>`,rad:()=>`<div class="opt"><span><b>Fahrzeiten</b><small>Werte für die Seite „Zeiten“. Tippe links an, was du fährst und mitnimmst.</small></span><strong id="summe">${kgT(gewicht())} kg</strong></div>
 <button class="opt" data-tu="wind" role="switch" aria-checked="${OPT.wind}"><span><b>Wind einrechnen</b><small>Holt auf der Seite „Zeiten“ die aktuelle Vorhersage für deinen Start.</small></span><i></i></button><div class="werte">${[['watt','Leistung','Watt'],['fahrer','Gewicht Fahrer','kg'],['pause','Pause je Checkpoint','min']].map(([k,t,z])=>`<label>${t}<span><input data-opt="${k}" inputmode="numeric" enterkeyhint="done" value="${OPT[k]}">${z}</span></label>`).join('')}${dinge('raeder','Räder','Rad')}</div>`,
-    allg:()=>`${meldeHtml()}${konto}${dbHtml()}${sichHtml()}<h2 class="gruppe">Grundeinstellungen</h2><button class="opt" data-tu="km" role="switch" aria-checked="${OPT.km}"><span><b>Kilometer im Namen</b><small>Auf dem DURA: ${esc(bsp)}</small></span><i></i></button>${versionHtml()}${symbolHtml()}<p class="fein">Updates kommen von GitHub (Hansi478/GPX-Finish). Karte und Punkte kommen aus OpenStreetMap über OpenMapTiles und OpenFreeMap, Öffnungszeiten aus OpenStreetMap über Nominatim und Overpass. Umwege sucht das ${GERAET} selbst. Nur die Höhen dazu kommen von BRouter, dorthin gehen die Koordinaten des Umwegs. BRouter hilft auch, wenn das ${GERAET} keinen Weg findet.</p>`};
+    allg:()=>`${meldeHtml()}${linkHtml()}${konto}${dbHtml()}${sichHtml()}<h2 class="gruppe">Grundeinstellungen</h2><button class="opt" data-tu="km" role="switch" aria-checked="${OPT.km}"><span><b>Kilometer im Namen</b><small>Auf dem DURA: ${esc(bsp)}</small></span><i></i></button>${handbuchHtml()}${versionHtml()}${symbolHtml()}<p class="fein">Updates kommen von GitHub (Hansi478/GPX-Finish). Karte und Punkte kommen aus OpenStreetMap über OpenMapTiles und OpenFreeMap, Öffnungszeiten aus OpenStreetMap über Nominatim und Overpass. Umwege sucht das ${GERAET} selbst. Nur die Höhen dazu kommen von BRouter, dorthin gehen die Koordinaten des Umwegs. BRouter hilft auch, wenn das ${GERAET} keinen Weg findet.</p>`};
   e.innerHTML=`<header class="mitreiter"><h1>Optionen${VER?`<small>Version ${esc(VER)}${neuV?`, ${esc(neuV)} ist da`:''}</small>`:''}</h1><button data-tu="optzu">Fertig</button><div class="reiter" role="tablist" aria-label="Bereiche der Optionen">${REITER.map(([k,t])=>`<button role="tab" id="rt-${k}" data-tu="reiter" data-k="${k}" aria-selected="${k===RT}" aria-controls="optseite">${t}${k==='allg'&&neuV?'<i aria-hidden="true"></i>':''}</button>`).join('')}</div></header><main id="optseite" role="tabpanel" aria-labelledby="rt-${RT}">${T[RT]()}</main>`;if(yalt)e.querySelector('main').scrollTop=yalt;
 }
 
@@ -2031,11 +2125,11 @@ document.fonts?.ready.then(()=>{if(S){ordne();neuMalen()}});if(!huelle())setTime
 // Browser-Teil der Web-App: Speicher, Offline-Karten, COROS, Zwischenablage und Updates.
 // Die Seite schickt dieselben Mitteilungen wie an Scriptable (siehe huelle.js), hier werden sie im Browser erledigt.
 (() => {
-const VERSION = "0.1.6", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
+const VERSION = "0.1.7", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
-const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|meldung|eingang|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
+const FEST = /^(optionen|konto|anmeldung|offline|dropbox|dbxanmeldung|teile|meldung|eingang|applink|tour_.*)$/; // feste Einträge in daten, alles andere sind Strecken
 const FAECHER = ["daten", "kacheln", "strecken"], RAM = {};
 let db = null;
 const auf = () => db || (db = new Promise((gut, schlecht) => {
@@ -2404,6 +2498,23 @@ async function holeGeteiltes(ort) {
   if (r.code !== 200) throw Error("Diese Tour wird nicht mehr geteilt.");
   return r.text;
 }
+// Auf iPhone und iPad gehen Links aus anderen Apps immer im Browser auf. Ist die abgelegte App eingerichtet, bekommt sie den Link als Meldung
+const LINK = /^#(tour|zurueck)=[^\s"'<>]+$/, symbol = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
+let linkh = "";
+async function anApp(h) {
+  if (!BOTE || symbol() || !/iPhone|iPad/.test(geraet()) || !LINK.test(h)) return false;
+  const a = (await lies("applink")).adr; if (!a) return false;
+  const was = { v: 1, art: "link", sid: "link", h };
+  try { if (/^#tour=/.test(h)) was.tour = decodeURIComponent(h.slice(6).split("&")[0].split("/").pop()).replace(/\.gpx$/i, "").slice(0, 60); else { const j = await packAus(h.slice(9)); was.name = String(j.name || "").slice(0, 30); was.von = String(j.sid || ""); } } catch (e) {}
+  if (tenc(JSON.stringify(was)).length > 3900) return false;
+  history.replaceState(history.state, "", HIER); window.geschickt({ laeuft: true });
+  let c = [0]; try { c = await schicke((await baue([a], was)).P); } catch (e) {}
+  if (c[0] >= 200 && c[0] < 300) { linkh = h; window.geschickt({}); return true; }
+  window.geschickt(null);
+  if (c[0] === 404 || c[0] === 410) { await merke("applink", { adr: null }); window.appLink(false); setTimeout(() => window.meldung({ text: "Die Verbindung zu deiner App gilt nicht mehr. Richte sie dort in den Optionen neu ein." }), 1500); }
+  return false;
+}
+const linkOffen = h => geteilteTour(h).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e));
 async function geteilteTour(h) {
   history.replaceState(history.state, "", HIER);
   if (/^#zurueck=/.test(h)) return rueckLink(h.slice(9));
@@ -2428,12 +2539,12 @@ async function oeffneEigene(sid) {
   if (!r.text) throw Error("Diese Tour liegt nicht mehr auf diesem Gerät. Öffne sie über COROS oder die GPX-Datei.");
   route = r; oeffne();
 }
+const packAus = async t => { const b = aus64url(t); return JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text()); };
 // Änderungen, die jemand als Link zurückschickt
 async function rueckLink(t) {
   let j;
   try {
-    const b = Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    j = JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text());
+    j = await packAus(t);
   } catch (e) { throw Error("Dieser Link ist unvollständig. Bitte um einen neuen."); }
   const sid = window.teilRueck(j);
   if (!sid) throw Error("Diese Änderungen gehören zu einer Tour, die hier nicht geteilt wurde. Kopiere den Link, öffne GPX-Finish so wie beim Teilen und tippe auf „Zwischenablage“.");
@@ -2617,18 +2728,22 @@ async function melden(o) {
       const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (s) await s.unsubscribe();
       const m = await lies("meldung"); await merke("meldung", { adr: null, aus: true, alle: (m.alle || []).filter(a => !m.adr || a.e !== m.adr.e) }); window.meldung({ an: false, aus: true, L: await eigeneListe() });
       dropbox({ tu: "abgleich" });
-    }
-  } catch (e) { window.meldung({ fehler: o.still ? "" : /^(Benachr|Der Browser)/.test(e.message) ? e.message : "Der Vermittler ist gerade nicht erreichbar. Prüfe das Internet." }); }
+    } else if (o.tu === "koppeln") {
+      const c = await schicke((await baue([o.adr], { v: 1, art: "gekoppelt", sid: "gekoppelt" })).P);
+      if (c[0] >= 200 && c[0] < 300) { await merke("applink", { adr: o.adr }); bleib(); window.appLink(true); window.meldung({ text: "Eingerichtet. Deine App hat eine Meldung bekommen." }); }
+      else window.meldung({ text: "Deine App ist so nicht erreichbar. Schalte dort die Benachrichtigungen aus und wieder ein, dann richte es neu ein." });
+    } else if (o.tu === "entkoppeln") { await merke("applink", { adr: null }); window.appLink(false); }
+  } catch (e) { if (o.tu === "koppeln") return window.meldung({ text: "Das hat nicht geklappt. Prüfe das Internet und richte es in der App noch einmal ein." }); window.meldung({ fehler: o.still ? "" : /^(Benachr|Der Browser)/.test(e.message) ? e.message : "Der Vermittler ist gerade nicht erreichbar. Prüfe das Internet." }); }
 }
 // Beim Verlassen gleich hinausschicken, was sonst nach zwei Minuten ginge. Danach zählt es als gemeldet
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; for (const sid in RAUS) { const b = RAUS[sid]; if (b.P.every(t => navigator.sendBeacon(BOTE, t))) { delete RAUS[sid]; window.gemeldet({ sid, codes: [201], e: [] }); } } });
 // Meldungen, die sw.js im Hintergrund abgelegt hat
 async function holeEingang() {
   const L = await fach("daten", "readwrite", (s, g) => dann(s("daten").get("eingang"), v => { g((v && v.L) || []); s("daten").delete("eingang"); })).catch(() => []), R = [];
-  for (const j of L) { try { if (j.p) { const b = aus64url(j.p); j.paket = JSON.parse(await new Response(b[0] === 31 && b[1] === 139 ? new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip")) : b).text()); } } catch (e) {} delete j.p; R.push(j); }
+  for (const j of L) { if (j.art === "gekoppelt") { window.gekoppelt(); continue; } try { if (j.p) j.paket = await packAus(j.p); } catch (e) {} delete j.p; R.push(j); }
   if (R.length) window.eingang(R);
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (typeof d.link === "string" && LINK.test(d.link)) { window.neuesWeg(); linkOffen(d.link); } if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); });
 // Hat der Browser die Anmeldung verworfen oder erneuert, wird sie beim Start berichtigt
 async function pruefeMeldung() {
   const m = await lies("meldung"); if (!BOTE || !m.adr || !("PushManager" in window)) return;
@@ -2687,6 +2802,14 @@ const k = await lies("konto"), { optionen, strecken } = await sammle();
     } catch (e) { window.sichFertig(-1); }
   }
 }
+// Alles auf einmal nachsehen, still: Was nicht klappt, bleibt einfach, wie es ist
+async function frisch(o) {
+  const J = [holeEingang(), teil({ tu: "pruefe", L: o.L })];
+  if (dbk) J.push(dropbox({ tu: "abgleich" }));
+  if (dienst) J.push(dienst.update());
+  if (o.coros && konto) J.push(corosKette = corosKette.then(async () => { const l = await liste(); window.coros({ neu: true, routen: l.routen, weiter: l.weiter }); }).catch(() => {}));
+  await Promise.allSettled(J); window.frisch?.();
+}
 const post = window.__post;
 let kette = Promise.resolve(), corosKette = Promise.resolve();
 // In der Liste steht nur, was noch nicht erledigt ist; daran sieht die Seite, ob der Speicher nachkommt
@@ -2699,7 +2822,9 @@ post.push = (...L) => {
     else if (o.art === "offen") route = { text: o.text, name: o.name };
     else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "teil" && o.tu !== "weg") teil(o);
+    else if (o.art === "linkhier") linkOffen(linkh);
     else if (o.art === "melden") melden(o).catch(() => {});
+    else if (o.art === "frisch") frisch(o);
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
   }
@@ -2718,24 +2843,28 @@ if (/Android/.test(navigator.userAgent)) {
 let adresse = "";
 (async () => {
   const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1];
-  if (auf) history.replaceState(history.state, "", HIER);
+  const kopp = (location.hash.match(/^#app=([\w-]{100,3000})$/) || [])[1];
+  if (auf || kopp) history.replaceState(history.state, "", HIER);
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
-  const [opt, k, m, off, dk, teile, ml, eigL] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe()]);
+  const [opt, k, m, off, dk, teile, ml, eigL, al] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe(), lies("applink")]);
   konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
   fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour });
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour, still: !!auf || !!kopp });
+  window.appLink(!!al.adr);
   const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
   if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
   else if (rueckkehr) {
     const zeig = o => { if (m.route) { route = m.route; oeffne(); } window.coros(Object.assign({ von: m.route || m.von !== "senden" ? m.von || "start" : "start" }, o)); };
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
-  } else if (tour) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); });
+  } else if (tour) { if (!await anApp(tour)) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); }); }
   else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
   dbNachholen(); if (dbk && BOTE) dropbox({ tu: "abgleich" });
   holeEingang().then(() => { if (auf) window.meldungAuf(auf); }); setTimeout(() => window.meldeNach(), 3000);
-  addEventListener("hashchange", () => { if (/^#(tour|zurueck)=/.test(location.hash)) geteilteTour(location.hash).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e)); });
+  const koppel = t => { if (/iPhone|iPad/.test(geraet()) && !symbol() && BOTE) window.koppelFrage(t); };
+  if (kopp) koppel(kopp);
+  addEventListener("hashchange", async () => { const h = location.hash, k = h.match(/^#app=([\w-]{100,3000})$/); if (k) { history.replaceState(history.state, "", HIER); koppel(k[1]); } else if (/^#(tour|zurueck)=/.test(h)) { window.geschickt(null); if (!await anApp(h)) linkOffen(h); } });
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); pruefeMeldung().catch(() => {}); } catch (e) {}
 })();
 })();

@@ -1,5 +1,5 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.6", NEU = "Neu ist das Protokoll: Der Knopf mit der Uhr zeigt alle Änderungen an der Tour, auch von wem ein Vorschlag kam. Jeden Schritt kannst du zurücknehmen und wiederholen. Dazu weiche Übergänge, der orangene Bereich folgt deinem Finger.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.7", NEU = "Zum Aktualisieren ziehst du jede Seite nach unten, in der Tour die Leiste mit den Punkten. Beim Speichern steht CP jetzt vorn im Namen. Links aus WhatsApp kommen auf dem iPhone als Meldung in die App, einmal einrichten unter Optionen, Allgemein. Dort gibt es auch ein Handbuch als PDF. Nach einem Update führt dich die App kurz durch die Neuerungen.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
   const seite = await (await hole("./?v=" + V)).text();
@@ -26,7 +26,7 @@ self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (!u.href.startsWith(GRUND)) return;
   if (r.method === "POST" && u.pathname.endsWith("/teilen")) return e.respondWith(geteilt(r));
-  if (r.method !== "GET") return;
+  if (r.method !== "GET" || u.pathname.endsWith(".pdf")) return;
   e.respondWith((async () => (await caches.match(r.mode === "navigate" ? GRUND : r, { ignoreSearch: true, cacheName: FACH })) || fetch(r))());
 });
 // ---- Meldungen: anzeigen, für die App ablegen, Zahl am Symbol setzen
@@ -40,7 +40,13 @@ const kurz = (s, n) => typeof s === "string" ? s.replace(/\s+/g, " ").slice(0, n
 const neues = r => r.art === "mit" ? !!r.neuerStand : (r.partner || []).some(p => p.neu && p.neu.t > Math.max(p.t || 0, p.gesehen || 0) && p.neu.ops.length);
 async function zeige(j) {
   let titel = "GPX-Finish", text = "Bei einer geteilten Tour gibt es etwas Neues.", sid = "";
-  if (j.art === "probe") text = "Die Benachrichtigungen funktionieren.";
+  if (j.art === "link" && j.v === 1 && /^#(tour|zurueck)=[^\s"'<>]+$/.test(j.h)) {
+    let T = {}; try { T = await speicher("readonly", (s, g) => { s.get("teile").onsuccess = q => g(q.target.result || {}); }); } catch (e) {}
+    const wer = kurz(j.name, 30), tour = kurz(j.tour, 60) || kurz((T[j.von] || {}).name, 60);
+    return self.registration.showNotification(j.h.startsWith("#tour") ? "Geteilte Tour" : "Änderungen" + (wer ? " von " + wer : ""), { body: (tour ? tour + ". " : "") + "Antippen zum Öffnen.", tag: "link", renotify: true, icon: "logo/app-192.png", badge: "logo/app-melde-96.png", lang: "de", data: { link: j.h } });
+  }
+  if (j.art === "gekoppelt" && j.v === 1) { titel = "Links sind eingerichtet"; text = "Links zu Touren kommen jetzt als Meldung in diese App."; try { await speicher("readwrite", (s, g) => { s.get("eingang").onsuccess = e => { s.put({ L: [...((e.target.result || {}).L || []), { art: "gekoppelt" }].slice(-50) }, "eingang"); g(); }; }); } catch (e) {} }
+  else if (j.art === "probe") text = "Die Benachrichtigungen funktionieren.";
   else if (j.v === 1 && /^[a-z0-9]{4,12}$/.test(j.sid) && /^(rueck|dabei|neu)$/.test(j.art)) {
     sid = j.sid;
     let T = {}; try { T = await speicher("readwrite", (s, g) => { s.get("eingang").onsuccess = e => { const L = ((e.target.result || {}).L || []).filter(o => o.sid !== j.sid || o.art !== j.art || o.pid !== j.pid); s.put({ L: [...L, j].slice(-50) }, "eingang"); s.get("teile").onsuccess = q => g({ T: q.target.result || {}, L: [...L, j] }); }; }); } catch (e) {}
@@ -56,9 +62,9 @@ async function zeige(j) {
 }
 self.addEventListener("push", e => { let j = {}; try { j = Object(e.data.json()); } catch (x) {} e.waitUntil(zeige(j)); });
 self.addEventListener("notificationclick", e => {
-  e.notification.close(); const sid = (e.notification.data || {}).sid;
+  e.notification.close(); const { sid, link } = e.notification.data || {};
   e.waitUntil((async () => {
-    for (const f of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) if (f.url.startsWith(GRUND)) { try { await f.focus(); } catch (x) {} if (sid) f.postMessage({ meldung: sid }); return; }
-    await self.clients.openWindow(GRUND + (sid ? "#meldung=" + sid : ""));
+    for (const f of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) if (f.url.startsWith(GRUND)) { try { await f.focus(); } catch (x) {} if (link) f.postMessage({ link }); else if (sid) f.postMessage({ meldung: sid }); return; }
+    await self.clients.openWindow(GRUND + (link ? link : sid ? "#meldung=" + sid : ""));
   })());
 });
