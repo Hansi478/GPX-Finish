@@ -1,6 +1,6 @@
 {
-  "version": "0.1.6",
-  "neu": "Neu ist das Protokoll: Der Knopf mit der Uhr zeigt alle Änderungen an der Tour, auch von wem ein Vorschlag kam. Jeden Schritt kannst du zurücknehmen und wiederholen. Dazu weiche Übergänge, der orangene Bereich folgt deinem Finger.",
-  "stand": "464226e18d28906632b1fa82b710b42e961d44d9",
-  "sha256": "oYi6XhAgQYwICfJXxAcg7GfeQ3yIWxPbMAG25HLaO38"
+  "version": "0.1.7",
+  "neu": "Zum Aktualisieren ziehst du jede Seite nach unten, in der Tour die Leiste mit den Punkten. Beim Speichern steht CP jetzt vorn im Namen. Links aus WhatsApp kommen auf dem iPhone als Meldung in die App, einmal einrichten unter Optionen, Allgemein. Dort gibt es auch ein Handbuch als PDF. Nach einem Update führt dich die App kurz durch die Neuerungen.",
+  "stand": "75564a640403ae4af986fdcb8ca2a2ee5829832a",
+  "sha256": "QkmuCzGb3CBO_XZV5totRx8W1HoJ3aLaQbvPbbPQfmk"
 }
