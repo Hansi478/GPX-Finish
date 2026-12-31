@@ -44,6 +44,8 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Shelter, Wasser, Essen, Läden, Tankstellen und mehr entlang der Strecke, mit Öffnungszeiten
 - Fahrzeiten aus Leistung, Gewicht, Griffposition (cwA), Untergrund, Höhenmetern und Windvorhersage
 - Wind, Regen, Sonne und Temperatur entlang der Strecke zur jeweiligen Ankunftszeit, einzeln einblendbar
+- Karte, Satellit oder Höhen: Luftbilder in Deutschland und vielen Ländern Europas, Höhenlinien mit Zahlen und Gipfeln
+- Beschaffenheit der Strecke: Asphalt, Pflaster, Kopfsteinpflaster, Schotter, Feld- und Waldweg, Pfad und eingestufte Singletrails, insgesamt und je Abschnitt
 - Warnung vor Fähren
 - Offline-Karten mit einstellbarer Breite
 - Jede geteilte Tour nur einmal auf der Startseite, eigene Vorschläge mit „offen“ oder „abgelehnt“
@@ -87,6 +89,10 @@ Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur auf deinem G
 ## Daten und Lizenzen
 
 - Karte und Punkte: OpenStreetMap-Mitwirkende (ODbL), über OpenMapTiles und OpenFreeMap. Öffnungszeiten über Nominatim und Overpass (private.coffee)
+- Belag: OpenStreetMap-Mitwirkende (ODbL), über VersaTiles
+- Satellitenbilder und Höhen: Mapterhorn, enthält Copernicus-Sentinel-Daten
+- Luftbilder: Vermessungsämter der deutschen Länder, AGEA (Italien), PNOA scne.es (Spanien), GURS (Slowenien), Maanmittauslaitos über Kapsi (Finnland), GUGiK (Polen), geodata.gov.md (Moldau), übriges Europa über [VersaTiles](https://versatiles.org/sources/)
+- Ländergrenzen: Natural Earth, gemeinfrei
 - Umwege als Rückfall und Höhen: BRouter
 - Wetter: Deutscher Wetterdienst über Bright Sky
 - `mvt.min.js`: pbf und vector-tile, Copyright Mapbox, BSD-3-Clause, siehe `quelle/lizenzen`

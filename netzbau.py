@@ -21,7 +21,9 @@ def netz(h,r,ziel,symbole,dazu=''):
         assert h.count(a)==1,(a,h.count(a));h=h.replace(a,b)
     # Nur die eigenen Skripte dürfen laufen: Jedes steht mit seiner Prüfsumme in den Regeln der Seite
     summen=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+"'" for s in re.findall(r'<script>(.*?)</script>',h,re.S))
-    h=h.replace('%%REGELN%%',f"default-src 'none'; script-src {summen}{' '+dazu if dazu else ''}; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'")
+    h=h.replace('%%REGELN%%',f"default-src 'none'; script-src {summen}{' '+dazu if dazu else ''}; style-src 'unsafe-inline'; img-src 'self' data: blob: %%BILDER%%; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'")
+    # Bilder dürfen nur von Mapterhorn und den Landesämtern kommen, die in kachel.js stehen
+    h=h.replace('%%BILDER%%',' '.join(sorted({'https://tiles.mapterhorn.com','https://tiles.versatiles.org',*re.findall(r"\['(https://[^/']+)/",r('kachel.js'))})))
     assert '%%' not in h
     os.makedirs(ziel+'/logo',exist_ok=True);schreib=lambda f,t:open(os.path.join(ziel,f),'w',encoding='utf-8').write(t)
     schreib('index.html',h);schreib('manifest.webmanifest',r('manifest.webmanifest'))

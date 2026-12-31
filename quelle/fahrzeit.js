@@ -1,8 +1,12 @@
 // Fahrzeit aus Leistung, Gewicht, Strecke und Steigung. Wind auf Wunsch. Ohne Ampeln und Müdigkeit
 const Fahrzeit=(()=>{
 const RAD={rennrad:[.005,.35,50],gravel:[.008,.40,42],mtb:[.012,.50,40]};
-// Rollwiderstand und Höchsttempo je Untergrund: b befestigt, u unbefestigt; ohne Angabe gilt der Durchschnitt des Rads
-const GRUND={rennrad:{b:[.005,50],u:[.012,25]},gravel:{b:[.0065,46],u:[.011,32]},mtb:{b:[.009,42],u:[.015,32]}};
+// Rollwiderstand und Höchsttempo (Schätzwerte) je Untergrund: a Asphalt, p Pflaster, k Kopfsteinpflaster, s Schotter, w Feld- und Waldweg, f Pfad,
+// b befestigt und u unbefestigt ohne nähere Angabe, x Straße ohne Angabe, 0 bis 5 Singletrail; ohne alles gilt der Durchschnitt des Rads
+const GRUND={rennrad:{a:[.005,50],p:[.006,40],k:[.0095,22],s:[.012,24],w:[.018,20],f:[.018,18],b:[.005,50],u:[.012,25]},
+  gravel:{a:[.0065,46],p:[.007,40],k:[.009,24],s:[.010,27],w:[.014,23],f:[.014,20],b:[.0065,46],u:[.011,32]},
+  mtb:{a:[.009,42],p:[.0095,38],k:[.011,25],s:[.012,28],w:[.015,24],f:[.016,20],b:[.009,42],u:[.015,32]}};
+for(const[r,L]of Object.entries({rennrad:[10,6,4,3.5,3.5,3.5],gravel:[14,10,6,4,3.5,3.5],mtb:[18,14,10,7,5,4]})){GRUND[r].x=GRUND[r].b;L.forEach((v,i)=>GRUND[r][i]=[GRUND[r].f[0],v])}
 // Griffposition: Luftwiderstand cwA in m², übliche Mittelwerte; die zweite ist jeweils die Voreinstellung
 const GRIFF={rennrad:[['oben','Oberlenker',.40],['brems','Bremsgriffe',.35],['unten','Unterlenker',.32],['aero','Aerolenker',.27]],
   gravel:[['oben','Oberlenker',.45],['brems','Bremsgriffe',.40],['unten','Unterlenker',.36],['aero','Aerolenker',.31]],
@@ -20,7 +24,7 @@ function tempo(watt,kg,steig,rad,gegen=0,grund=''){
 // Alle 50 m Zeit und Höhenmeter aufsummiert; Höhen vorher geglättet, damit Messrauschen nicht als Anstieg zählt
 // wind(meter,sekunden) liefert {v km/h, r Richtung, aus der er weht} in 10 m Höhe; am Rad kommen etwa 60 % an
 // ab: Meter, ab denen gefahren wird; davor vergeht keine Zeit
-// grund(meter) liefert b, u oder nichts
+// grund(meter) liefert den Buchstaben für den Untergrund
 function rechne(P,at,watt,kg,rad,wind,ab=0,grund=null){
   const T=P[P.length-1].d,n=Math.max(1,Math.round(T/50)),s=T/n,H=[],G=[];for(let i=0;i<=n;i++)H.push(at(P,i*s).ele);const hoch=H.every(Number.isFinite);
   const S=[0];for(const h of H)S.push(S[S.length-1]+(hoch?h:0));for(let i=0;i<=n;i++){const r=Math.min(3,i,n-i);G.push((S[i+r+1]-S[i-r])/(2*r+1))}
