@@ -1,6 +1,6 @@
 {
-  "version": "0.1.12",
-  "neu": "Auf Schotter, Feld- und Waldwegen, Pfaden und Kopfsteinpflaster rechnet die App jetzt auch bei mehr Leistung realistisch, die Grenze liegt dort bei 40 km/h. Das Höchsttempo je Rad und Untergrund lässt sich in den Optionen unter „Räder“ einstellen. Den Rollwiderstand leitet sie aus deinen eigenen Fahrten ab. Fahrten aus COROS werden dafür nach dem Update einmal neu ausgewertet. In der Tabelle sind Untergründe unter 10 km eingeklappt. Gekürzte Namen auf dem DURA enden nicht mehr mitten in „an der“.",
-  "stand": "bb11b02197dfe6bda2a9dfbca151dbf89fe58bfd",
-  "sha256": "ORyaFTe_El2L_RX8miZ0eM4x7S55jnmF8LYKuagFqzM"
+  "version": "0.1.13",
+  "neu": "Bei geteilten Touren steht jetzt, von wem sie kommen. „Wer fährt mit?“: Alle, die eine Tour haben, können mit Haken oder Kreuz zusagen oder absagen und sehen in einer Tabelle, wer dabei ist. Die Antwort lässt sich jederzeit ändern oder löschen. Name und Antwort liegen verschlüsselt beim Vermittler und werden 365 Tage nach der letzten Antwort gelöscht. Deinen Namen änderst du unter Optionen, Allgemein. Touren lassen sich jetzt auch ohne Dropbox als Link teilen, bis 350 km und fünf neue am Tag. Sie liegen dann verschlüsselt beim Vermittler und werden 365 Tage nach der letzten Änderung gelöscht.",
+  "stand": "eaf7360c0132c6f70a3abcca816b8b3479947bce",
+  "sha256": "X6bqIXB_K9knSLaQipGhcf9hUi6dakcNEVXr2IJrQSo"
 }
