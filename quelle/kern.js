@@ -99,7 +99,10 @@ function short(n){
 // Eine Zeile auf dem DURA ist kurz und läuft nicht durch: gemessen am Foto vom 29.12.2026, dort passte „p1 +6Km Altenwahlinge“.
 // Schmale Buchstaben zählen weniger als breite
 const PLATZ=11.3,breit=t=>{let s=0;for(const z of t)s+=/[iljI.,'|!:; ]/.test(z)?.26:/[frt()\/-]/.test(z)?.36:/[sckvxyz]/.test(z)?.5:/[mwMW@%]/.test(z)?.88:/[A-ZÄÖÜ]/.test(z)?.65:.59;return s};
-const kuerze=(t,platz=PLATZ)=>{if(breit(t)<=platz)return t;let n=[...t];while(n.length&&breit(n.join('').trimEnd()+'.')>platz)n.pop();return n.join('').replace(/[\s,./(–-]+$/,'')+'.'};
+const kuerze=(t,platz=PLATZ)=>{if(breit(t)<=platz)return t;let n=[...t];while(n.length&&breit(n.join('').trimEnd()+'.')>platz)n.pop();const v=n.join('').trimEnd(),x=v.replace(/\s+\S{1,2}$/,(m,i)=>/\s$/.test(t.slice(0,v.length+1))?m:''),o=ohneRest(x);return(/Km\s*$|^Cp\d+(\+\d+Km)?$/.test(o)?v:o).replace(/[\s,./(–-]+$/,'')+'.'};
+// Ein gekürzter Name endet nicht auf „an der“ und besteht nie nur aus „der“
+const KLEIN=/(?:^|\s+)(?:der|die|das|des|dem|den|am|an|im|in|bei|beim|zur|zum|zu|von|vom|und|auf|ob)$/i,ohneRest=n=>{let v;do{v=n;n=n.replace(KLEIN,'')}while(n!==v);return n};
+const kurzName=(n,z=24)=>{if(n.length<=z)return n;const g=n.slice(0,z),w=/\s/.test(n[z])?g:g.replace(/\s+\S*$/,''),o=ohneRest(w.trim());return(o.length>3?o:g).trim()};
 // Name auf dem DURA: Cp1+20Km Name, die Zahl ist die Strecke von dort bis zum Ziel (bis 0.1.2: Cp1 +20Km Name)
 // Ohne Kilometer steht nur der Name da
 const label=(p,c,i,km=true)=>kuerze(km?`Cp${i+1}+${Math.round((total(p)-c.d)/1000)}Km${c.name?' '+c.name:''}`:c.name||`Cp${i+1}`);
@@ -179,5 +182,5 @@ function ausNetz(p,e,z,m,w,immer){
   if(e.an!=null)return{an:e.an,rest:e.rest};const H=e.hin,r=umweg(p,[...H].reverse().concat(H.slice(1)),H[0],m,w,true);if(!r)return null;if(!r.hin)return{...r,rest:e.rest};
   delete r.durch;r.rest=e.rest;if(e.durch){const d=umweg(p,[...e.durch[0]].reverse().concat(e.durch[1].slice(1)),H[0],m,w,true,immer)?.durch;if(d&&(immer||d.mehr<r.hin.mehr-50))r.durch=d}return r;
 }
-return{measure,total,at,passes,place,tidy,legs,parse,esc,safe,rein,short,label,breit,kuerze,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
+return{measure,total,at,passes,place,tidy,legs,parse,esc,safe,rein,short,kurzName,label,breit,kuerze,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
 })();

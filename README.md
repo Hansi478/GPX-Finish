@@ -44,6 +44,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Shelter, Wasser, Essen, Läden, Tankstellen und mehr entlang der Strecke, mit Öffnungszeiten
 - Fahrzeiten aus Leistung, Gewicht, Griffposition (cwA), Untergrund, Höhenmetern und Windvorhersage, die Leistung je Tour per Schieberegler
 - Fahrzeiten an das eigene Tempo anpassen: aus Radfahrten in COROS oder FIT-Dateien von Garmin, Wahoo und anderen, ausgewertet auf dem Gerät
+- Höchsttempo je Rad und Untergrund einstellbar
 - Wind, Regen, Sonne und Temperatur entlang der Strecke zur jeweiligen Ankunftszeit, einzeln einblendbar
 - Karte, Satellit oder Höhen: Luftbilder in Deutschland und vielen Ländern Europas, Höhenlinien mit Zahlen und Gipfeln
 - Beschaffenheit der Strecke: Asphalt, Pflaster, Kopfsteinpflaster, Schotter, Feld- und Waldweg, Pfad und eingestufte Singletrails, insgesamt und je Abschnitt
