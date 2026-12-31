@@ -1,6 +1,6 @@
 {
-  "version": "0.1.8",
-  "neu": "Jede geteilte Tour steht auf der Startseite nur noch einmal, deine eigenen Links dazu stecken darunter. In einer Tour, die mit dir geteilt ist, siehst du deine Vorschläge: offen oder abgelehnt. Eine erhaltene Tour gibst du mit dem Link des Absenders weiter.",
-  "stand": "d4800f9a34ba5597239c63684947b8149db38b1e",
-  "sha256": "2cD0HbuhzporREjn1eSrUeGYoZVvMG7kasv0oD9JKtA"
+  "version": "0.1.9",
+  "neu": "Der neue Knopf über dem Wetter wechselt die Ansicht: Karte, Satellit oder Höhen. Beim Heranzoomen zeigt Satellit in Deutschland und vielen Ländern Europas scharfe Luftbilder. Bei den Höhen stehen die Meter an den Linien, Gipfel haben Name und Höhe. Satellit braucht Internet, die Höhen speichert die Offline-Karte mit. Bereits gespeicherte Routen speicherst du dafür einmal neu. Neu ist auch die Beschaffenheit der Strecke: Asphalt, Kopfsteinpflaster, Schotter, Pfad, Singletrail und mehr, unter den Knöpfen der Tour, je Checkpoint und bei den Zeiten. Die Fahrzeit rechnet jetzt damit und kann sich dadurch ändern.",
+  "stand": "a6822d330d02d75d63d6f5e057e415111d55f1ce",
+  "sha256": "l02CpyjSL9VmSP4_UjaCMH3Z_dNqGEj-7wr2kCnptbU"
 }
