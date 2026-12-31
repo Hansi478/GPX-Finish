@@ -47,17 +47,18 @@ async function zeige(j) {
   }
   if (j.art === "gekoppelt" && j.v === 1) { titel = "Links sind eingerichtet"; text = "Links zu Touren kommen jetzt als Meldung in diese App."; try { await speicher("readwrite", (s, g) => { s.get("eingang").onsuccess = e => { s.put({ L: [...((e.target.result || {}).L || []), { art: "gekoppelt" }].slice(-50) }, "eingang"); g(); }; }); } catch (e) {} }
   else if (j.art === "probe") text = "Die Benachrichtigungen funktionieren.";
-  else if (j.v === 1 && /^[a-z0-9]{4,12}$/.test(j.sid) && /^(rueck|dabei|neu)$/.test(j.art)) {
+  else if (j.v === 1 && /^[a-z0-9]{4,12}$/.test(j.sid) && /^(rueck|dabei|raus|neu)$/.test(j.art)) {
     sid = j.sid;
     let T = {}; try { T = await speicher("readwrite", (s, g) => { s.get("eingang").onsuccess = e => { const L = ((e.target.result || {}).L || []).filter(o => o.sid !== j.sid || o.art !== j.art || o.pid !== j.pid); s.put({ L: [...L, j].slice(-50) }, "eingang"); s.get("teile").onsuccess = q => g({ T: q.target.result || {}, L: [...L, j] }); }; }); } catch (e) {}
     const r = (T.T || {})[sid], tour = kurz(r && r.name, 60) || kurz(j.tour, 60) || "Geteilte Tour", wer = kurz(j.name, 30) || "Jemand", was = kurz(j.kurz, 160), n = +j.n || 0;
     if (j.art === "neu") { titel = tour + " hat einen neuen Stand"; text = was || "Die Tour wurde geändert."; }
     else if (j.art === "dabei") { titel = wer + " ist jetzt dabei"; text = tour + ": " + wer + " bekommt Bescheid, wenn du etwas änderst."; }
+    else if (j.art === "raus") { titel = wer + " bekommt keinen Bescheid mehr"; text = tour + ": " + wer + " hat das ausgeschaltet."; }
     else { titel = wer + (n > 1 ? " hat " + n + " Dinge geändert" : n ? " hat etwas geändert" : " hat Änderungen zurückgenommen"); text = tour + (was ? ": " + was : ""); }
-    const S = new Set(Object.values(T.T || {}).filter(neues).map(o => o.sid)); for (const o of T.L || [j]) if (o.art !== "dabei" && (o.art === "neu" || o.n)) S.add(o.sid);
+    const S = new Set(Object.values(T.T || {}).filter(neues).map(o => o.sid)); for (const o of T.L || [j]) if (!/^(dabei|raus)$/.test(o.art) && (o.art === "neu" || o.n)) S.add(o.sid);
     if (S.size && self.navigator.setAppBadge) try { await self.navigator.setAppBadge(S.size); } catch (e) {}
   }
-  await self.registration.showNotification(titel, { body: text, tag: (sid || "probe") + (j.pid || ""), icon: "logo/app-192.png", badge: "logo/app-melde-96.png", lang: "de", data: { sid } });
+  await self.registration.showNotification(titel, { body: text, tag: (sid || "probe") + (j.pid || "") + (/^(dabei|raus)$/.test(j.art) ? "-d" : ""), icon: "logo/app-192.png", badge: "logo/app-melde-96.png", lang: "de", data: { sid } });
   for (const f of await self.clients.matchAll({ type: "window" })) f.postMessage({ eingang: true });
 }
 self.addEventListener("push", e => { let j = {}; try { j = Object(e.data.json()); } catch (x) {} e.waitUntil(zeige(j)); });

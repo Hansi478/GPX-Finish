@@ -48,6 +48,9 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Beschaffenheit der Strecke: Asphalt, Pflaster, Kopfsteinpflaster, Schotter, Feld- und Waldweg, Pfad und eingestufte Singletrails, insgesamt und je Abschnitt
 - Warnung vor Fähren
 - Offline-Karten mit einstellbarer Breite
+- Bescheid bei Änderungen an geteilten Touren von selbst, auch bei verschickten GPX-Dateien
+- Links zu Touren und Änderungen als QR-Code, auf dem Gerät erzeugt
+- Unterwegs geschaffte Checkpoints zusammengeklappt, wichtige Strecken oben angepinnt
 - Jede geteilte Tour nur einmal auf der Startseite, eigene Vorschläge mit „offen“ oder „abgelehnt“
 - Aktualisieren durch Ziehen nach unten auf jeder Seite
 - Links aus WhatsApp und Mail auf dem iPhone per Meldung in der abgelegten App öffnen

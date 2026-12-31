@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GPX-Finish</title>
-<meta name="version" content="0.1.9">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lOkmveMQ7selTMZ/1BSENUde997V3wF6sCRwik/RoWA=' 'sha256-fnMapSEYL14G8q7aDLp8dxqyrM6GL24Ui1AjT4kwlkI=' 'sha256-/JzYBiq4pSLvbwNYroIrKcIHINhMNxVJ7m2zEpGO/iU=' 'sha256-COBM5GF/1gQ8MKqXhIJwQjtDyfbZcssmCQYcw5e/U0o=' 'sha256-0rfpApVCkJxaXo4vcjlWLmwSrHeA5FLHyzLp8BXnm1M=' 'sha256-pBNobfBhIG02ONlpBzCr/p2x0AMec9MI3OiVhlJJew0=' 'sha256-kaGorqzfZeilq+jmVwbDAv8ejhmkMYk+M0xRwUdbuwE=' 'sha256-TW6Mww+raFdUQo+SVgRH1mx/hQvU63unmcz56CFjors=' 'sha256-FTjzeLrR3mt8b2Es2o05gE9LcFBTlB7/+Gk5krhbNIA='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://dienste.gdi-sh.de https://geo4.service24.rlp.de https://geodienste.bremen.de https://geodienste.hamburg.de https://geodienste.sachsen.de https://geoportal.saarland.de https://geoportale.agea.gov.it https://geoservices.bayern.de https://ipi.eprostor.gov.si https://isk.geobasis-bb.de https://maps2.ingeocad.md https://mapy.geoportal.gov.pl https://opendata.lgln.niedersachsen.de https://owsproxy.lgl-bw.de https://tiles.kartat.kapsi.fi https://tiles.mapterhorn.com https://tiles.versatiles.org https://www.gds-srv.hessen.de https://www.geodaten-mv.de https://www.geodatenportal.sachsen-anhalt.de https://www.geoproxy.geoportal-th.de https://www.ign.es https://www.wms.nrw.de; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="version" content="0.1.10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lOkmveMQ7selTMZ/1BSENUde997V3wF6sCRwik/RoWA=' 'sha256-fnMapSEYL14G8q7aDLp8dxqyrM6GL24Ui1AjT4kwlkI=' 'sha256-/JzYBiq4pSLvbwNYroIrKcIHINhMNxVJ7m2zEpGO/iU=' 'sha256-COBM5GF/1gQ8MKqXhIJwQjtDyfbZcssmCQYcw5e/U0o=' 'sha256-0rfpApVCkJxaXo4vcjlWLmwSrHeA5FLHyzLp8BXnm1M=' 'sha256-pBNobfBhIG02ONlpBzCr/p2x0AMec9MI3OiVhlJJew0=' 'sha256-kaGorqzfZeilq+jmVwbDAv8ejhmkMYk+M0xRwUdbuwE=' 'sha256-ttTTFQO1d9U1x8Ujy3wAF3VUeY9zGChIj7Is2oCwkws=' 'sha256-4eHXsQH7E3efNVFDb5xEKaGY7sg5u8U96+1GnFhvKEk='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://dienste.gdi-sh.de https://geo4.service24.rlp.de https://geodienste.bremen.de https://geodienste.hamburg.de https://geodienste.sachsen.de https://geoportal.saarland.de https://geoportale.agea.gov.it https://geoservices.bayern.de https://ipi.eprostor.gov.si https://isk.geobasis-bb.de https://maps2.ingeocad.md https://mapy.geoportal.gov.pl https://opendata.lgln.niedersachsen.de https://owsproxy.lgl-bw.de https://tiles.kartat.kapsi.fi https://tiles.mapterhorn.com https://tiles.versatiles.org https://www.gds-srv.hessen.de https://www.geodaten-mv.de https://www.geodatenportal.sachsen-anhalt.de https://www.geoproxy.geoportal-th.de https://www.ign.es https://www.wms.nrw.de; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Checkpoints in GPX-Routen setzen und an COROS senden">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
@@ -36,7 +36,7 @@ h1,p{margin:0}[hidden]{display:none!important}
 #ortung,#rad,#wetter,#kwahl{position:fixed;right:10px;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgb(27 31 26/.4)}
 #ortung svg,#rad svg,#wetter svg,#kwahl svg{display:block;margin:0 auto}#ortung[aria-pressed=true]{background:#0a62e0;color:#fff}
 #hier{position:fixed;left:10px;height:46px;padding:0 16px;border-radius:23px;background:#fff;box-shadow:0 1px 5px rgb(27 31 26/.4);font-weight:700}
-.zt{padding:5px 16px;gap:11px}.zt span{flex:1}.zt strong{flex:none;font-size:22px;text-align:right;font-variant-numeric:tabular-nums}.zt strong small{text-align:right;font-weight:500}.startz{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:19px;font-weight:700}.startz input{width:130px;border:1.500px solid #b9b3a8;-webkit-appearance:none;appearance:none}
+.zt{padding:5px 16px;gap:11px}.zt>span{flex:1}.zt strong{flex:none;font-size:22px;text-align:right;font-variant-numeric:tabular-nums}.zt strong small{text-align:right;font-weight:500}.startz{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:19px;font-weight:700}.startz input{width:130px;border:1.500px solid #b9b3a8;-webkit-appearance:none;appearance:none}
 .startz{flex-wrap:wrap}.startz input#zstart{width:104px}.startz input#zdatum{width:150px;font-size:17px}.info.windb{background:#ffe3c7;margin-top:14px}
 .werte{padding:0 18px 12px}.werte label{display:flex;align-items:center;justify-content:space-between;padding:4px 0}.werte label span{flex:none;display:flex;align-items:center;gap:8px;width:126px}.werte input{width:82px;border:1.500px solid #b9b3a8;text-align:right}
 .werte h3{margin:14px 0 4px;font-size:17px;font-weight:700}#summe{flex:none;font-size:22px}
@@ -103,7 +103,7 @@ input::placeholder{color:#6b6257;font-weight:600}
 .feld{display:block;margin-top:6px;font-size:15px;font-weight:600}.feld input{margin-top:3px}.fein{margin-top:10px;font-size:14px;line-height:18px;font-weight:500}
 .leer{padding:26px 20px;max-width:480px}.leer h2{margin:0 0 8px;font-size:24px;line-height:29px;font-weight:800}.leer p{font-size:17px;line-height:23px}.leer .knopf{width:100%;margin-top:16px}.leer .fein{margin-top:14px;font-size:15px;line-height:20px;color:#4a453f}
 .rand{border:2px solid var(--k);background:#fff;color:#000}.leise{padding:16px 20px;color:#4a453f}.fehler{padding:12px 16px;margin:12px 16px;border-radius:8px;background:#ffe3c7;color:#5c2b00;font-weight:600}.leer .fehler{margin:14px 0 0}
-.mitte{display:block;margin:14px 16px 20px;border:2px solid var(--k)}.suche{padding:10px 16px}.suche input{border:1.500px solid #b9b3a8;font-size:17px;-webkit-appearance:none;appearance:none}#routen .zeile>button:first-child{padding-left:18px}#routen em{margin-right:16px}
+.mitte{display:block;margin:14px 16px 20px;border:2px solid var(--k)}.suche{padding:10px 16px}.suche input{border:1.500px solid #b9b3a8;font-size:17px;-webkit-appearance:none;appearance:none}#routen .zeile>button:first-child{padding-left:18px}
 .opt{display:flex;width:100%;align-items:center;gap:14px;min-height:64px;padding:12px 18px;border-top:1px solid #dcd8d1;text-align:left}.opt:first-child{border-top:0}.opt span{flex:1}.opt b{display:block;font-size:19px;line-height:23px}.opt small{display:block;font-size:15px;line-height:20px;color:#4a453f;overflow-wrap:anywhere}
 .opt i{flex:none;position:relative;width:56px;height:34px;border-radius:17px;background:#8b857b;transition:background .15s}.opt i::after{content:"";position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .15s}.opt[aria-checked=true] i{background:var(--k)}.opt[aria-checked=true] i::after{transform:translateX(22px)}
 .drei{display:flex;margin:0 18px 16px;border:2px solid var(--k);border-radius:10px;overflow:hidden}.drei button{flex:1;height:46px;font-weight:700}.drei button+button{border-left:2px solid var(--k)}.drei [aria-pressed=true]{background:var(--o)}#optionen{z-index:13}#optionen main>.fein{padding:14px 18px 24px;border-top:1px solid #dcd8d1;margin:0;color:#4a453f}
@@ -155,6 +155,11 @@ input::placeholder{color:#6b6257;font-weight:600}
 #frage{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgb(26 17 8/.45)}#frage[hidden]{display:none}#frage>div{width:100%;max-width:560px;max-height:100%;overflow-y:auto;padding:20px 18px calc(22px + var(--us));background:#fff;border-radius:18px 18px 0 0}#frage h2{margin:0 0 6px;font-size:23px;line-height:28px;font-weight:800;overflow-wrap:anywhere}#frage p{margin:0 0 10px;font-size:16px;line-height:22px}#frage .knopf{width:100%;margin-top:10px}.weit #frage{align-items:center}.weit #frage>div{width:440px;border-radius:18px}
 .cloud .knopf{display:flex;align-items:center;justify-content:center}.cloud .plus{margin-top:6px}.block .cloud-auto{margin:12px -18px 0;width:calc(100% + 36px)}
 .gt{flex:1;min-width:0}.klein2{flex:none;height:44px;padding:0 14px;border:2px solid var(--k);border-radius:8px;font-size:16px;font-weight:700}.cloud .zeile{min-height:62px}.cloud .zeile .zu{margin-right:-14px}#frage input{margin-top:2px;border:1.500px solid #b9b3a8;font-size:16px}
+.pin{flex:none;display:grid;place-items:center;width:44px;height:56px}.pin+.zu{margin-left:-6px}h2.klapp{margin:0}.klapp.pinne{background:#ffe3c7}.zeile.cz>button:first-child{padding-left:18px}.cz em{margin-right:2px}
+.gkopf,.ghier{display:flex;align-items:center;gap:11px;width:100%;padding:5px 16px;border-bottom:1px solid #dcd8d1;text-align:left}.gkopf{min-height:56px;background:#e9e5dc}.gkopf i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1a7a35}.gkopf span{flex:1}.gkopf b{display:block;font-size:18px;line-height:22px;font-weight:700}.gkopf small{display:block;font-size:15px;line-height:19px;color:#4a453f}.gkopf>svg{flex:none}
+.ghier{min-height:42px;background:#e6eefc;font-size:17px;font-weight:700}.ghier i{flex:none;width:18px;height:18px;margin:0 7px;border-radius:50%;background:#0a62e0;border:3px solid #fff;box-shadow:0 0 0 2px #0a62e0}.gz,.bvor:has(+.gz){background:#f3f1ec}.gz b{color:#4a453f}.gz .marke{background:#1a7a35;border-color:#1a7a35;color:#fff;display:grid;place-items:center}
+.schalt{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;text-align:left;font-size:17px;line-height:21px;font-weight:600}.schalt span{flex:1}.schalt small{display:block;font-size:14px;line-height:18px;font-weight:500}.schalt svg{flex:none}.schalt i{flex:none;position:relative;width:56px;height:34px;border-radius:17px;border:2px solid var(--k);background:transparent;transition:background .15s}.schalt i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--k);transition:transform .15s,background .15s}.schalt[aria-checked=true] i{background:var(--k)}.schalt[aria-checked=true] i::after{transform:translateX(22px);background:#fff}
+#frage .qr{display:block;width:100%;max-width:min(360px,calc(100vh - 230px));margin:14px auto 16px;border:2px solid var(--k);border-radius:12px}
 #frage .plus{display:block;margin-top:-6px}
 .neuz{display:flex;align-items:center;margin-top:10px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k)}.neuz>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:56px;padding:7px 12px;text-align:left}.neuz svg{flex:none}.neuz span{min-width:0}.neuz b,.neuz small,.ae b,.ae small{display:block}.neuz b{font-size:18px;line-height:23px;font-weight:800}.neuz small{font-size:16px;line-height:20px;font-weight:600}.warn.mitx{padding-right:0}.warn.mitx p{flex:1}.warn .zu svg,.neuz .zu svg{width:17px;height:17px}.warn .zu,.neuz .zu{align-self:flex-start}
 .reihe .iz{position:relative;flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:10px;background:#fff}.iz i{position:absolute;right:-6px;top:-8px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--k);color:#fff;font-size:15px;line-height:24px;font-weight:700;font-style:normal;text-align:center}.eng{flex-wrap:wrap}.reihe.eng .knopf{padding:0 9px}.reihe.eng{gap:8px}
@@ -217,7 +222,7 @@ html:not(.weit) #blatt::after{content:"";position:absolute;left:0;right:0;top:10
 .zt small .bband{margin-top:5px;height:8px}
 .bstr{display:block;width:100%;margin-top:10px;text-align:left;font-size:14px;font-weight:600}.bstr .bband{height:13px}.bstr .bleg{flex-wrap:nowrap;gap:9px;margin-top:5px;overflow:hidden}
 div.bstr{display:flex;align-items:center;min-height:38px;font-size:16px}div.bstr>span{flex:1;min-width:0}div.bstr .bp{width:16px;height:16px;vertical-align:-2px}div.bstr button{flex:none;display:grid;place-items:center;width:44px;height:38px;margin-right:-8px}
-#beschaff .bband{height:16px;margin:10px 0 6px}.bliste button{display:flex;align-items:center;width:100%;min-height:44px;border-bottom:1px solid #dcd8d1;font-size:17px;text-align:left}.bliste button:last-child{border-bottom:0}.bliste b{flex:1;margin-left:4px;font-weight:600}.bliste .bp{width:18px;height:18px}.bliste small{width:76px;text-align:right;font-size:15px;color:#4a453f}
+#beschaff .bband{height:16px;margin:10px 0 6px}.bliste button{display:flex;align-items:center;width:100%;min-height:44px;border-bottom:1px solid #dcd8d1;font-size:17px;text-align:left}.bliste button:last-child{border-bottom:0}.bliste b{flex:1;margin:0 8px 0 4px;font-weight:600}.bliste .bp{width:18px;height:18px}.bliste span,.bliste small{flex:none}.bliste small{width:72px;text-align:right;font-size:15px;color:#4a453f}
 @media (max-height:620px){button.bstr{display:none}}
 </style>
 </head>
@@ -1090,7 +1095,9 @@ const inhalt=()=>[...$('blatt').children].filter(e=>!e.matches('.griff,.kk'));
 function halt(){for(const x of BEW){x.onfinish=null;x.cancel()}BEW=[];OBEN=null;$('blatt').classList.remove('geht')}
 const fertigBewegt=()=>{halt();platz();if(S){ordne();neuMalen()}};
 // Neuer Inhalt: Das Blatt gleitet auf seine neue Höhe, der Inhalt blendet ein
-function blatt(){
+// Im Browser steht die geteilte Tour in der Adresszeile: So nimmt auch „Teilen“ von Chrome oder Safari sie mit
+const adresseZeigen=()=>{if(!window.ortZeig)return;const l=!S||!$('start').hidden?'':S.mit?meinTeil()?.link:eigenerTeil()?.link;window.ortZeig(String(l||'').split('#tour=').pop())};
+function blatt(){adresseZeigen();
   if(ZIEH)return;const e=$('blatt');halt();const h=e.offsetHeight;blattNeu();if(KLAPPT)return;const key=S?A.art+S.id+(ORT?1:0):'',neu=key!==BKEY;BKEY=key;if(!S||WEIT||!regt())return;
   const d=e.offsetHeight-h;if(Math.abs(d)<4&&!neu)return;if(Math.abs(d)>=4)BEW.push(e.animate([{translate:`0 ${d}px`},{translate:'0 0'}],{duration:280,easing:EASE}));
   if(neu)for(const k of e.children)if(!k.matches('.griff'))BEW.push(k.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'}));if(BEW[0])BEW[0].onfinish=fertigBewegt;
@@ -1117,7 +1124,7 @@ function blattNeu(){
   else if(A.art==='neu')e.innerHTML=titel('Neuer Checkpoint')+'<p class="klein" style="margin-top:4px">Tippe auf die Strecke oder auf einen Punkt der Karte. Für jede andere Stelle halte den Finger auf die Karte. Oder gib den Kilometer ein.</p><div class="reihe"><input id="nkm" inputmode="decimal" placeholder="Kilometer" aria-label="Kilometer" style="flex:1;height:54px"><button class="knopf" style="flex:1" data-tu="setze">Setzen</button></div>';
   else if(A.art==='senden'){
     if(A.stand==='ok')e.innerHTML=titel('An COROS gesendet')+`<p class="klein" style="margin-top:4px">„${esc(S.title)}“ steht in ein paar Minuten in der COROS-App. Schick sie dort an den DURA.</p><div class="reihe"><button class="knopf hell" data-tu="teilen">Auch teilen</button><button class="knopf" data-tu="zu">Fertig</button></div>`;
-    else e.innerHTML=titel('Route senden')+`<label class="feld">Name der neuen Route<input id="titel" value="${esc(S.title)}" maxlength="90" autocomplete="off" enterkeyhint="done"></label>${still('f',faehrStand())?'':faehrHtml()}${A.fehler?`<p class="klein">${esc(A.fehler)}</p>`:''}${huelle()&&!KST.an&&!A.fehler?'<p class="klein">COROS ist noch nicht verbunden. Das machst du einmal in den Optionen.</p>':''}<div class="reihe">${imWeb()?`<button class="knopf breit" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Mit COROS verbinden'}</button></div><div class="reihe">${S.mit&&meinTeil()?.link?'<button class="knopf hell" data-tu="mitweiter">Link weitergeben</button>':`<button class="knopf hell" data-tu="dblink" ${DBL?'disabled':''}>${DBL?'Link entsteht …':'Link teilen'}</button>`}<button class="knopf hell" data-tu="teilen">${GERAET==='Gerät'?'Datei speichern':'Datei teilen'}</button>`:huelle()?`<button class="knopf hell" data-tu="teilen">Teilen</button><button class="knopf" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Zu den Optionen'}</button>`:'<button class="knopf" data-tu="teilen">GPX teilen oder speichern</button>'}</div><p class="fein">${imWeb()?`In COROS entsteht eine neue Route, deine alte bleibt. ${S.mit&&meinTeil()?.link?'Der Link führt zur Tour des Absenders. So entsteht kein zweiter Eintrag.':DB.an?'Der Link öffnet die Tour im Browser, ohne Anmeldung. Jeder mit dem Link kann sie sehen.':'Für den Link brauchst du einmal deine Dropbox, der andere nicht.'}`:'Es entsteht eine neue Route, deine alte bleibt. Teilen geht an WhatsApp, Dateien und andere Apps.'}</p>`;
+    else e.innerHTML=titel('Route senden')+`<label class="feld">Name der neuen Route<input id="titel" value="${esc(S.title)}" maxlength="90" autocomplete="off" enterkeyhint="done"></label>${still('f',faehrStand())?'':faehrHtml()}${A.fehler?`<p class="klein">${esc(A.fehler)}</p>`:''}${huelle()&&!KST.an&&!A.fehler?'<p class="klein">COROS ist noch nicht verbunden. Das machst du einmal in den Optionen.</p>':''}<div class="reihe">${imWeb()?`<button class="knopf breit" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Mit COROS verbinden'}</button></div><div class="reihe">${S.mit&&meinTeil()?.link?'<button class="knopf hell halb" data-tu="mitweiter">Link weitergeben</button>':`<button class="knopf hell halb" data-tu="dblink" ${DBL?'disabled':''}>${DBL===true?'Link entsteht …':'Link teilen'}</button>`}<button class="knopf hell halb" data-tu="teilen" ${DBL?'disabled':''}>${DBL==='datei'?'Datei entsteht …':GERAET==='Gerät'?'Datei speichern':'Datei teilen'}</button>`:huelle()?`<button class="knopf hell" data-tu="teilen">Teilen</button><button class="knopf" data-tu="${KST.an?'coros':'optionen'}" ${A.stand==='laeuft'?'disabled':''}>${A.stand==='laeuft'?'Wird gesendet …':KST.an?'An COROS senden':'Zu den Optionen'}</button>`:'<button class="knopf" data-tu="teilen">GPX teilen oder speichern</button>'}</div>${imWeb()&&DB.an&&!S.mit?schalt('dateimeld',OPT.dmeld!==false,'Datei meldet Änderungen<small>Der andere sieht, wenn du die Tour änderst.</small>'):''}<p class="fein">${imWeb()?`In COROS entsteht eine neue Route, deine alte bleibt. ${S.mit&&meinTeil()?.link?'Der Link führt zur Tour des Absenders. So entsteht kein zweiter Eintrag.':DB.an?(dateiMit()?'Wer den Link oder diese Datei hat, kann die Tour sehen, auch wenn du sie später änderst.':'Der Link öffnet die Tour im Browser, ohne Anmeldung. Jeder mit dem Link kann sie sehen.'):'Für den Link brauchst du einmal deine Dropbox, der andere nicht.'}`:'Es entsteht eine neue Route, deine alte bleibt. Teilen geht an WhatsApp, Dateien und andere Apps.'}</p>`;
   }
   // Im breiten Fenster steht die Liste der Checkpoints immer unter der Tour
   if(WEIT&&$('liste').hidden){$('liste').hidden=false;liste()}
@@ -1184,8 +1191,8 @@ function ortZu(p){let b='',v=1e9;const w={city:3,town:2.2,village:1.3,suburb:1.3
 // ---------------------------------------------------------------- Liste
 const bVor=(v,b)=>{const h=bAbschnitt(v,b);return h&&`<div class="bvor">${h}</div>`};
 function liste(){
-  const e=$('liste');if(e.hidden)return;const y=e.querySelector('main')?.scrollTop||0;
-  e.innerHTML=`<header><h1>${S.cps.length} Checkpoint${S.cps.length===1?'':'s'}</h1><button data-tu="karte">Karte</button></header><main>${S.cps.map((c,i)=>bVor(i?S.cps[i-1].d:0,c.d)+(i===OFFEN?`<div class="auf"><div class="oben"><i class="marke">${i+1}</i>${namensfeld(c,i)}<button class="zu" data-tu="weg" data-i="${i}" aria-label="Checkpoint ${i+1} löschen">${KREUZ(18)}</button></div>${c.u?umfeld(c,i):kmfeld(c,i)}</div>`:`<div class="zeile"><button data-tu="auf" data-i="${i}" aria-label="Checkpoint ${i+1} bearbeiten"><i class="marke">${i+1}</i><span><b class="${c.name?'':'leer'}">${esc(c.name)||'Name fehlt'}</b><small>km ${km(c.d)}, noch ${Math.round((T()-c.d)/1000)} km</small></span></button><em class="${c.neu?'neu':''}">${c.neu?'neu':'GPX'}</em><button class="zu" data-tu="weg" data-i="${i}" aria-label="Checkpoint ${i+1} löschen">${KREUZ(17)}</button></div>`)).join('')}${bVor(S.cps.length?S.cps[S.cps.length-1].d:0,T())}<div class="zeile ziel"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#1b1f1a"/><path d="M11.500 22V9h8l-2 3 2 3h-8" fill="none" stroke="#fff" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${esc(S.finish)}</b><span>${S.finish==='Ziel'?'':'Ziel, '}km ${km(T())}</span></div></main><footer><button class="knopf hell" data-tu="neu">+ Checkpoint</button><button class="knopf" data-tu="senden">Senden</button></footer>`;
+  const e=$('liste');if(e.hidden)return;const y=e.querySelector('main')?.scrollTop||0,O=POS(),m=O?.nah?O.m:0,n=m?geschafft(m):0,auf=GAUF||OFFEN>=0&&S.cps[OFFEN]?.d<=m+15;LM=O?.nah?O.m:-1;
+  e.innerHTML=`<header><h1>${S.cps.length} Checkpoint${S.cps.length===1?'':'s'}</h1><button data-tu="karte">Karte</button></header><main>${n?geschaftKopf(m,n):''}${S.cps.map((c,i)=>c.d<=m+15&&!auf?'':(n&&c.d>m+15&&!(S.cps[i-1]?.d>m+15)?hierZeile(m):'')+bVor(Math.max(n&&c.d>m+15?m:0,i?S.cps[i-1].d:0),c.d)+(i===OFFEN?`<div class="auf"><div class="oben"><i class="marke">${i+1}</i>${namensfeld(c,i)}<button class="zu" data-tu="weg" data-i="${i}" aria-label="Checkpoint ${i+1} löschen">${KREUZ(18)}</button></div>${c.u?umfeld(c,i):kmfeld(c,i)}</div>`:`<div class="zeile${n&&c.d<=m+15?' gz':''}"><button data-tu="auf" data-i="${i}" aria-label="Checkpoint ${i+1} bearbeiten"><i class="marke">${i+1}</i><span><b class="${c.name?'':'leer'}">${esc(c.name)||'Name fehlt'}</b><small>km ${km(c.d)}, noch ${Math.round((T()-c.d)/1000)} km</small></span></button><em class="${c.neu?'neu':''}">${c.neu?'neu':'GPX'}</em><button class="zu" data-tu="weg" data-i="${i}" aria-label="Checkpoint ${i+1} löschen">${KREUZ(17)}</button></div>`)).join('')}${n&&n===S.cps.length?hierZeile(m):''}${bVor(Math.max(n?m:0,S.cps.length?S.cps[S.cps.length-1].d:0),T())}<div class="zeile ziel"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#1b1f1a"/><path d="M11.500 22V9h8l-2 3 2 3h-8" fill="none" stroke="#fff" stroke-width="1.900" stroke-linejoin="round" stroke-linecap="round"/></svg><b>${esc(S.finish)}</b><span>${S.finish==='Ziel'?'':'Ziel, '}km ${km(T())}</span></div></main><footer><button class="knopf hell" data-tu="neu">+ Checkpoint</button><button class="knopf" data-tu="senden">Senden</button></footer>`;
   e.querySelector('main').scrollTop=y;platz();
 }
 const alles=()=>{blatt();liste();ordne();neuMalen()};
@@ -1287,14 +1294,14 @@ const tu={
   routeauf:()=>{RM={stapel:[],text:'',laeuft:false,zieh:null};melde('');waehle({art:'route'})},rmzurueck:()=>{const f=RM.stapel.pop();if(f){umLauf++;RM.text='';RM.laeuft=false;zurueck(f)}},abweg:u=>{RM.stapel.push(foto());RM.text='';ohneUmweg(u);S.cps=Core.tidy(S.cps,1);stand();alles()},
   stopp:(i,b)=>{const p=A.p,um=A.um,v=stoppWeg(),k=b.dataset.k;if(!v)return;const n=nameVon(p),f=()=>setzeAbschnitt(v,v===um.durch?'durch':'hin',n,k==='1'?{name:n,neu:true,id:p.id}:null,um.lokal,p);v.aus?.length?warne(v,f,A):f()},stoppart:()=>{A.durch=!A.durch;blatt();neuMalen()},warnja:()=>{const f=A.ok;A=A.von;f()},
   cp:i=>{const c=S.cps[i],[x,y]=stelle(c.d);A={art:'cp',i};FOLGT=false;zuklappen();blatt();const s=Math.max(V.s,512*2**11.3);fliege(mitte(x,y,s))},
-  zu:()=>{if(A.art==='warn'){A=A.von;alles();return}umLauf++;RM.zieh=null;RM.laeuft=false;A={art:A.art==='stopp'?'route':'tour'};alles()},liste:()=>{OFFEN=-1;$('liste').hidden=false;melde('');liste()},karte:()=>{$('liste').hidden=$('optionen').hidden=$('start').hidden=true;OFFEN=-1;A={art:'tour'};alles()},
+  zu:()=>{if(A.art==='warn'){A=A.von;alles();return}umLauf++;RM.zieh=null;RM.laeuft=false;A={art:A.art==='stopp'?'route':'tour'};alles()},liste:()=>{OFFEN=-1;GAUF=false;$('liste').hidden=false;melde('');liste();woBinIch()},karte:()=>{$('liste').hidden=$('optionen').hidden=$('start').hidden=true;OFFEN=-1;A={art:'tour'};alles()},
   auf:i=>{OFFEN=i;if(WEIT){A={art:'tour'};blatt();const[x,y]=stelle(S.cps[i].d);if(X(x)<30||X(x)>B-30||Y(y)<oben()+20||Y(y)>unten()-20)fliege(mitte(x,y))}liste()},weg:i=>{const c=S.cps[i];OFFEN=-1;if(A.art==='cp'||A.art==='punkt')A={art:'tour'};aendere(`${c.name||'Checkpoint '+(i+1)} gelöscht${c.u?', der Umweg ist wieder raus':''}.`,()=>{S.cps.splice(i,1);if(c.u)ohneUmweg(c.u)})},
   neu:()=>{$('liste').hidden=true;A={art:'neu'};alles()},setze:()=>{const d=zahl($('nkm').value)*1000;if(Number.isFinite(d))dazu(d,ortBei(d));else melde('Gib einen Kilometer ein, zum Beispiel 34,5.')},
   nimm:()=>{const p=A.p,d=A.um?.an??p.m;if(dazu(d,nameVon(p),p.id)&&p.k==='x')benenneEigenen(p.id)},umweg:(i,b)=>nimmUmweg(b.dataset.k),nochmal:()=>holeUmweg(A.p,A.art),hier:()=>dazu(A.d,ortBei(A.d)),
   senden:()=>{$('liste').hidden=true;OFFEN=-1;melde('');waehle({art:'senden'})},teilen,zurueck:()=>{$('fertig').hidden=true},
   coros:()=>{A={art:'senden',stand:'laeuft'};blatt();post.push({art:'coros',tu:'sende',...paket()})},
   url:(i,b)=>{const u=b.dataset.url;if(huelle()&&!imWeb())post.push({art:'url',url:u});else if(/^tel:/.test(u))location.href=u;else open(u,'_blank','noopener')},
-  abhier:(i,b)=>{HIERAB=b.dataset.k==='1';WF='';if(HIERAB&&!ORT)ortung(true);zeiten()},wobin:(i,b)=>{ORT.m=+b.dataset.d;zeiten()},
+  abhier:(i,b)=>{HIERAB=b.dataset.k==='1';ZWAHL=1;GROLL=false;WF='';if(HIERAB&&!POS())ortung(true);zeiten()},wobin:(i,b)=>{const o=POS();if(o)o.m=+b.dataset.d;zeiten()},geschafft:()=>{GAUF=!GAUF;const e=$('zeiten').hidden?null:$('zeiten').querySelector('main'),y=e?.scrollTop;if(e){zeiten();$('zeiten').querySelector('main').scrollTop=y}else{if(!GAUF)OFFEN=-1;liste()}},
   wetter:()=>{const m=$('wmenu');m.hidden=!m.hidden;wetterMenue()},
   kwahl:()=>{const m=$('kmenu');m.hidden=!m.hidden;kartenMenue()},kz:(i,b)=>{OPT.ka=b.dataset.k;KHIN=null;$('kmenu').hidden=true;kartenMenue();sichere();ruhe()},
   wz:(i,b)=>{const k=b.dataset.k;OPT.wz={w:zeigt('w'),v:zeigt('v'),r:zeigt('r'),s:zeigt('s'),t:zeigt('t'),[k]:!zeigt(k)};sichere();wetterMenue();WF='';alles()},
@@ -1305,9 +1312,9 @@ const tu={
   ding:(i,b)=>{if(b.dataset.k==='gep')meinRad().gep[i].an=!meinRad().gep[i].an;else OPT.rnr=i;dingNeu()},
   dingweg:(i,b)=>{const k=b.dataset.k,v=JSON.stringify([OPT.raeder,OPT.rnr]),L=dingL(k),n=L[i].n;L.splice(i,1);if(k==='raeder'&&(OPT.rnr>i||OPT.rnr>=OPT.raeder.length))OPT.rnr=Math.max(0,OPT.rnr-1);dingNeu();melde(n+' gelöscht.',()=>{[OPT.raeder,OPT.rnr]=JSON.parse(v);dingNeu()})},
   dingneu:(i,b)=>{const k=b.dataset.k;dingL(k).push(k==='gep'?{n:'Neues Gepäck',kg:1,an:true}:{n:'Neues Rad',kg:10,a:'rennrad',gep:meinRad().gep.map(g=>({...g}))});if(k==='raeder')OPT.rnr=OPT.raeder.length-1;dingNeu();const f=[...document.querySelectorAll(`[data-ding=${k}][data-f=n]`)].pop();f?.focus();f?.select()},
-  beschaff:()=>{tu.zeiten();const m=$('zeiten').querySelector('main'),e=$('beschaff');if(e)m.scrollTop=e.offsetTop-m.offsetTop-4},bzaus:()=>{BZ=null;alles()},
+  beschaff:()=>{tu.zeiten();GROLL=false;const m=$('zeiten').querySelector('main'),e=$('beschaff');if(e)m.scrollTop=e.offsetTop-m.offsetTop-4},bzaus:()=>{BZ=null;alles()},
   bzeig:(i,b)=>{BZ=b.dataset.k;$('zeiten').hidden=true;AB=null;ORT&&ortung(false);A={art:'tour'};alles();const L=belag().teile(0,T()).filter(t=>t[2]===BZ).flatMap(([v,e])=>[stelle(v),stelle((v+e)/2),stelle(e)]);if(L.length){const z=passe(L,60);z.s=Math.min(z.s,512*2**14);Object.assign(V,z);FOLGT=false;ruhe()}},
-  hierladen:()=>ladeHier(),zeiten:()=>{WF='';HIERAB=!!ORT&&!ORT.fehlt&&ORT.nah;melde('');$('zeiten').hidden=false;zeiten()},zeitzu:()=>{$('zeiten').hidden=true;AB=null;WF='';alles()},zeitopt:()=>{$('zeiten').hidden=true;zeigeOptionen('zeiten')},
+  hierladen:()=>ladeHier(),zeiten:()=>{WF='';HIERAB=!!ORT&&!ORT.fehlt&&ORT.nah;ZWAHL=0;GAUF=false;GROLL=true;melde('');$('zeiten').hidden=false;zeiten();woBinIch()},zeitzu:()=>{$('zeiten').hidden=true;AB=null;WF='';alles()},zeitopt:()=>{$('zeiten').hidden=true;zeigeOptionen('zeiten')},
   bereich:()=>klapp(!OPT.zuk),hblade:()=>hbLaden(),hbzeig:()=>{const u=hbLink();if(alsApp()&&/^(iPhone|iPad)$/.test(GERAET))location.href='x-safari-'+u;else window.open(u,'_blank','noopener')},
   verlauf:()=>{melde('');$('verlauf').hidden=false;verlauf();$('verlauf').querySelector('main').scrollTop=0},verlaufzu:()=>{$('verlauf').hidden=true;alles()},
   rueck:i=>{if(!protZu(i))melde('Dieser Schritt lässt sich nicht mehr zurücknehmen.');verlauf()},vor:i=>{if(!protZu(i+1))melde('Dieser Schritt lässt sich nicht wiederholen.');verlauf()},
@@ -1315,6 +1322,8 @@ const tu={
   start:()=>{ABF='';zeigeStart()},optionen:()=>zeigeOptionen(),
   optzu:()=>{$('optionen').hidden=true;KST.fehler='';if(VON==='zeiten'&&S)tu.zeiten();else if(VON==='senden'&&S)waehle({art:'senden'});else if(VON==='start'||!S)zeigeStart();else alles()},
   verbinden:()=>{KST.fehler='';KST.wartet=true;optionen();post.push({art:'coros',tu:'verbinden',von:VON})},safari:()=>{KST.fehler='';KST.wartet=true;optionen();post.push({art:'coros',tu:'safari',von:VON})},
+  pin:(i,b)=>{const{k,id}=b.dataset,ids=k==='teil'?(g=>g?[g.r,...g.U].map(r=>r.sid):[id])(teilG().find(g=>g.r.sid===id)):[id];
+    if(!pinWeg(k,ids)){const r=k==='coros'?ROUTEN.find(r=>r.id===id):null;OPT.pin=[...PIN(),{k,id,...(r?{name:r.name,km:r.km,tag:r.tag,sport:r.sport}:{})}].slice(-50)}sichere();const y=$('start').querySelector('main').scrollTop;zeigeBereiche();$('start').querySelector('main').scrollTop=y;[...$('bereiche').querySelectorAll('.pin')].find(e=>e.dataset.k===k&&e.dataset.id===id)?.focus({preventScroll:true})},
   klapp:(i,b)=>{OPT.zu={...OPT.zu,[b.dataset.k]:!OPT.zu?.[b.dataset.k]};sichere();zeigeStart()},
   rweg:(i,b)=>frageWeg(b.dataset.k,b.dataset.id),fr:i=>FRAGE?.[i]?.[1](),
   still:(i,b)=>setzeStill(b.dataset.k,b.dataset.k==='f'?faehrStand():teilOffenL().map(o=>o.p.neu.t).join()),laut:(i,b)=>setzeStill(b.dataset.k,null),
@@ -1391,15 +1400,30 @@ function tippe(x,y){
 let wache=0;
 function ortung(an){
   WF='';if(an){ORT={fehlt:true,x:-9,y:-9,la:0,genau:0};FOLGT=true;if(huelle()&&!imWeb())post.push({art:'ort',an:true});else{if(navigator.geolocation)wache=navigator.geolocation.watchPosition(p=>window.ort(p.coords.latitude,p.coords.longitude,p.coords.accuracy),e=>{if(e.code===1||ORT?.fehlt)window.ortFehler()},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});else window.ortFehler()}}
-  else{ORT=null;FOLGT=false;if(huelle()&&!imWeb())post.push({art:'ort',an:false});if(wache)navigator.geolocation.clearWatch(wache);wache=0}
+  else{ORT=EINM=null;FOLGT=false;if(huelle()&&!imWeb())post.push({art:'ort',an:false});if(wache)navigator.geolocation.clearWatch(wache);wache=0}
   $('ortung').setAttribute('aria-pressed',!!an);alles();
 }
 $('ortung').onclick=()=>{if(!S)return;if(!ORT)ortung(true);else if(!FOLGT&&!ORT.fehlt){FOLGT=true;zuMir()}else ortung(false)};
 function zuMir(){fliege(mitte(ORT.x,ORT.y,Math.max(V.s,512*2**11.6)))}
+// Unterwegs: Beim Öffnen von „Checkpoints“ und „Fahrzeiten“ einmal still nachsehen, wo man ist. Gefragt wird nie von selbst, nur wenn der Standort schon einmal erlaubt war
+let EINM=null,GAUF=false,GROLL=false,LM=-1;const POS=()=>ORT&&!ORT.fehlt?ORT:EINM,geschafft=m=>S.cps.filter(c=>c.d<=m+15).length;
+const aufStrecke=(la,lo,genau,alt)=>{const{list,best}=Core.passes(S.points,{lat:la,lon:lo},Math.max(150,Math.min(400,(genau||0)*2)));return{la,lo,genau:genau||0,m:list.length?(alt==null?list[0]:list.reduce((a,b)=>Math.abs(b.d-alt)<Math.abs(a.d-alt)?b:a)).d:best.d,ab:best.off,nah:list.length>0}};
+async function woBinIch(){
+  if(ORT||!navigator.geolocation||huelle()&&!imWeb()||!S)return;let ok=!!OPT.ortda;try{const r=await navigator.permissions.query({name:'geolocation'});ok=r.state==='granted'||ok&&r.state==='prompt'}catch(e){}if(!ok||ORT||!S)return;const id=S.id;
+  navigator.geolocation.getCurrentPosition(p=>{
+    if(ORT||S?.id!==id)return;const o=aufStrecke(p.coords.latitude,p.coords.longitude,p.coords.accuracy,EINM?.m);EINM=o.nah?o:null;if(!$('liste').hidden&&OFFEN<0)liste();
+    // Nur wer schon unterwegs ist, sieht von selbst den Rest: ab dem ersten Checkpoint und nicht, wenn ein anderer Tag geplant wird
+    if(!$('zeiten').hidden&&!HIERAB&&ZWAHL===0&&EINM&&geschafft(EINM.m)&&(!DATUM||DATUM===isoTag(new Date()))){HIERAB=true;WF='';zeiten()}
+  },()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+}
+let ZWAHL=0;
+const geschaftKopf=(m,n)=>{const l=S.cps.filter(c=>c.d<=m+15).pop();return`<button class="gkopf" data-tu="geschafft" aria-expanded="${GAUF}"><i>${HAKEN}</i><span><b>${n===1?'1 Checkpoint':n+' Checkpoints'} geschafft</b><small>bis km ${km(l.d)}</small></span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${GAUF?'M3 12L9 6L15 12':'M3 6L9 12L15 6'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`},
+  hierZeile=m=>`<div class="ghier"><i></i>Du bist hier, km ${km(m)}</div>`,HAKEN='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.500L7.500 14L15 4.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 window.ort=(la,lo,genau)=>{
   if(!ORT||!S)return;const erst=ORT.fehlt,alt=ORT.m,p={lat:la,lon:lo},{list,best}=Core.passes(S.points,p,Math.max(150,Math.min(400,genau*2)));
   const m=list.length?(alt==null?list[0]:list.reduce((a,b)=>Math.abs(b.d-alt)<Math.abs(a.d-alt)?b:a)).d:best.d;
-  ORT={la,lo,genau:genau||0,x:Karte.nx(lo),y:Karte.ny(la),m,ab:best.off,nah:list.length>0};
+  ORT={la,lo,genau:genau||0,x:Karte.nx(lo),y:Karte.ny(la),m,ab:best.off,nah:list.length>0};EINM=null;if(erst&&!OPT.ortda){OPT.ortda=true;sichere()}
+  if(!$('liste').hidden&&OFFEN<0&&Math.abs(LM-m)>200)liste();
   if(A.art==='tour')blatt();if(FOLGT&&!geste){if(erst)zuMir();else if(Math.hypot(X(ORT.x)-B/2,Y(ORT.y)-(oben()+unten())/2)>40)fliege(mitte(ORT.x,ORT.y),300);else{ordne();neuMalen()}}else neuMalen();
   if(HIERAB&&!$('zeiten').hidden&&!WL&&(!ZA||Math.abs(ZA.m-m)>200||Date.now()-ZA.t>6e4))zeiten();
 };
@@ -1590,7 +1614,7 @@ function oeffne(text,datei,o={}){
   try{
     protAb();PROT=null;ABL='';const meta=o.sid&&TEILE[o.sid]?.art==='mit'?metaAus(text):null,eig=o.eigen&&TEILE[o.eigen]?.art==='von'?metaAus(text):null,r=Core.parse(text),name=o.name||r.name||datei.replace(/\.gpx$/i,''),sp=ausSport(o.sport),typ=r.type&&(ausTyp(r.type)||!sp||sp==='cycling')?r.type:sp||r.type,cps=r.cps.map(c=>({name:vollerName(Core.short(c.name)),d:c.d,lat:c.lat,lon:c.lon,sym:c.sym}));
     S={name,title:neuerName(name),src:r.src,type:typ,typNeu:typ!==r.type,fuss:/run|jog|hik|walk/i.test(typ),rad:ausTyp(typ)||OPT.rad||'rennrad',points:r.points,basisP:r.points,cps,umwege:{},finish:Core.short(r.finish)||'Ziel',id:kennung(r.points),mitdir:!!o.mitdir,basis:JSON.stringify(r.cps.map(c=>[Core.short(c.roh||''),Math.round(c.d)])),alt:Object.fromEntries(r.cps.map((c,i)=>[Core.short(c.roh||''),cps[i].name]).filter(([v,n])=>v&&v!==n)),welt:r.points.map(p=>[Karte.nx(p.lon),Karte.ny(p.lat)])};
-    if(o.cid&&OPT.rid?.[o.cid]!==S.id){OPT.rid={...OPT.rid,[o.cid]:S.id};sichere()}BEL=GR=null;BZ=null;BLAUF++;Karte.OFF.clear();OFFP=null;OL=null;FLINIEN=[];AUFF=[];PUNKTE=[];WIND=null;MEHR=[];GEL=new Set(Karte.entlang(S.points,1250).map(k=>k.join('/')));INFO={};HOEHE=new Map();ORTE=new Map();A={art:'tour'};OFFEN=-1;HIERAB=false;AB=null;if(ORT)ortung(false);for(const k of['start','liste','fertig','optionen','zeiten','verlauf'])$(k).hidden=true;angefasst=false;leiste();blatt();groesse();if(B>50&&H>50)Object.assign(V,passe(S.welt));ruhe();if(meta){ladeMit(o.sid,meta);alles()}else if(eig){ladeEigen(o.eigen,eig);alles()}
+    if(o.cid&&OPT.rid?.[o.cid]!==S.id){OPT.rid={...OPT.rid,[o.cid]:S.id};sichere()}BEL=GR=null;BZ=null;EINM=null;GAUF=false;BLAUF++;Karte.OFF.clear();OFFP=null;OL=null;FLINIEN=[];AUFF=[];PUNKTE=[];WIND=null;MEHR=[];GEL=new Set(Karte.entlang(S.points,1250).map(k=>k.join('/')));INFO={};HOEHE=new Map();ORTE=new Map();A={art:'tour'};OFFEN=-1;HIERAB=false;AB=null;if(ORT)ortung(false);for(const k of['start','liste','fertig','optionen','zeiten','verlauf'])$(k).hidden=true;angefasst=false;leiste();blatt();groesse();if(B>50&&H>50)Object.assign(V,passe(S.welt));ruhe();if(meta){ladeMit(o.sid,meta);alles()}else if(eig){ladeEigen(o.eigen,eig);alles()}
     const n=[];if(!S.cps.length)n.push('In dieser Route stehen noch keine Checkpoints. Tippe auf die Strecke oder auf einen Punkt.');if(r.far.length)n.push(`Zu weit neben der Strecke und deshalb ausgelassen: ${r.far.slice(0,3).join(', ')}.`);if(r.cues)n.push(`${r.cues} Abbiegehinweise habe ich nicht als Checkpoints übernommen.`);melde(n.join(' '));
     KST.holt=null;protStart(null);post.push({art:'hole',id:S.id});if(!huelle())sammle();
   }catch(e){KST.holt=null;if(o.ablage)ABF=e.message;else KST.fehler=e.message;zeigeStart()}
@@ -1717,9 +1741,20 @@ const SORTEN={datum:['Datum',(a,b)=>a.tag<b.tag?-1:a.tag>b.tag?1:0],name:['Name'
 const auswahl=L=>{const s=sortiert(),f=SORTEN[s.k][1];return L.filter(sucheNach(SUCHE)).sort((a,b)=>s.auf?f(a,b):f(b,a))};
 const offRouten=()=>OLISTE.map(o=>({...o,tag:isoTag(new Date(o.t||0))}));
 const wegX=(k,r)=>`<button class="zu" data-tu="rweg" data-k="${k}" data-id="${esc(r.id)}" aria-label="${esc(r.name)} löschen">${KREUZ(17)}</button>`,routen=()=>ROUTEN.filter(r=>!OPT.weg?.includes(r.id));
-const zeilen=()=>{const L=auswahl(routen()),v=ROUTEN.length-routen().length;
-  return L.map(r=>`<div class="zeile"><button data-tu="route" data-id="${esc(r.id)}"><span><b>${esc(r.name)}</b><small>${KST.holt===r.id?'wird geladen …':`${nf.format(r.km)} km, ${datum(r.tag)}`}</small></span></button>${sportW(r.sport)?`<em>${esc(sportW(r.sport))}</em>`:''}${wegX('coros',r)}</div>`).join('')+
-    (KST.laedt?'<p class="leise">Routen werden geladen …</p>':KST.fehler?'<button class="knopf hell mitte" data-tu="neuladen">Noch einmal laden</button>':!L.length?'<p class="leise">Keine Route gefunden.</p>':WEITER?'<button class="knopf hell mitte" data-tu="mehr">Ältere Routen laden</button>':'')+(v?`<button class="knopf hell mitte" data-tu="rwieder">Gelöschte wieder zeigen (${v})</button>`:'')};
+const ohnePin=()=>routen().filter(r=>!pinDa('coros',r.id)),zeilen=()=>{const L=auswahl(ohnePin()),v=ROUTEN.length-routen().length;
+  return L.map(corosZeile).join('')+
+    (KST.laedt?'<p class="leise">Routen werden geladen …</p>':KST.fehler?'<button class="knopf hell mitte" data-tu="neuladen">Noch einmal laden</button>':!L.length&&(SUCHE.trim()||!routen().length)?'<p class="leise">Keine Route gefunden.</p>':WEITER?'<button class="knopf hell mitte" data-tu="mehr">Ältere Routen laden</button>':'')+(v?`<button class="knopf hell mitte" data-tu="rwieder">Gelöschte wieder zeigen (${v})</button>`:'')};
+// ---- Anpinnen: OPT.pin merkt sich Art und Kennung. Von COROS-Routen auch Name, Länge und Tag, weil COROS die Liste in Teilen schickt
+const PIN=()=>Array.isArray(OPT.pin)?OPT.pin:[],pinDa=(k,id)=>PIN().some(p=>p.k===k&&p.id===id),pinWeg=(k,L)=>{if(L.some(id=>pinDa(k,id))){OPT.pin=PIN().filter(p=>p.k!==k||!L.includes(p.id));return true}return false},
+  pinX=(k,id,name,an=pinDa(k,id))=>{return`<button class="pin" data-tu="pin" data-k="${k}" data-id="${esc(id)}" aria-pressed="${an}" aria-label="${esc(name)} ${an?'nicht mehr anpinnen':'anpinnen'}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 7 3.500 3.500v1.500H5.500V13.500L9 10Z" fill="${an?'#ff7a00':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 15v6.500" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>`};
+const corosZeile=r=>`<div class="zeile cz"><button data-tu="route" data-id="${esc(r.id)}"><span><b>${esc(r.name)}</b><small>${KST.holt===r.id?'wird geladen …':`${nf.format(r.km)} km, ${datum(r.tag)}`}</small></span></button>${sportW(r.sport)?`<em>${esc(sportW(r.sport))}</em>`:''}${pinX('coros',r.id,r.name)}${wegX('coros',r)}</div>`,
+  offZeile=o=>`<div class="zeile offz"><button data-tu="offauf" data-id="${esc(o.id)}"><span><b>${esc(o.name)}</b><small>${KST.holt===o.id?'wird geladen …':`${nf.format(o.km)} km, gespeichert ${datum(o.tag)}`}</small></span></button>${pinX('off',o.id,o.name)}${wegX('off',o)}</div>`;
+// Steht die Route nicht in dem Teil der Liste, den COROS schon geschickt hat, gilt das Gemerkte. Ist die Liste vollständig, gibt es sie nicht mehr
+const pinCoros=()=>PIN().filter(p=>p.k==='coros'&&!OPT.weg?.includes(p.id)).map(p=>ROUTEN.find(r=>r.id===p.id)||(WEITER||KST.laedt||KST.fehler||!ROUTEN.length?{id:p.id,name:p.name||'Route',km:+p.km||0,tag:/^\d{4}-\d\d-\d\d$/.test(p.tag)?p.tag:isoTag(new Date()),sport:p.sport||''}:null)).filter(Boolean);
+function pinListe(T){
+  const L=[...T.filter(g=>g.an).map(g=>({name:cpName(g.r.name||'')[0],km:g.r.km,tag:g.r.tag,h:()=>teilGruppe(g)})),...(huelle()&&KST.an?pinCoros():[]).map(r=>({...r,h:()=>corosZeile(r)})),...(huelle()?offRouten().filter(o=>pinDa('off',o.id)):[]).map(o=>({...o,h:()=>offZeile(o)}))],Z=auswahl(L);
+  return Z.length?`<h2 class="klapp pinne">Angepinnt <em>${Z.length}</em></h2><div id="pinl">${Z.map(z=>z.h()).join('')}</div>`:'';
+}
 // Rückfrage über der Seite. Knöpfe: [Text, Aktion]
 let FRAGE=null,FRV=null;
 function frage(titel,html,knoepfe){FRV=document.activeElement;FRAGE=knoepfe;const e=$('frage');e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="frt"><h2 id="frt">${titel}</h2>${html}${knoepfe.map(([t],i)=>`<button class="knopf${i?' rand':''}" data-tu="fr" data-i="${i}">${t}</button>`).join('')}</div>`;e.hidden=false;e.querySelector('.knopf:last-child').focus()}
@@ -1728,19 +1763,19 @@ $('frage').addEventListener('click',e=>{if(e.target===$('frage'))frageZu()});
 addEventListener('keydown',e=>{if(!FRAGE)return;if(e.key==='Escape')frageZu();else if(e.key==='Tab'){const K=[...$('frage').querySelectorAll('button')],i=K.indexOf(document.activeElement);e.preventDefault();K[(i+(e.shiftKey?-1:1)+K.length)%K.length].focus()}});
 // Löschen aus der App. COROS bietet dafür keinen Weg an, dort wird die Route nur hier ausgeblendet. OPT.rid: welche COROS-Route zu welcher Strecke gehört
 function frageWeg(k,id){
-  const cid=k==='coros'?id:Object.keys(OPT.rid||{}).find(c=>OPT.rid[c]===id),sid=k==='off'?id:OPT.rid?.[id],off=OLISTE.find(o=>o.id===sid),r=k==='off'?off:ROUTEN.find(o=>o.id===id);if(!r)return;
+  const cid=k==='coros'?id:Object.keys(OPT.rid||{}).find(c=>OPT.rid[c]===id),sid=k==='off'?id:OPT.rid?.[id],off=OLISTE.find(o=>o.id===sid),r=k==='off'?off:ROUTEN.find(o=>o.id===id)||pinCoros().find(o=>o.id===id);if(!r)return;
   const was=[sid?'deinen Checkpoints':'',off?'der Offline-Karte':''].filter(Boolean).join(' und ');
   frage(`„${esc(r.name)}“ löschen?`,`<p>Entfernt die Route aus dieser App${was?', mit '+was:''}.</p>${k==='coros'||cid?'<p><b>In COROS bleibt sie stehen.</b> Dort löschst du sie in der COROS-App: Entdecken, oben rechts Routenbibliothek, Route nach links wischen.</p><button class="plus" data-tu="url" data-url="https://support.coros.com/hc/en-us/articles/26912023890324">Anleitung von COROS öffnen</button>':''}`,[
-    ['Aus der App löschen',()=>{frageZu();if(cid){OPT.weg=[...new Set([...(OPT.weg||[]),cid])];if(OPT.rid){OPT.rid={...OPT.rid};delete OPT.rid[cid]}sichere()}
+    ['Aus der App löschen',()=>{frageZu();if(sid)pinWeg('off',[sid]);if(cid)pinWeg('coros',[cid]);if(cid){OPT.weg=[...new Set([...(OPT.weg||[]),cid])];if(OPT.rid){OPT.rid={...OPT.rid};delete OPT.rid[cid]}sichere()}
       if(sid){if(S?.id===sid){if(OL?.laeuft)post.push({art:'offline',tu:'abbruch',id:sid});OL=null;S=null;Karte.OFF.clear()}if(off)post.push({art:'offline',tu:'weg',id:sid});post.push({art:'vergiss',id:sid})}
       zeigeStart();melde(`„${r.name}“ ist aus der App gelöscht.`)}],
     ...(off?[['Nur die Offline-Karte löschen',()=>{frageZu();tu.offweg(0,{dataset:{id:sid}})}]]:[]),['Behalten',frageZu]]);
 }
 // Beide Bereiche der Startseite, jeder lässt sich zuklappen
 function bereiche(){
-  const O=huelle()?auswahl(offRouten()):[],kopf=(k,t,n)=>`<button class="klapp" data-tu="klapp" data-k="${k}" aria-expanded="${!OPT.zu?.[k]}">${t} <em>${n}</em><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${OPT.zu?.[k]?'M6 3L12 9L6 15':'M3 6L9 12L15 6'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`,f=KST.fehler?`<p class="fehler" role="alert">${esc(KST.fehler)}</p>`:'';
-  return teilListe()+(huelle()&&OLISTE.length?kopf('off','Offline gespeichert',O.length)+(OPT.zu?.off?'':`<div id="offl">${O.map(o=>`<div class="zeile offz"><button data-tu="offauf" data-id="${esc(o.id)}"><span><b>${esc(o.name)}</b><small>${KST.holt===o.id?'wird geladen …':`${nf.format(o.km)} km, gespeichert ${datum(o.tag)}`}</small></span></button>${wegX('off',o)}</div>`).join('')||'<p class="leise">Keine Route gefunden.</p>'}</div>`):'')+
-    (!huelle()?`<div class="leer">${f}<p>Öffne eine GPX-Datei. Deine Routen aus COROS zeigt nur die App auf dem iPhone.</p></div>`:KST.an?kopf('coros','Aus COROS',ROUTEN.length?auswahl(routen()).length+(WEITER?'+':''):'')+f+(OPT.zu?.coros?'':`<div id="routen">${zeilen()}</div>`):
+  const T=teilG(),O=huelle()?auswahl(offRouten().filter(o=>!pinDa('off',o.id))):[],kopf=(k,t,n)=>`<button class="klapp" data-tu="klapp" data-k="${k}" aria-expanded="${!OPT.zu?.[k]}">${t} <em>${n}</em><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${OPT.zu?.[k]?'M6 3L12 9L6 15':'M3 6L9 12L15 6'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`,f=KST.fehler?`<p class="fehler" role="alert">${esc(KST.fehler)}</p>`:'';
+  return pinListe(T)+teilListe(T.filter(g=>!g.an))+(huelle()&&OLISTE.some(o=>!pinDa('off',o.id))?kopf('off','Offline gespeichert',O.length)+(OPT.zu?.off?'':`<div id="offl">${O.map(offZeile).join('')||'<p class="leise">Keine Route gefunden.</p>'}</div>`):'')+
+    (!huelle()?`<div class="leer">${f}<p>Öffne eine GPX-Datei. Deine Routen aus COROS zeigt nur die App auf dem iPhone.</p></div>`:KST.an?kopf('coros','Aus COROS',ROUTEN.length?auswahl(ohnePin()).length+(WEITER?'+':''):'')+f+(OPT.zu?.coros?'':`<div id="routen">${zeilen()}</div>`):
     `<div class="leer"><h2>Deine Routen aus COROS</h2><p>Verbinde COROS einmal in den Optionen. Dann stehen hier alle deine Routen, auch die von Komoot.</p>${f}<button class="knopf" data-tu="optionen">Zu den Optionen</button></div>`);
 }
 const sucheHtml=()=>{if(!huelle()||!(OLISTE.length||ROUTEN.length))return'';const s=sortiert();return`<div class="kopfz"><input id="suche" type="search" placeholder="Name, Datum oder Kilometer suchen" aria-label="Name, Datum oder Kilometer suchen" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(SUCHE)}"><div class="sort" role="group" aria-label="Sortieren nach">${Object.entries(SORTEN).map(([k,[t]])=>`<button data-tu="sort" data-k="${k}" aria-pressed="${k===s.k}" ${k===s.k?`aria-label="${t}, ${s.auf?'aufsteigend':'absteigend'}"`:''}>${t}${k===s.k?`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="${s.auf?'M6 11V1M2 5L6 1L10 5':'M6 1V11M2 7L6 11L10 7'}" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}</button>`).join('')}</div></div>`};
@@ -1751,6 +1786,7 @@ const zeigeBereiche=()=>{ladeRest();$('bereiche').innerHTML=bereiche()};
 let ABL='',ABF='';
 window.ablage=o=>{ABL=o.laedt?'laedt':'';ABF=o.fehler||'';if(!$('start').hidden){zeigeStart();if(ABF)$('start').querySelector('main').scrollTop=0}};
 function zeigeStart(){
+  setTimeout(adresseZeigen);
   if(imWeb())fenster();
   VON='start';const e=$('start'),y=e.querySelector('main')?.scrollTop||0;$('liste').hidden=$('optionen').hidden=true;const da=!e.hidden;e.hidden=false;melde('');
   if(huelle()&&KST.an&&!ROUTEN.length&&!KST.laedt&&!KST.fehler){KST.laedt=true;post.push({art:'coros',tu:'liste'})}
@@ -1835,16 +1871,16 @@ window.geaendert=()=>{if(!DB.an)return;dbPost('offen');if(DB.auto===false)return
 window.dbxEnde=pfad=>{for(const r of Object.values(TEILE))if(r.art==='von'&&r.pfad===pfad)teilRaus(r.sid);if(!$('start').hidden)zeigeStart()};
 window.dbxZurueck=von=>{if(!S)zeigeStart();if(von==='zurueck'&&S?.mit){if(DB.an)gibZurueck(true);else frageZurueck();if(DB.fehler)melde(DB.fehler);return}if(von==='senden'&&S){A={art:'senden'};if(DB.an){$('start').hidden=true;alles();return}}zeigeOptionen(von);RT='allg';optionen();$('dropbox')?.scrollIntoView()};
 // Der Link ist fertig: Teilen und Kopieren brauchen einen eigenen Tipp, sonst erlaubt der Browser es nicht
-window.dbxLink=o=>{DBL=false;if(o.sid&&!o.fehler&&S){TEILE[o.sid]={art:'von',sid:o.sid,id:S.id,name:S.name,km:Math.round(T()/100)/10,t:Date.now(),link:o.link,url:o.url,pfad:o.pfad,sig:o.sig,rev:o.rev||0,stand:cpStand(),partner:[]};merkeTeile()}
-  if(A.art==='senden')blatt();if(o.fehler){melde(o.fehler);return}
-  linkFenster(o.alt?'Link zur Tour':'Der Link ist fertig',`Er öffnet „${esc(o.name)}“ im Browser, ohne Anmeldung. Jeder mit dem Link kann die Tour sehen und dir Änderungen vorschlagen.`,o.link,o.name)};
+window.dbxLink=o=>{const datei=DBL==='datei';DBL=false;if(o.sid&&!o.fehler&&S){TEILE[o.sid]={art:'von',sid:o.sid,id:S.id,name:S.name,km:Math.round(T()/100)/10,t:Date.now(),link:o.link,url:o.url,pfad:o.pfad,sig:o.sig,rev:o.rev||0,stand:cpStand(),partner:[]};merkeTeile()}
+  if(A.art==='senden')blatt();if(datei&&S&&!S.mit){if(o.fehler)frage('Ohne Meldung teilen?',`<p>${esc(o.fehler)} Die Datei geht auch so hinaus, meldet dann aber keine Änderungen.</p>`,[['So teilen',()=>{frageZu();gibDatei(paket())}],['Abbrechen',frageZu]]);else dateiFertig();return}if(o.fehler){melde(o.fehler);return}
+  linkFenster(o.alt?'Link zur Tour':'Der Link ist fertig',`Er öffnet „${esc(o.name)}“ im Browser, ohne Anmeldung. Jeder mit dem Link kann die Tour sehen und dir Änderungen vorschlagen.`,o.link,o.name,true)};
 window.dbxSicherungen=L=>{if(!L.length){melde('In deiner Dropbox liegt noch keine Sicherung.');return}
   frage('Welche Sicherung laden?','<p>Ersetzt die Optionen auf diesem Gerät. Checkpoints kommen dazu, bei gleichen Strecken gilt die Sicherung. COROS bleibt verbunden.</p>',[...L.slice(0,5).map(s=>[`${esc(s.geraet)}, ${dbTag(s.t)}`,()=>{frageZu();dbPost('lade',{pfad:s.pfad})}]),['Abbrechen',frageZu]])};
 Object.assign(tu,{dbverbinden:()=>{DB.wartet=true;DB.fehler='';optRuhig();dbPost('verbinden',{von:VON})},dbauto:()=>{DB.auto=DB.auto===false;dbPost('auto',{wert:DB.auto});if(DB.auto)dbPost('sichern');optRuhig()},dbsichern:()=>dbPost('sichern'),dbladen:()=>dbPost('sicherungen'),
   dbtrennen:()=>frage('Dropbox trennen?','<p>Die App sichert dann nicht mehr. Deine Sicherungen und geteilte Links bleiben in der Dropbox.</p>',[['Trennen',()=>{frageZu();DB={an:false,auto:true,zeit:0,fehler:'',geteilt:null};dbPost('trennen');optionen()}],['Behalten',frageZu]]),
   dblink:()=>{if(!DB.an){VON='senden';zeigeOptionen('senden');$('dropbox')?.scrollIntoView();return}if(DBL)return;const da=eigenerTeil();if(da){veroeffentliche();dbxLink({name:da.name,link:da.link,alt:true});return}DBL=true;const sid=zufallsId(),r=teilPaket({sid});blatt();dbPost('teile',{sid,name:r.name,titel:S.title,gpx:r.gpx,sig:r.sig,rev:r.rev})},
   dbzeig:i=>{const g=DB.geteilt?.[i];if(g)dbxLink({name:g.name,link:g.link,alt:true})},
-  dbende:i=>{const g=DB.geteilt?.[i];if(g)frage(`„${esc(g.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr. Wer die Tour schon übernommen hat, behält sie.</p>',[['Teilen beenden',()=>{frageZu();dbPost('ende',{url:g.url,pfad:g.pfad})}],['Weiter teilen',frageZu]])}});
+  dbende:i=>{const g=DB.geteilt?.[i];if(g)frage(`„${esc(g.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr, und verschickte Dateien melden keine Änderungen mehr. Wer die Tour schon übernommen hat, behält sie.</p>',[['Teilen beenden',()=>{frageZu();dbPost('ende',{url:g.url,pfad:g.pfad})}],['Weiter teilen',frageZu]])}});
 // ---------------------------------------------------------------- Gemeinsam an einer Tour: nur in der Web-App
 // Wer teilt, hat die Tour in seiner Dropbox (art 'von'). Wer den Link öffnet (art 'mit'), sieht den neuesten Stand und dazu seine eigenen Änderungen (ops).
 // Die gibt er als Link zurück oder legt sie in seine eigene Dropbox (kanal). Übernommen wird nur, was der Besitzer anhakt.
@@ -1870,6 +1906,7 @@ function veroeffentliche(){const r=eigenerTeil();if(!r||!DB.an||r.fremd)return;c
 window.teilAktuell=(sid,sig,rev,cps)=>{const r=TEILE[sid];if(!r)return;r.sig=sig;r.rev=rev;r.fremd=false;merkeTeile();meldeStand(r,cps)};
 // Auf einem anderen eigenen Gerät wurde weitergearbeitet: nichts überschreiben, sondern den neuen Stand anbieten
 window.teilFremd=sid=>{const r=TEILE[sid];if(!r||r.fremd)return;r.fremd=true;merkeTeile();if(S&&S.id===r.id&&A.art==='tour')blatt()};
+window.teilStand=()=>{if(S?.mit)melde('Der Absender hat die Tour inzwischen geändert. Das ist sein neuester Stand.')};
 window.teilRev=(sid,rev)=>{const r=TEILE[sid];if(r&&!r.rev)r.rev=rev;return r?.rev||0};
 
 // ---- Benachrichtigungen, nur in der Web-App. Jedes Gerät hat eine Adresse beim Push-Dienst seines Herstellers (adr).
@@ -1880,23 +1917,30 @@ const adrGut=L=>(Array.isArray(L)?L:[]).filter(a=>a&&typeof a.e==='string'&&a.e.
 const cpStand=()=>[...S.cps.map(cpKurz).map(({i,name,lat,lon})=>({i,name,lat,lon})),{i:'route',l:Math.round(T())+'/'+S.points.length}];
 const unterschied=(A,B)=>[...B.flatMap(c=>{const a=A.find(x=>x.i===c.i);if(c.i==='route')return a&&a.l!==c.l?[{t:'str'}]:[];return!a?[{t:'neu',name:c.name}]:a.name!==c.name?[{t:'mod',name:c.name}]:Core.hav(a,c)>30?[{t:'mod',ort:true,name:c.name}]:[]}),...A.filter(a=>a.i!=='route'&&!B.some(c=>c.i===a.i)).map(a=>({t:'weg',name:a.name}))];
 const kurzOps=L=>L.slice(0,3).map(o=>o.t==='str'?`${o.um?`Strecke km ${Math.round(o.um.von/1e3)} bis ${Math.round(o.um.bis/1e3)}`:'Strecke'} geändert`:`${kurzT(o.name,40)||'Checkpoint'} ${o.t==='neu'?'neu':o.t==='weg'?'gelöscht':o.ort?'verschoben':'umbenannt'}`).join(', ')+(L.length>3?` und ${L.length-3} weitere`:'');
-const meldeAn=r=>r.art==='von'?(r.partner||[]).flatMap(p=>p.melde||[]):r.melde||[],meldeGeht=r=>!!window.__bote&&meldeAn(r).length>0;
+const meldeAn=r=>r.art==='von'?[...new Map((r.partner||[]).flatMap(p=>p.melde||[]).map(a=>[a.e,a])).values()]:r.melde||[],meldeGeht=r=>!!window.__bote&&meldeAn(r).length>0;
 // Mehrere Änderungen kommen gesammelt: nach zwei Minuten Ruhe oder beim Verlassen der App
 function meldePlan(r,was,gleich){r.melden=was;merkeTeile();if(gleich)return meldeRaus(r.sid);post.push({art:'melden',tu:'bereit',sid:r.sid,an:meldeAn(r),was});clearTimeout(MUHR);MUHR=setTimeout(()=>meldeRaus(),120000)}
-function meldeRaus(nur){for(const r of Object.values(TEILE))if(r.melden&&(!nur||r.sid===nur)){if(meldeGeht(r))post.push({art:'melden',tu:'sende',sid:r.sid,an:meldeAn(r),was:r.melden});else delete r.melden}}
-function meldeRueck(r,p,hand){if(hand)LINKW={sid:r.sid,p};if(MELD.an)r.dabei=true;meldePlan(r,{v:1,art:'rueck',sid:r.sid,pid:p.pid,name:p.name,tour:kurzT(r.name,60),n:p.ops.length,kurz:kurzOps(p.ops),t:p.t,paket:p},hand)}
+function meldeRaus(nur){for(const r of Object.values(TEILE))if(r.melden&&(!nur||r.sid===nur)){if(meldeGeht(r))post.push({art:'melden',tu:'sende',sid:r.sid,an:meldeAn(r),was:r.melden});else{if(r.melden.art==='dabei')delete r.dabei;delete r.melden}}}
+// Wer eine geteilte Tour hat, meldet sich von selbst beim Absender an, je Gerät einmal. dabei: die Adresse, die er zuletzt bekommen hat, stumm: hier ausgeschaltet
+const VERS=new Set(),adrKurz=()=>eigAdr()?.e.slice(-24)||'';
+function meldeAb(r,art){OPT.pid=istId(OPT.pid)?OPT.pid:zufallsId();sichere();const name=kurzT(OPT.name,30)||'Jemand';r.dabei=art==='raus'?'':adrKurz();
+  meldePlan(r,{v:1,art,sid:r.sid,pid:OPT.pid,name,tour:kurzT(r.name,60),n:0,kurz:'',t:Date.now(),paket:{v:1,sid:r.sid,pid:OPT.pid,name,t:0,ops:[],...(art==='raus'?{raus:true}:{melde:[eigAdr()]})}},true)}
+function meldeAuto(){if(!eigAdr()||!window.__bote)return;let n=0;for(const r of Object.values(TEILE)){if(r.art!=='mit'||r.stumm||r.melden||!r.melde?.length||r.dabei===adrKurz()||VERS.has(r.sid))continue;if(++n>8)break;VERS.add(r.sid);meldeAb(r,'dabei')}}
+const GLOCKE='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15Z"/><path d="M10 21.500h4"/></svg>',schalt=(tu,an,text,bild='')=>`<button class="schalt" data-tu="${tu}" role="switch" aria-checked="${!!an}">${bild}<span>${text}</span><i></i></button>`;
+function meldeRueck(r,p,hand){if(hand)LINKW={sid:r.sid,p};if(MELD.an&&!r.stumm)r.dabei=adrKurz();meldePlan(r,{v:1,art:'rueck',sid:r.sid,pid:p.pid,name:p.name,tour:kurzT(r.name,60),n:p.ops.length,kurz:kurzOps(p.ops),t:p.t,paket:p},hand)}
 function meldeStand(r,cps){if(!Array.isArray(cps))return;const alt=r.stand;if(!alt){r.stand=cps;merkeTeile();return}const L=unterschied(alt,cps);if(!L.length){if(r.melden){delete r.melden;post.push({art:'melden',tu:'doch nicht',sid:r.sid});merkeTeile()}return}
   if(!meldeGeht(r)){r.stand=cps;merkeTeile();return}r.standNeu=cps;meldePlan(r,{v:1,art:'neu',sid:r.sid,tour:kurzT(r.name,60),n:L.length,kurz:kurzOps(L),t:Date.now()})}
 window.gemeldet=o=>{
-  const r=TEILE[o.sid],w=LINKW?.sid===o.sid?LINKW:null;if(w)LINKW=null;if(!r)return;const gut=o.codes?.some(c=>c>=200&&c<300),tot=new Set((o.e||[]).filter((e,i)=>o.codes?.[i]===404||o.codes?.[i]===410));
+  const r=TEILE[o.sid],w=LINKW?.sid===o.sid&&(!o.t||LINKW.p.t===o.t)?LINKW:null;if(w)LINKW=null;if(!r)return;const was=r.melden?.art,mein=!o.t||r.melden?.t===o.t;const gut=o.codes?.some(c=>c>=200&&c<300),tot=new Set((o.e||[]).filter((e,i)=>o.codes?.[i]===404||o.codes?.[i]===410));
   if(tot.size){const raus=L=>(L||[]).filter(a=>!tot.has(a.e));if(r.art==='von')for(const p of r.partner||[])p.melde=raus(p.melde);else r.melde=raus(r.melde)}
-  if(gut||o.codes&&!o.netz){delete r.melden;if(r.standNeu){r.stand=r.standNeu;delete r.standNeu}if(gut&&r.art==='mit')r.gemeldet=true}merkeTeile();
+  if(!mein){merkeTeile();return}if(!gut&&o.codes&&!o.netz&&was==='dabei')delete r.dabei;
+  if(gut||o.codes&&!o.netz){delete r.melden;if(r.standNeu){r.stand=r.standNeu;delete r.standNeu}if(gut&&r.art==='mit'&&was==='rueck')r.gemeldet=true}merkeTeile();
   if(w){if(gut&&o.paket)melde('Zurückgegeben. Der Absender bekommt eine Meldung.');else if(r.bekannt&&r.kanal)melde('Zurückgegeben.');else zeigeRueckLink(w.p,w.p.kanal||'')}if(S&&A.art==='tour'&&document.activeElement?.tagName!=='INPUT')blatt()};
-window.meldung=o=>{const auf=o.dann;delete o.dann;Object.assign(MELD,{laeuft:false,fehler:''},o);MELD.L=adrGut(MELD.L);if(!$('optionen').hidden)optRuhig();if(o.text)melde(o.text);if(auf==='bescheid'&&MELD.an)gibBescheid()};
+window.meldung=o=>{const auf=o.dann;delete o.dann;Object.assign(MELD,{laeuft:false,fehler:''},o);MELD.L=adrGut(MELD.L);if(!$('optionen').hidden)optRuhig();if(o.text)melde(o.text);else if(o.fehler&&$('optionen').hidden)melde(o.fehler);if(o.an)VERS.clear();if(auf==='bescheid'&&MELD.an)melde(BESCHEID);meldeAuto();if(S?.mit&&A.art==='tour'&&('an'in o||o.fehler)&&document.activeElement?.tagName!=='INPUT')blatt()};
 // Von selbst an: Der Browser verlangt einen Tipp und fragt dann einmal um Erlaubnis. Gefragt wird in der abgelegten App oder sobald es geteilte Touren gibt. Wer ausschaltet, wird nicht wieder gefragt
 addEventListener('click',e=>{if(MELD.an||MELD.aus||MELD.laeuft||MELD.gefragt||meldeKann()!=='ja'||Notification.permission==='denied'||!alsApp()&&!Object.keys(TEILE).length||e.target.closest?.('#frage,label,[data-tu=melden],[data-tu=meldeprobe],[data-tu=mitbescheid],[data-tu=teilen],[data-tu=ablage],[data-tu=installiere],[data-tu=dbverbinden],[data-tu=verbinden],[data-tu=optionen]'))return;MELD.gefragt=true;post.push({art:'melden',tu:'an',still:true})},true);
 // Was der Dienst im Hintergrund empfangen hat
-window.eingang=L=>{for(const j of L){const r=TEILE[j.sid];if(!r){if(!EWART.includes(j))EWART.push(j);continue}if(r.art==='von'&&j.paket)nimmRueck(r,j.paket);else if(r.art==='mit'&&j.art==='neu'&&j.t>(S?.mit?.sid===r.sid?S.mit.rev:0))r.neuerStand=true}
+window.eingang=L=>{for(const j of L){const r=TEILE[j.sid];if(!r){if(!EWART.includes(j))EWART.push(j);continue}if(r.art==='von'&&j.paket)nimmRueck(r,j.paket,j.t);else if(r.art==='mit'&&j.art==='neu'&&j.t>(S?.mit?.sid===r.sid?S.mit.rev:0))r.neuerStand=true}
   EWART=EWART.slice(-20);if(EWART.length&&DB.an)dbPost('abgleich');merkeTeile();if(S&&A.art==='tour'&&document.activeElement?.tagName!=='INPUT')blatt();if(!$('start').hidden&&$('bereiche'))zeigeBereiche();teilPruefe(true)};
 window.meldungAuf=sid=>{
   const r=TEILE[sid];if(!r){if(DB.an&&istId(sid)){MAUF=sid;dbPost('abgleich')}else melde('Diese Tour liegt nicht auf diesem Gerät. Verbinde hier deine Dropbox, dann erscheint sie.');return}
@@ -1907,28 +1951,31 @@ window.meldungAuf=sid=>{
 let NEUE=new Set();const neuesIn=r=>r.art==='mit'?!!r.neuerStand:(r.partner||[]).some(p=>p.neu&&p.neu.t>Math.max(p.t||0,p.gesehen||0)&&p.neu.ops.length);
 const zeigeZahl=()=>{const n=Object.values(TEILE).filter(neuesIn).length;try{(n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch?.(()=>{})}catch(e){}const N=new Set(Object.values(TEILE).filter(neuesIn).map(r=>r.sid));for(const sid of NEUE)if(!N.has(sid))post.push({art:'melden',tu:'gesehen',sid});NEUE=N};
 // ---- Eigene Geräte: Geteilte Touren, Partner und Adressen liegen in einer Datei der eigenen Dropbox (Teilen.json) und gelten für alle Geräte
-const partnerGut=p=>p&&istId(p.pid)?{pid:p.pid,name:kurzT(p.name,30)||'Jemand',t:+p.t||0,...(p.gesehen?{gesehen:+p.gesehen||0}:{}),...(Array.isArray(p.abgelehnt)&&p.abgelehnt.length?{abgelehnt:p.abgelehnt.filter(s=>typeof s==='string').slice(-200)}:{}),...(typeof p.kanal==='string'&&p.kanal.length<400?{kanal:p.kanal}:{}),...(adrGut(p.melde).length?{melde:adrGut(p.melde)}:{}),...(p.neu?{neu:{t:+p.neu.t||0,ops:opsGut(p.neu.ops)}}:{})}:null;
+const partnerGut=p=>p&&istId(p.pid)?{pid:p.pid,name:kurzT(p.name,30)||'Jemand',t:+p.t||0,...(p.gesehen?{gesehen:+p.gesehen||0}:{}),...(Array.isArray(p.abgelehnt)&&p.abgelehnt.length?{abgelehnt:p.abgelehnt.filter(s=>typeof s==='string').slice(-200)}:{}),...(typeof p.kanal==='string'&&p.kanal.length<400?{kanal:p.kanal}:{}),...(adrGut(p.melde).length?{melde:adrGut(p.melde)}:{}),...(p.raus?{raus:+p.raus||0}:{}),...(p.neu?{neu:{t:+p.neu.t||0,ops:opsGut(p.neu.ops)}}:{})}:null;
 let ABALT='';const abInhalt=()=>JSON.stringify([Object.values(TEILE).map(r=>r.art==='von'?[r.sid,r.pfad,(r.partner||[]).map(partnerGut)]:[r.sid,r.link]),OPT.tweg]);
 const abgleichPlan=()=>{if(!DB.an||abInhalt()===ABALT)return;clearTimeout(AUHR);AUHR=setTimeout(()=>dbPost('abgleich'),5000)};
 window.teilMisch=(j,geraete)=>{
   const W={...Object(j.weg),...OPT.tweg};let neu=false;for(const sid in W)if(TEILE[sid]?.art==='von'){delete TEILE[sid];neu=true}
   for(const[sid,b]of Object.entries(Object(j.von))){if(!istId(sid)||W[sid]||!b||typeof b.pfad!=='string')continue;const P=(Array.isArray(b.partner)?b.partner:[]).slice(0,30).map(partnerGut).filter(Boolean),r=TEILE[sid];
     if(!r){TEILE[sid]={art:'von',sid,name:kurzT(b.name,90)||'Tour',km:+b.km||0,t:+b.t||0,link:b.link,url:b.url,pfad:b.pfad,partner:P};neu=true;continue}if(r.art!=='von')continue;r.partner=r.partner||[];
-    for(const q of P){const p=r.partner.find(x=>x.pid===q.pid);if(!p){r.partner.push(q);neu=true;continue}if(q.t>(p.t||0)||(q.gesehen||0)>(p.gesehen||0)||(q.neu?.t||0)>(p.neu?.t||0)||q.kanal&&!p.kanal||q.melde&&!p.melde?.length){neu=true;p.t=Math.max(p.t||0,q.t);p.gesehen=Math.max(p.gesehen||0,q.gesehen||0);if((q.neu?.t||0)>(p.neu?.t||0))p.neu=q.neu;p.kanal=p.kanal||q.kanal;if(!p.melde?.length)p.melde=q.melde}}}
+    for(const q of P){const p=r.partner.find(x=>x.pid===q.pid);if(!p){r.partner.push(q);neu=true;continue}if((q.raus||0)>Math.max(p.raus||0,p.mt||0)){p.raus=q.raus;p.melde=q.melde||[];neu=true}if((q.raus||0)<(p.raus||0))delete q.melde;if(q.t>(p.t||0)||(q.gesehen||0)>(p.gesehen||0)||(q.neu?.t||0)>(p.neu?.t||0)||q.kanal&&!p.kanal||q.melde&&!p.melde?.length){neu=true;p.t=Math.max(p.t||0,q.t);p.gesehen=Math.max(p.gesehen||0,q.gesehen||0);if((q.neu?.t||0)>(p.neu?.t||0))p.neu=q.neu;p.kanal=p.kanal||q.kanal;if(!p.melde?.length)p.melde=q.melde}}}
   for(const[sid,b]of Object.entries(Object(j.mit)))if(istId(sid)&&!TEILE[sid]&&!W[sid]&&typeof b?.link==='string'){TEILE[sid]={art:'mit',sid,name:kurzT(b.name,90)||'Tour',km:+b.km||0,t:+b.t||0,link:b.link,ops:[]};neu=true}
   ABALT=abInhalt();if(neu){merkeTeile();if($('optionen').hidden&&!$('start').hidden)zeigeStart()}const R=Object.values(TEILE);
   if(EWART.length){const L=EWART;EWART=[];const da=L.filter(o=>TEILE[o.sid]);if(da.length)window.eingang(da)}if(MAUF){const sid=MAUF;MAUF='';if(TEILE[sid])setTimeout(()=>window.meldungAuf(sid));else melde('Diese Tour gibt es nicht mehr.')}
   return{v:1,geraete,weg:W,von:Object.fromEntries(R.filter(r=>r.art==='von').map(r=>[r.sid,{name:r.name,km:r.km,t:r.t,link:r.link,url:r.url,pfad:r.pfad,partner:(r.partner||[]).map(partnerGut).filter(Boolean)}])),mit:Object.fromEntries(R.filter(r=>r.art==='mit').map(r=>[r.sid,{name:r.name,km:r.km,t:r.t,link:r.link}]))}};
 // Neue Adressen in eine schon geteilte Datei schreiben, ohne dass sie als neuer Stand gilt
 window.teilAdressen=(text,L)=>{const m=text.match(/<!--gpx-finish:([A-Za-z0-9+/=]+)-->\s*$/);if(!m)return'';try{const j=lies64(m[1]);if(L.length)j.melde=L;else delete j.melde;return text.slice(0,m.index)+`<!--gpx-finish:${meta64(j)}-->\n`}catch(e){return''}};
-window.teilPfad=sid=>TEILE[sid]?.art==='von'?TEILE[sid].pfad:'';window.meldeNach=()=>meldeRaus();
+window.teilPfad=sid=>TEILE[sid]?.art==='von'?TEILE[sid].pfad:'';window.meldeNach=()=>{meldeRaus();meldeAuto()};
 window.teilMetaRev=text=>metaAus(text)?.rev||0;
-const gibBescheid=()=>{const r=meinTeil();if(!r)return;const p=gibPaket(r);r.dabei=true;meldePlan(r,{v:1,art:'dabei',sid:r.sid,pid:p.pid,name:p.name,tour:kurzT(r.name,60),n:0,kurz:'',t:p.t,paket:{...p,ops:[]}},true);melde('Du bekommst Bescheid, wenn sich die Tour ändert.');blatt()};
+window.teilEigen=j=>(!j.pid||j.pid===OPT.pid)&&!TEILE[j.sid]?.stumm;const BESCHEID='Du bekommst Bescheid, wenn sich die Tour ändert.';
 Object.assign(tu,{
   melden:()=>{if(MELD.laeuft)return;MELD.laeuft=true;MELD.fehler='';post.push({art:'melden',tu:MELD.an?'aus':'an'});optRuhig()},
+  dateimeld:()=>{OPT.dmeld=OPT.dmeld===false;sichere();blatt()},
   meldeprobe:()=>post.push({art:'melden',tu:'probe'}),
   eigneu:()=>{const r=eigenerTeil();if(r)post.push({art:'teil',tu:'oeffne',sid:r.sid,link:''})},
-  mitbescheid:()=>frage('Bescheid bekommen','<label for="frn">Dein Name</label><input id="frn" value="'+esc(OPT.name||'')+'" maxlength="30" autocomplete="off" enterkeyhint="done"><p style="margin-top:12px">Der Absender sieht deinen Namen. Ändert er die Tour, bekommst du eine Meldung.</p>',[['Einschalten',()=>{OPT.name=kurzT($('frn').value.trim(),30);if(!OPT.name){$('frn').focus();return}sichere();if(MELD.an){frageZu();gibBescheid()}else{post.push({art:'melden',tu:'an',dann:'bescheid'});frageZu()}}],['Abbrechen',frageZu]])});
+  mitbescheid:()=>{const r=meinTeil();if(!r||MELD.laeuft)return;if(!MELD.an){r.stumm=false;merkeTeile();MELD.laeuft=MELD.gefragt=true;post.push({art:'melden',tu:'an',dann:'bescheid'});return}
+    r.stumm=!r.stumm;if(r.stumm){const war=r.dabei;r.dabei='';if(r.melden?.art==='rueck'){delete r.melden.paket.melde;r.melden.paket.raus=true}else if(war)meldeAb(r,'raus');else delete r.melden}else{r.dabei='';VERS.delete(r.sid);if(r.melden?.art==='raus')delete r.melden;meldeAuto()}
+    merkeTeile();melde(r.stumm?'Zu dieser Tour kommt kein Bescheid mehr.':BESCHEID);blatt()}});
 function meldeHtml(){
   const k=meldeKann();if(!k)return'';const f=MELD.fehler?`<p class="fehler" role="alert">${esc(MELD.fehler)}</p>`:'';
   if(k!=='ja')return`<div class="block" id="melden"><h2>Benachrichtigungen</h2><p>${k==='home'?`Auf dem ${GERAET} geht das nur in der App auf dem Home-Bildschirm. Leg GPX-Finish dort ab und öffne es von da.`:'Dieser Browser kann keine Meldungen empfangen.'}</p></div>`;
@@ -1980,23 +2027,23 @@ function setzeFremdenUmweg(o,cp){
 // ---- Beim anderen: mit dir geteilt
 window.teilOffen=(text,link)=>{const m=metaAus(text);if(!m)return'';const r=TEILE[m.sid];if(r?.art==='von')return'von';TEILE[m.sid]={ops:[],...r,art:'mit',sid:m.sid,name:m.name,link,t:Date.now()};merkeTeile();return m.sid};
 function ladeMit(sid,m){
-  const r=TEILE[sid];S.mit={sid,basis:m.cps,rev:m.rev};S.id+='_'+sid;S.name=m.name;S.title=neuerName(m.name);S.cps=m.cps.map(c=>({...c}));r.km=Math.round(T()/100)/10;r.bekannt=m.bekannt.includes(OPT.pid);r.grev=m.rev;r.neuerStand=false;r.melde=m.melde;
+  const r=TEILE[sid];S.mit={sid,basis:m.cps,rev:m.rev};S.id+='_'+sid;S.name=m.name;S.title=neuerName(m.name);S.cps=m.cps.map(c=>({...c}));r.km=Math.round(T()/100)/10;r.bekannt=m.bekannt.includes(OPT.pid);r.grev=m.rev;r.neuerStand=false;r.melde=m.melde;meldeAuto();
   // Hat der Besitzer entschieden, fällt weg, was er schon gesehen hat
   let L=opsGut(r.ops);r.ab=neuFuerMich(opsGut(r.ab));if(r.gesendet&&(m.fertig[OPT.pid]||0)>=r.gesendet.t){const G=r.gesendet.ops,nein=neuFuerMich(L.filter(o=>schonDabei(G,o)));r.ab=[...r.ab.filter(o=>!nein.some(q=>q.i===o.i)),...nein].slice(-50);L=L.filter(o=>!schonDabei(G,o));r.gesendet=null}
   if(L.length)wendeAn(neuFuerMich(L));S.wegNeu=false;r.ops=aenderungen();merkeTeile();
 }
 function mitGeaendert(){const r=meinTeil();if(!r)return;S.wegNeu=false;r.ops=aenderungen();merkeTeile();teilPlan()}
 const schonDabei=(G,o)=>G.some(g=>g.t===o.t&&g.i===o.i&&g.name===o.name&&Math.abs(g.d-o.d)<30),offenMit=r=>{const g=r.gesendet?.ops||[];return r.ops.filter(o=>!schonDabei(g,o)).length||(r.gesendet&&r.ops.length!==g.length?1:0)};
-function gibPaket(r){OPT.pid=istId(OPT.pid)?OPT.pid:zufallsId();sichere();return{v:1,sid:r.sid,pid:OPT.pid,name:kurzT(OPT.name,30)||'Jemand',t:Date.now(),ops:r.ops,...(MELD.L.length?{melde:MELD.L}:{})}}
+function gibPaket(r){OPT.pid=istId(OPT.pid)?OPT.pid:zufallsId();sichere();return{v:1,sid:r.sid,pid:OPT.pid,name:kurzT(OPT.name,30)||'Jemand',t:Date.now(),ops:r.ops,...(r.stumm?{raus:true}:eigAdr()?{melde:[eigAdr()]}:{})}}
 const gesendet=(r,p)=>{r.gesendet={t:p.t,ops:p.ops.map(({t,i,name,d})=>({t,i,name,d}))};merkeTeile();if(S&&A.art==='tour')blatt()};
 // hand: der andere hat selbst auf Zurückgeben getippt
 function gibZurueck(hand){const r=meinTeil();if(!r||!hand&&(!r.kanal||!DB.an||!offenMit(r)))return;FERTIGR=gibPaket(r);dbPost('zurueck',{sid:r.sid,pid:FERTIGR.pid,paket:FERTIGR,kanal:r.kanal||'',pfad:r.zpfad||'',hand})}
 window.teilZurueck=o=>{const r=TEILE[o.sid],p=FERTIGR;if(o.fehler){if(o.hand)melde(o.fehler);return}if(!r||!p)return;r.kanal=o.kanal;if(o.pfad)r.zpfad=o.pfad;gesendet(r,p);if(!meldeGeht(r)){if(!r.bekannt)zeigeRueckLink(p,o.kanal);else if(o.hand)melde('Zurückgegeben.');return}meldeRueck(r,{...p,kanal:o.kanal},o.hand)};
 async function zeigeRueckLink(p,kanal){
   let t;try{const b=await einpacken(new TextEncoder().encode(JSON.stringify(kanal?{...p,kanal}:p)));t=b64(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){melde('Der Link ließ sich nicht erstellen.');return}
-  if(t.length>15000&&kanal){const q=await einpacken(new TextEncoder().encode(JSON.stringify({...p,ops:[],kanal})));t=b64(q).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  if(t.length>900&&kanal){const q=await einpacken(new TextEncoder().encode(JSON.stringify({...p,ops:[],kanal})));t=b64(q).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
   if(t.length>15000){melde('Das sind zu viele Änderungen für einen Link. Verbinde deine Dropbox, dann geht es.');return}
-  linkFenster('Schick diesen Link zurück',kanal?'Nur dieses eine Mal. Danach gehen deine Änderungen von selbst an den Absender.':'Der Absender sieht damit deine Änderungen und entscheidet, was er übernimmt.',location.origin+location.pathname+'#zurueck='+t,S?.name||'Tour');
+  linkFenster('Schick diesen Link zurück',kanal?'Nur dieses eine Mal. Danach gehen deine Änderungen von selbst an den Absender.':'Der Absender sieht damit deine Änderungen und entscheidet, was er übernimmt.',location.origin+location.pathname+'#zurueck='+t,S?.name||'Tour','rueck');
 }
 function frageZurueck(){
   const r=meinTeil();if(!r)return;const name=()=>{OPT.name=kurzT($('frage').querySelector('input').value.trim(),30);sichere();if(OPT.name)return true;$('frage').querySelector('input').focus();return false};
@@ -2014,10 +2061,10 @@ Object.assign(tu,{
   vorzu:()=>{OPT.vzu=!OPT.vzu;sichere();blatt()},
   vorweg:(i,b)=>{const r=meinTeil();if(!r)return;r.ab=opsGut(r.ab).filter(o=>o.i!==b.dataset.k);merkeTeile();blatt()},
   vorneu:(i,b)=>{const r=meinTeil(),o=opsGut(r?.ab).find(q=>q.i===b.dataset.k);if(!o)return;let ohne=0;aendere(()=>ohne?'Der Weg passt nicht mehr zu dieser Route.':'Wieder in deinen Vorschlägen.',()=>{ohne=wendeAn([o])})},
-  mitweiter:()=>{const r=meinTeil();if(r?.link)linkFenster('Link zur Tour','Er öffnet die Tour des Absenders. Deine Vorschläge sind erst dabei, wenn er sie angenommen hat.',location.origin+location.pathname+'#tour='+r.link,cpName(r.name)[0])}});
+  mitweiter:()=>{const r=meinTeil();if(r?.link)linkFenster('Link zur Tour','Er öffnet die Tour des Absenders. Deine Vorschläge sind erst dabei, wenn er sie angenommen hat.',location.origin+location.pathname+'#tour='+r.link,cpName(r.name)[0],true)}});
 function mitHtml(){
   const r=meinTeil();if(!r)return zweiKnoepfe();const n=r.ops.length,o=offenMit(r),z=zeichenHtml(),drei=`<div class="reihe${o&&z?' eng':''}"><button class="knopf hell${z?'':' halb'}" data-tu="liste">Checkpoints</button><button class="knopf hell${z?'':' halb'}" data-tu="zeiten">${o?'Zeiten':'Fahrzeiten'}</button>${z}</div>`,ra='<button class="knopf hell halb" data-tu="routeauf">Route ändern</button>'+VKN;
-  return`${r.neuerStand?'<div class="neuz"><button data-tu="mitneu">'+STIFT+'<span><b>Neuer Stand vom Absender</b><small>Antippen zum Laden, deine Änderungen bleiben.</small></span></button></div>':''}${r.gesendet&&!o?`<p class="klein">${r.kanal&&r.bekannt||r.gemeldet?'Deine Änderungen sind beim Absender.':'Zurückgegeben. Der Absender entscheidet, was er übernimmt.'}${r.bekannt||r.gemeldet?'':' <button class="plus" data-tu="mitlink">Link noch einmal zeigen</button>'}</p>`:''}${meldeKann()==='ja'&&r.melde?.length&&!r.dabei&&!r.gesendet&&!o?'<p class="klein"><button class="plus" data-tu="mitbescheid">Bescheid geben, wenn sich die Tour ändert</button></p>':''}${vorHtml(r)}${drei}${o?`<div class="reihe">${ra}<button class="knopf hell halb" data-tu="senden">Senden</button></div>`:''}<div class="reihe">${o?`<button class="knopf breit" data-tu="mitgib">${n===1?'1 Änderung':n+' Änderungen'} zurückgeben</button>`:ra+'<button class="knopf halb" data-tu="senden">Senden</button>'}</div>`;
+  return`${r.neuerStand?'<div class="neuz"><button data-tu="mitneu">'+STIFT+'<span><b>Neuer Stand vom Absender</b><small>Antippen zum Laden, deine Änderungen bleiben.</small></span></button></div>':''}${r.gesendet&&!o?`<p class="klein">${r.kanal&&r.bekannt||r.gemeldet?'Deine Änderungen sind beim Absender.':'Zurückgegeben. Der Absender entscheidet, was er übernimmt.'}${r.bekannt||r.gemeldet?'':' <button class="plus" data-tu="mitlink">Link noch einmal zeigen</button>'}</p>`:''}${meldeKann()==='ja'&&r.melde?.length&&!o?schalt('mitbescheid',MELD.an&&!r.stumm,'Bescheid bei Änderungen',GLOCKE):''}${vorHtml(r)}${drei}${o?`<div class="reihe">${ra}<button class="knopf hell halb" data-tu="senden">Senden</button></div>`:''}<div class="reihe">${o?`<button class="knopf breit" data-tu="mitgib">${n===1?'1 Änderung':n+' Änderungen'} zurückgeben</button>`:ra+'<button class="knopf halb" data-tu="senden">Senden</button>'}</div>`;
 }
 
 // ---- Beim Besitzer: Änderungen ansehen und übernehmen
@@ -2025,8 +2072,10 @@ const opKey=o=>[o.t,o.i,o.name,Math.round(o.d)].join('|'),partnerNeu=(r,p)=>p.ne
 function ladeEigen(sid,m){const r=TEILE[sid];S.id+='_'+sid;S.name=m.name;S.title=neuerName(m.name);S.cps=m.cps.map(c=>({...c}));r.id=S.id;r.km=Math.round(T()/100)/10;r.rev=m.rev;r.fremd=false;r.stand=cpStand();for(const p of r.partner||[])p.t=Math.max(p.t||0,m.fertig[p.pid]||0);r.sig=teilPaket(r).sig;merkeTeile()}
 const teilOffenL=()=>{const r=eigenerTeil();return(r?.partner||[]).map((p,i)=>({p,i,n:partnerNeu(r,p).length})).filter(o=>o.n)};
 function teilHtml(){const L=teilOffenL();if(eigenerTeil()?.fremd)return'<div class="neuz"><button data-tu="eigneu">'+STIFT+'<span><b>Neuer Stand von deinem anderen Gerät</b><small>Antippen zum Laden. Was du hier zuletzt geändert hast, fällt dann weg.</small></span></button></div>';if(!L.length||still('p',L.map(o=>o.p.neu.t).join()))return'';return L.map(({p,i,n},k)=>`<div class="neuz"><button data-tu="teilzeig" data-i="${i}">${STIFT}<span><b>${esc(p.name)} hat etwas geändert</b><small>${n===1?'1 Änderung':n+' Änderungen'}, ${dbTag(p.neu.t)}</small></span></button>${k?'':zuX('p','Hinweis auf Änderungen')}</div>`).join('')}
-function nimmRueck(r,j){
-  if(!j||j.v!==1||j.sid!==r.sid||!istId(j.pid)||!zahlOk(j.t))return false;r.partner=r.partner||[];let p=r.partner.find(x=>x.pid===j.pid);if(!p){if(r.partner.length>=30)return false;r.partner.push(p={pid:j.pid,t:0})}p.name=kurzT(j.name,30)||'Jemand';const ml=adrGut(j.melde);if(ml.length)p.melde=ml;const k=j.kanal;if(k&&typeof k==='string'&&k.length<400)p.kanal=k;
+function nimmRueck(r,j,mt){
+  if(!j||j.v!==1||j.sid!==r.sid||!istId(j.pid)||!zahlOk(j.t))return false;r.partner=r.partner||[];let p=r.partner.find(x=>x.pid===j.pid);if(!p){if(r.partner.length>=30)return false;r.partner.push(p={pid:j.pid,t:0})}p.name=kurzT(j.name,30)||'Jemand';const ml=adrGut(j.melde),z=zahlOk(mt)?Math.min(mt,Date.now()+6e4):j.t;
+  // Abgemeldet: Ältere Pakete, die noch in der Dropbox liegen, melden niemanden wieder an
+  if(j.raus===true){if(z>Math.max(p.raus||0,p.mt||0)){p.raus=z;p.melde=[]}}else if(ml.length&&z>(p.raus||0)){p.melde=ml;p.mt=Math.max(p.mt||0,z)}const k=j.kanal;if(k&&typeof k==='string'&&k.length<400)p.kanal=k;
   // Große Änderungen passen in keine Meldung und keinen Link: Dann kommt nur der Verweis, und die Datei wird gleich nachgeladen
   if(k&&Array.isArray(j.ops)&&!j.ops.length)return p;if(j.t>(p.neu?.t||0)&&j.t<Date.now()+864e5)p.neu={t:j.t,ops:opsGut(j.ops)};return p;
 }
@@ -2057,13 +2106,15 @@ Object.assign(tu,{
     // Offenes bleibt stehen. Erst wenn alles entschieden ist, gilt das Paket als erledigt
     if(offen)p.abgelehnt=[...(p.abgelehnt||[]),...nein.map(opKey)];else{p.t=p.neu.t;p.neu=null;delete p.abgelehnt}merkeTeile();teilPlan();const rest=offen?` ${offen===1?'1 Änderung ist':offen+' Änderungen sind'} noch offen.`:'';
     if(!ja.length){alles();melde('Nichts übernommen.'+rest);return}let ohne=0;aendere(()=>`${J.length===1?'1 Änderung':J.length+' Änderungen'} von ${p.name} übernommen.${rest}${ohne?' Ein Weg passte nicht mehr zu deiner Route.':''}`,()=>{for(const o of[...J].sort((x,y)=>(y.o.t==='str')-(x.o.t==='str'))){ohne+=wendeAn([o.o,...o.mit]);S.cps=Core.tidy(S.cps,1);protokoll(p.name)}})}});
-// Nach Neuem sehen: beim Öffnen und alle anderthalb Minuten, solange die App vorn ist
-function teilPruefe(gleich){
-  if(!imWeb()||navigator.onLine===false||document.hidden||!gleich&&Date.now()-TEILT<30000)return;TEILT=Date.now();const L=[];for(const r of Object.values(TEILE)){if(r.art==='von')for(const p of r.partner||[])if(p.kanal)L.push({sid:r.sid,pid:p.pid,ort:p.kanal});if(r.art==='mit'&&S?.mit?.sid===r.sid)L.push({sid:r.sid,ort:r.link})}
-  if(L.length)post.push({art:'teil',tu:'pruefe',L:L.slice(0,30)});
+// Nach Neuem sehen, auch ohne Benachrichtigungen: beim Öffnen und bei der Rückkehr alle geteilten Touren, solange die App vorn ist alle anderthalb Minuten die offene und Vorschläge zu den eigenen
+let TEILA=0;
+function teilPruefe(gleich,alle){
+  if(!imWeb()||navigator.onLine===false||document.hidden)return;const jetzt=Date.now();alle=(alle||!TEILA)&&jetzt-TEILA>=30000;if(!alle&&!gleich&&jetzt-TEILT<30000)return;TEILT=jetzt;if(alle)TEILA=jetzt;const L=[],offen=S?.mit?.sid;
+  for(const r of Object.values(TEILE)){if(r.art==='von')for(const p of r.partner||[])if(p.kanal)L.push({sid:r.sid,pid:p.pid,ort:p.kanal});if(r.art==='mit'&&r.link&&(r.sid===offen||alle))L.push({sid:r.sid,ort:r.link})}
+  if(L.length)post.push({art:'teil',tu:'pruefe',L:L.sort((a,b)=>(b.sid===offen)-(a.sid===offen)).slice(0,alle?60:30)});
 }
 window.teilNeu=o=>{const r=TEILE[o.sid];if(!r)return;let neu=false;if(o.pid){let j;try{j=JSON.parse(o.text)}catch(e){return}if(j.pid!==o.pid)return;const v=r.partner?.find(p=>p.pid===o.pid)?.neu?.t;delete j.kanal;const p=nimmRueck(r,j);neu=p&&p.neu?.t!==v}else if(S?.mit?.sid===o.sid){const m=metaAus(o.text);if(m)r.melde=m.melde;if(m&&m.rev>S.mit.rev){r.neuerStand=true;neu=true}}else if(r.art==='mit'){const m=metaAus(o.text);if(m){r.melde=m.melde;if(!r.grev)r.grev=m.rev;else if(m.rev>r.grev&&!r.neuerStand){r.neuerStand=true;neu=true}}}
-  if(!neu)return;merkeTeile();if(S&&A.art==='tour'&&document.activeElement?.tagName!=='INPUT')blatt();if(!$('start').hidden&&$('bereiche'))zeigeBereiche()};
+  meldeAuto();if(!neu)return;merkeTeile();if(S&&A.art==='tour'&&document.activeElement?.tagName!=='INPUT')blatt();if(!$('start').hidden&&$('bereiche'))zeigeBereiche()};
 // ---- Aktualisieren: auf jeder Seite nach unten ziehen, in der Tour an der Leiste mit den Punkten. Ein Kreis kommt mit dem Finger, dreht sich beim Nachsehen und verschwindet wieder
 // Sieht nach zurückgegebenen Änderungen, neuen Ständen geteilter Touren, eigenen Geräten, Routen in COROS, Updates und Wetter
 let FRISCH=null;
@@ -2084,7 +2135,7 @@ function frische(){
     weich(true);z.style.translate=`-50% ${SOLL-4}px`;schiebe(SOLL-6);z.classList.add('dreht');frische().catch(()=>{}).then(()=>{z.classList.remove('dreht');z.classList.add('da');seite=document.contains(seite)?seite:null;setTimeout(zurueck2,420)})};
   document.addEventListener('touchend',()=>los(false));document.addEventListener('touchcancel',()=>los(true));
 }
-setInterval(()=>teilPruefe(),90000);document.addEventListener('visibilitychange',()=>teilPruefe());
+setInterval(()=>teilPruefe(),90000);document.addEventListener('visibilitychange',()=>teilPruefe(false,true));
 const teilNach=()=>{if(!imWeb()||!S)return;const r=eigenerTeil();if(r){if(DB.an&&r.pfad)dbPost('stimmt',{sid:r.sid,pfad:r.pfad});teilPlan();if(r.zeig){const i=(r.partner||[]).findIndex(p=>p.pid===r.zeig);r.zeig='';merkeTeile();if(i>=0)zeigeRueck(i)}}teilPruefe(true);if(A.art==='tour'&&(r||S.mit))blatt()};
 // Gleiche Tour: gleicher Name, CP zählt nicht mit, und fast gleich lang. Vorn steht die mit dir geteilte, sonst die neueste. Deine eigenen Links dazu stehen darunter
 const TAUF=new Set(),teilNeues=r=>r.art==='von'?(r.partner||[]).filter(p=>p.neu&&p.neu.t>(p.t||0)&&p.neu.ops.length).map(p=>p.name):r.neuerStand?['']:[];
@@ -2094,24 +2145,50 @@ function teilGruppen(L){
   for(const r of L.filter(r=>r.art==='von').sort((a,b)=>(b.t||0)-(a.t||0))){const g=G.find(g=>passt(g.r,r));if(g)g.U.push(r);else G.push({r,U:[]})}
   const wo2=r=>L.indexOf(r);return G.sort((a,b)=>Math.min(...[a.r,...a.U].map(wo2))-Math.min(...[b.r,...b.U].map(wo2)));
 }
-function teilListe(){
-  const L=teilGruppen(auswahl(Object.values(TEILE).map(r=>({...r,km:r.km||0,tag:isoTag(new Date(r.t||0))}))));if(!Object.keys(TEILE).length)return'';const zu=OPT.zu?.teil;
-  const zeile=(r,unter)=>{const n=teilNeues(r),name=cpName(r.name||'')[0],o=r.art==='mit'?(r.ops||[]).length:0,a=r.art==='mit'?(r.ab||[]).length:0;return`<div class="zeile offz${unter?' unter':''}"><button data-tu="teilauf" data-id="${r.sid}"><span><b>${esc(name)}</b><small>${KST.holt===r.sid?'wird geladen …':n.length&&r.art==='von'?`Neues von ${esc(n.join(', '))}`:n.length?'neuer Stand vom Absender':`${nf.format(r.km)} km, ${unter?'geteilt '+datum(r.tag):r.art==='von'?'von dir geteilt':'mit dir geteilt'}`}</small>${o||a?`<span class="vst">${o?`<em class="vof">${o===1?'1 Vorschlag':o+' Vorschläge'} offen</em>`:''}${a?`<em class="vab">${a} abgelehnt</em>`:''}</span>`:''}</span></button>${n.length?'<em class="neu">neu</em>':''}<button class="zu" data-tu="teilweg" data-id="${r.sid}" aria-label="${esc(name)}${unter?', deinen Link vom '+datum(r.tag):''} entfernen">${KREUZ(17)}</button></div>`};
-  // Gibt es bei einem eigenen Link etwas Neues, steht er offen da
-  const gruppe=({r,U})=>{const neu=U.some(u=>teilNeues(u).length),auf=neu||TAUF.has(r.sid)||U.some(u=>u.sid===KST.holt),n=U.length;return zeile(r)+(n?`<button class="ugr" data-tu="teilgr" data-id="${r.sid}" aria-expanded="${auf}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${auf?'M3 6L9 12L15 6':'M6 3L12 9L6 15'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>${r.art==='mit'?`Von dir geteilt: ${n===1?'1 Link':n+' Links'}`:n===1?'1 älterer Link von dir':n+' ältere Links von dir'}</button>${auf?U.map(u=>zeile(u,true)).join(''):''}`:'')};
-  return`<button class="klapp" data-tu="klapp" data-k="teil" aria-expanded="${!zu}">Geteilte Touren <em>${L.length}</em><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${zu?'M6 3L12 9L6 15':'M3 6L9 12L15 6'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${zu?'':`<div id="teill">${L.map(gruppe).join('')||'<p class="leise">Keine Route gefunden.</p>'}</div>`}`;
+const teilZeile=(r,unter,an)=>{const n=teilNeues(r),name=cpName(r.name||'')[0],o=r.art==='mit'?(r.ops||[]).length:0,a=r.art==='mit'?(r.ab||[]).length:0;return`<div class="zeile offz${unter?' unter':''}"><button data-tu="teilauf" data-id="${r.sid}"><span><b>${esc(name)}</b><small>${KST.holt===r.sid?'wird geladen …':n.length&&r.art==='von'?`Neues von ${esc(n.join(', '))}`:n.length?'neuer Stand vom Absender':`${nf.format(r.km)} km, ${unter?'geteilt '+datum(r.tag):r.art==='von'?'von dir geteilt':'mit dir geteilt'}`}</small>${o||a?`<span class="vst">${o?`<em class="vof">${o===1?'1 Vorschlag':o+' Vorschläge'} offen</em>`:''}${a?`<em class="vab">${a} abgelehnt</em>`:''}</span>`:''}</span></button>${n.length?'<em class="neu">neu</em>':''}${unter?'':pinX('teil',r.sid,name,!!an)}<button class="zu" data-tu="teilweg" data-id="${r.sid}" aria-label="${esc(name)}${unter?', deinen Link vom '+datum(r.tag):''} entfernen">${KREUZ(17)}</button></div>`};
+// Gibt es bei einem eigenen Link etwas Neues, steht er offen da
+const teilGruppe=({r,U,an})=>{const neu=U.some(u=>teilNeues(u).length),auf=neu||TAUF.has(r.sid)||U.some(u=>u.sid===KST.holt),n=U.length;return teilZeile(r,false,an)+(n?`<button class="ugr" data-tu="teilgr" data-id="${r.sid}" aria-expanded="${auf}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${auf?'M3 6L9 12L15 6':'M6 3L12 9L6 15'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>${r.art==='mit'?`Von dir geteilt: ${n===1?'1 Link':n+' Links'}`:n===1?'1 älterer Link von dir':n+' ältere Links von dir'}</button>${auf?U.map(u=>teilZeile(u,true)).join(''):''}`:'')};
+// Eine Gruppe ist angepinnt, wenn eine ihrer Touren es ist. an: steht oben, sids: alle Touren darin
+const teilG=()=>{const alle=Object.values(TEILE).map(r=>({...r,km:r.km||0,tag:isoTag(new Date(r.t||0))}));return teilGruppen(auswahl(alle)).map(g=>({...g,an:[g.r,...g.U].some(r=>pinDa('teil',r.sid))}))};
+function teilListe(L){
+  if(!Object.keys(TEILE).length||!L.length&&!SUCHE.trim())return'';const zu=OPT.zu?.teil;
+  return`<button class="klapp" data-tu="klapp" data-k="teil" aria-expanded="${!zu}">Geteilte Touren <em>${L.length}</em><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${zu?'M6 3L12 9L6 15':'M3 6L9 12L15 6'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${zu?'':`<div id="teill">${L.map(teilGruppe).join('')||'<p class="leise">Keine Route gefunden.</p>'}</div>`}`;
 }
 window.teilFehler=t=>{KST.holt=null;if(!$('start').hidden)zeigeStart();melde(t)};
-const teilRaus=sid=>{OPT.tweg=Object.fromEntries([...Object.entries(OPT.tweg||{}),[sid,Date.now()]].slice(-100));sichere();delete TEILE[sid];merkeTeile();post.push({art:'teil',tu:'weg',sid});if(S?.mit?.sid===sid)S=null};
-function linkFenster(titel,text,link,name){
+const teilRaus=sid=>{pinWeg('teil',[sid]);OPT.tweg=Object.fromEntries([...Object.entries(OPT.tweg||{}),[sid,Date.now()]].slice(-100));sichere();delete TEILE[sid];merkeTeile();post.push({art:'teil',tu:'weg',sid});if(S?.mit?.sid===sid)S=null};
+// ---- QR-Code, auf dem Gerät erzeugt: Bytes, Fehlerstufe M, Größe 1 bis 25 (bis 997 Zeichen). Gibt die Zeilen als Listen aus 0 und 1 zurück, null wenn der Text zu lang ist
+const QRK=[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28],QRB=[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21];
+function qrCode(text){
+  const D=new TextEncoder().encode(text),raw=v=>{let r=(16*v+128)*v+64;if(v>1){const n=(v/7|0)+2;r-=(25*n-10)*n-55;if(v>6)r-=36}return r},platz=v=>(raw(v)>>3)-QRK[v-1]*QRB[v-1];let v=1;while(v<=25&&platz(v)*8<4+(v<10?8:16)+D.length*8)v++;if(v>25)return null;
+  const B=[],bits=(w,n)=>{for(let i=n-1;i>=0;i--)B.push(w>>i&1)};bits(4,4);bits(D.length,v<10?8:16);for(const d of D)bits(d,8);const soll=platz(v)*8;bits(0,Math.min(4,soll-B.length));while(B.length%8)B.push(0);for(let p=0xec;B.length<soll;p^=0xec^0x11)bits(p,8);
+  const C=[];for(let i=0;i<B.length;i+=8)C.push(parseInt(B.slice(i,i+8).join(''),2));
+  // Reed-Solomon im Körper mit 256 Elementen
+  const mal=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=z<<1^(z>>>7)*0x11d;z^=(y>>>i&1)*x}return z},nk=QRK[v-1],nb=QRB[v-1],G=Array(nk).fill(0);G[nk-1]=1;for(let i=0,w=1;i<nk;i++){for(let j=0;j<nk;j++){G[j]=mal(G[j],w);if(j+1<nk)G[j]^=G[j+1]}w=mal(w,2)}
+  const ges=raw(v)>>3,kurz=nb-ges%nb,lk=(ges/nb|0)-nk,DB=[],KB=[];for(let i=0,k=0;i<nb;i++){const d=C.slice(k,k+=lk+(i<kurz?0:1)),r=Array(nk).fill(0);for(const x of d){const f=x^r.shift();r.push(0);G.forEach((g,j)=>r[j]^=mal(g,f))}DB.push(d);KB.push(r)}
+  const E=[];for(let i=0;i<=lk;i++)for(const d of DB)if(i<d.length)E.push(d[i]);for(let i=0;i<nk;i++)for(const k of KB)E.push(k[i]);
+  const n=v*4+17,M=Array.from({length:n},()=>Array(n).fill(0)),X=Array.from({length:n},()=>Array(n).fill(false)),f=(x,y,w)=>{M[y][x]=w?1:0;X[y][x]=true};
+  for(let i=0;i<n;i++){f(6,i,i%2===0);f(i,6,i%2===0)}for(const[cx,cy]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const a=cx+x,b=cy+y,d=Math.max(Math.abs(x),Math.abs(y));if(a>=0&&a<n&&b>=0&&b<n)f(a,b,d!==2&&d!==4)}
+  if(v>1){const na=(v/7|0)+2,st=Math.ceil((v*4+4)/(na*2-2))*2,L=[6];for(let p=n-7;L.length<na;p-=st)L.splice(1,0,p);L.forEach((cx,i)=>L.forEach((cy,j)=>{if(!i&&!j||!i&&j===na-1||i===na-1&&!j)return;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)f(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y))!==1)}))}
+  if(v>6){let r=v;for(let i=0;i<12;i++)r=r<<1^(r>>>11)*0x1f25;const b=v<<12|r;for(let i=0;i<18;i++){const w=b>>>i&1,x=n-11+i%3,y=i/3|0;f(x,y,w);f(y,x,w)}}
+  const form=m=>{let r=m;for(let i=0;i<10;i++)r=r<<1^(r>>>9)*0x537;const b=(m<<10|r)^0x5412,g=i=>b>>>i&1;for(let i=0;i<6;i++)f(8,i,g(i));f(8,7,g(6));f(8,8,g(7));f(7,8,g(8));for(let i=9;i<15;i++)f(14-i,8,g(i));for(let i=0;i<8;i++)f(n-1-i,8,g(i));for(let i=8;i<15;i++)f(8,n-15+i,g(i));f(8,n-8,1)};form(0);
+  let k=0;for(let r=n-1;r>=1;r-=2){if(r===6)r=5;for(let q=0;q<n;q++)for(let j=0;j<2;j++){const x=r-j,y=(r+1&2)?q:n-1-q;if(!X[y][x]&&k<E.length*8){M[y][x]=E[k>>3]>>>7-(k&7)&1;k++}}}
+  const MA=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>((x/3|0)+(y/2|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2],maske=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!X[y][x]&&!MA[m](x,y))M[y][x]^=1};
+  // Von acht Mustern das, das sich am besten lesen lässt
+  const note=()=>{let s=0,du=0;for(const q of[0,1])for(let a=0;a<n;a++){let l=1,z='';for(let b=0;b<n;b++){const w=q?M[b][a]:M[a][b];z+=w;if(b){if(w===+z[b-1])l++;else l=1;if(l===5)s+=3;else if(l>5)s++}if(!q)du+=w}for(const t of['10111010000','00001011101'])for(let i=z.indexOf(t);i>=0;i=z.indexOf(t,i+1))s+=40}for(let y=1;y<n;y++)for(let x=1;x<n;x++)if(M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1])s+=3;return s+Math.floor(Math.abs(du*20-n*n*10)/(n*n))*10};
+  let best=0,min=1/0;for(let m=0;m<8;m++){maske(m);form(m);const s=note();if(s<min){min=s;best=m}maske(m)}maske(best);form(best);return M;
+}
+const qrBild=M=>{const n=M.length+8;return`<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="QR-Code" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><path d="${M.map((z,y)=>z.map((w,x)=>w?`M${x+4} ${y+4}h1v1h-1z`:'').join('')).join('')}" fill="#000"/></svg>`};
+function qrFenster(M,name,rueck){frage(rueck?'Änderungen scannen':name?`„${esc(name)}“ scannen`:'Tour scannen',`<p>${rueck?'Der Absender hält die Kamera seines Handys darauf. Dann sieht er deine Änderungen.':'Der andere hält die Kamera seines Handys darauf. Dann öffnet sich die Tour.'}</p>${qrBild(M)}`,[['Fertig',frageZu]])}
+function linkFenster(titel,text,link,name,mitQr){
+  const QR=mitQr?qrCode(link):null;
   const kann=!!navigator.share&&GERAET!=='Gerät',kop=()=>navigator.clipboard.writeText(link).then(()=>{frageZu();melde('Der Link ist kopiert.')},()=>{$('frage').querySelector('input').select();melde('Kopiere den Link aus dem Feld.')});
-  frage(titel,`<p>${text}</p><input readonly value="${esc(link)}" aria-label="Link">`,[...(kann?[['Link teilen',()=>navigator.share({title:name,url:link}).then(frageZu,()=>{})]]:[]),['Link kopieren',kop],['Fertig',frageZu]]);
+  frage(titel,`<p>${text}${mitQr==='rueck'&&!QR?' Für einen QR-Code sind es zu viele Änderungen, mit Dropbox geht es.':''}</p><input readonly value="${esc(link)}" aria-label="Link">`,[...(kann?[['Link teilen',()=>navigator.share({title:name,url:link}).then(frageZu,()=>{})]]:[]),...(QR&&kann?[['QR-Code zeigen',()=>qrFenster(QR,name,mitQr==='rueck')]]:[]),['Link kopieren',kop],...(QR&&!kann?[['QR-Code zeigen',()=>qrFenster(QR,name,mitQr==='rueck')]]:[]),['Fertig',frageZu]]);
 }
 Object.assign(tu,{mitgib:()=>frageZurueck(),mitlink:()=>{const r=meinTeil();if(r)zeigeRueckLink({...gibPaket(r),t:r.gesendet?.t||Date.now()},r.kanal||'')},mitneu:()=>{if(S?.mit)post.push({art:'teil',tu:'oeffne',sid:S.mit.sid,link:meinTeil().link})},teilzeig:i=>zeigeRueck(i),teilhak:(i,b)=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'),
   teilgr:(i,b)=>{const k=b.dataset.id;if(!TAUF.delete(k))TAUF.add(k);zeigeBereiche()},
   teilauf:(i,b)=>{if(KST.holt)return;const r=TEILE[b.dataset.id];KST.holt=r.sid;zeigeStart();post.push({art:'teil',tu:'oeffne',sid:r.sid,link:r.art==='mit'?r.link:''})},
-  teilweg:(i,b)=>{const r=TEILE[b.dataset.id];if(!r)return;if(r.art==='mit')frage(`„${esc(r.name)}“ entfernen?`,'<p>Entfernt die geteilte Tour und deine Änderungen aus dieser App. Beim Absender bleibt alles, wie es ist.</p>',[['Entfernen',()=>{frageZu();teilRaus(r.sid);zeigeStart()}],['Behalten',frageZu]]);
-    else frage(`„${esc(r.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr. Deine Route und deine Checkpoints bleiben.</p>',[['Teilen beenden',()=>{frageZu();if(!DB.an){melde('Dafür muss Dropbox verbunden sein.');return}dbPost('ende',{url:r.url,pfad:r.pfad})}],['Weiter teilen',frageZu]])}});
+  teilweg:(i,b)=>{const r=TEILE[b.dataset.id];if(!r)return;if(r.art==='mit')frage(`„${esc(r.name)}“ entfernen?`,'<p>Entfernt die geteilte Tour und deine Änderungen aus dieser App. Beim Absender bleibt alles, wie es ist.</p>',[['Entfernen',()=>{frageZu();if(r.dabei&&eigAdr())meldeAb(r,'raus');teilRaus(r.sid);zeigeStart()}],['Behalten',frageZu]]);
+    else frage(`„${esc(r.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr, und verschickte Dateien melden keine Änderungen mehr. Deine Route und deine Checkpoints bleiben.</p>',[['Teilen beenden',()=>{frageZu();if(!DB.an){melde('Dafür muss Dropbox verbunden sein.');return}dbPost('ende',{url:r.url,pfad:r.pfad})}],['Weiter teilen',frageZu]])}});
 function dbHtml(){
   if(!imWeb())return'';const f=DB.fehler?`<p class="fehler" role="alert">${esc(DB.fehler)}</p>`:'';
   if(!DB.an)return`<div class="block cloud" id="dropbox"><h2>Dropbox <em>nicht verbunden</em></h2>${f}<p>Einmal anmelden, danach sichert die App von selbst: Optionen, Räder, Gepäck und Checkpoints.</p><p style="margin-top:10px">Mit Dropbox kannst du Touren auch als Link teilen.</p><button class="knopf" data-tu="dbverbinden" ${DB.wartet?'disabled':''}>${DB.wartet?'Anmeldung wird geöffnet …':'Mit Dropbox verbinden'}</button><p class="hin">Du meldest dich auf der Seite von Dropbox an, dein Passwort bekommt die App nicht. Sie sieht nur ihren eigenen Ordner.</p></div>`;
@@ -2167,7 +2244,8 @@ const BART={a:['Asphalt','#4b4f54'],p:['Pflaster','#b9bec4'],k:['Kopfsteinpflast
 let BZ=null;const gruppe=k=>/\d/.test(k)?'t':k,bName=k=>k==='t'?'Singletrail':BART[k][0],bFarbe=k=>k==='t'?'#0b7fb8':BART[k][1],bPunkt=k=>`<i class="bp" style="background:${bFarbe(k)}"></i>`;
 const bSumme=(v,b,art=k=>k)=>{const m={};for(const[x,y,k]of belag().teile(v,b))m[art(k)]=(m[art(k)]||0)+y-x;return Object.entries(m).filter(([k,d])=>d>=50||b-v<100).sort((a,b)=>(a[0]==='x')-(b[0]==='x')||b[1]-a[1])};
 const bBand=(v,b)=>`<svg class="bband" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">${belag().teile(v,b).map(([x,y,k])=>`<rect x="${((x-v)/(b-v)*1e3).toFixed(1)}" width="${((y-x)/(b-v)*1e3+.6).toFixed(1)}" height="10" fill="${BART[k][1]}"/>`).join('')}</svg>`;
-const bLeg=(v,b)=>`<span class="bleg">${bSumme(v,b).map(([k,d])=>`<span>${bPunkt(k)}${bName(k)} ${km(d)}</span>`).join('')}</span>`;
+// Je Abschnitt die drei längsten Arten, der Rest zusammengefasst
+const bLeg=(v,b)=>{const L=bSumme(v,b),z=L.length>4?L.splice(3):[];return`<span class="bleg">${L.map(([k,d])=>`<span>${bPunkt(k)}${bName(k)} ${km(d)}</span>`).join('')}${z.length?`<span>${z.length} weitere ${km(z.reduce((s,[,d])=>s+d,0))}</span>`:''}</span>`};
 // Nur zeigen, wenn wenigstens etwas bekannt ist
 const bDa=()=>belag()?.teile(0,T()).some(t=>t[2]!=='x');
 const bAbschnitt=(v,b)=>bDa()&&b-v>=50?`${bBand(v,b)}${bLeg(v,b)}`:'';
@@ -2183,13 +2261,15 @@ function bBlock(d0,f,f1){
 function maleBelag(b){if(!BZ||!belag())return;for(const[v,e,k]of belag().teile(0,T()))if(k===BZ){const p=weg(v,e);for(const[w,c]of[[b+10,'#fff'],[b+7,'#1a1108'],[b+3.5,BART[k][1]]]){og.strokeStyle=c;og.lineWidth=w;og.stroke(p)}}}
 function zeiten(){
   const e=$('zeiten');if(e.hidden||!S)return;
-  AB=HIERAB&&ORT&&!ORT.fehlt?{m:Math.min(ORT.m,T()-60),t:Date.now()}:null;ZA=AB;const sucht=HIERAB&&!AB,d0=AB?.m||0,CP=S.cps.map((c,i)=>({...c,i})).filter(c=>c.d>d0+15);
+  const O=POS();AB=HIERAB&&O?{m:Math.min(O.m,T()-60),t:Date.now()}:null;ZA=AB;const sucht=HIERAB&&!AB,d0=AB?.m||0,CP=S.cps.map((c,i)=>({...c,i})).filter(c=>c.d>d0+15);
   if(!sucht&&brauchtWetter()&&!WL&&!WF&&(!windPasst()||!WIND.w||Date.now()-WIND.t>108e5)&&S.points.length){holeWind();return}
   const mitW=OPT.wind&&windPasst(),t0=+beginn()/1e3,vor=d=>CP.reduce((s,c)=>s+(c.d<d?OPT.pause*60:0),0),R=w=>rechneWeg(w,d0),f0=R(),f=mitW?R((d,t)=>windBei(d,t0+t+vor(d))):f0,gw=(g,w)=>{const a=mitW&&zeigt('w')?`<span class="wtx">${windBild(g)}${Math.abs(g)<=NEUTRAL?'neutral':`${g>0?'Gegen':'Rücken'} ${Math.round(Math.abs(g))} km/h`}</span>`:'',b=wetterText(w);return a||b?`<span class="wzeile">${a}${b}</span>`:''},hatW=windPasst(),[h,m]=AB?[new Date().getHours(),new Date().getMinutes()]:OPT.start.split(':').map(Number),ab=h*3600+m*60,pa=OPT.pause*60,ges=f.zeit(T()),hm=v=>f.hoch?`, ${Math.round(v)} Hm`:'';
   const uhr=s=>{const n=Math.round((ab+s)/60),t=Math.floor(n/1440);return`${Math.floor(n%1440/60)}:${String(n%60).padStart(2,'0')}${t?`<small>+${t} Tag${t>1?'e':''}</small>`:''}`};let v=d0;const hm0=f.hm(T())-f.hm(d0),rest=T()-d0;
-  const orte=AB?Core.passes(S.points,{lat:ORT.la,lon:ORT.lo},Math.max(150,Math.min(400,ORT.genau*2))).list.filter((o,i,a)=>!i||o.d-a[i-1].d>1000):[];
-  const L=[...CP,{name:S.finish,d:T(),z:1}].map((c,i)=>{const r=`<div class="zeile zt"><i class="marke">${c.z?'Z':c.i+1}</i><span><b>${esc(c.name)||'Checkpoint '+(c.i+1)}</b><small>${km(c.d-v)} km${hm(f.hm(c.d)-f.hm(v))}, ${dauer(f.zeit(c.d)-f.zeit(v))}${gw((f.geg(c.d)-f.geg(v))/Math.max(1,c.d-v),hatW?abschnitt(v,c.d,d=>wetterBei(d,t0+f.zeit(d)+vor(d))):null)}${bAbschnitt(v,c.d)}</small></span><strong>${uhr(f.zeit(c.d)+i*pa)}</strong></div>`;v=c.d;return r}).join('');
-  e.innerHTML=`<header><h1>Fahrzeiten</h1><button data-tu="zeitzu">${WEIT?'Zurück':'Karte'}</button></header><main><div class="block"><div class="zwahl"><button data-tu="abhier" data-k="0" aria-pressed="${!HIERAB}">Ganze Strecke</button><button data-tu="abhier" data-k="1" aria-pressed="${HIERAB}">Ab Standort</button></div>${sucht?'<p>Position wird gesucht …</p>':''}<h2>${AB?'Noch ':''}${dauer(ges)} Fahrzeit</h2><p>${km(rest)} km${hm(hm0)}, im Schnitt ${nf.format(rest/ges*3.6)} km/h${pa&&CP.length?`, dazu ${dauer(pa*CP.length)} Pause`:''}</p>${AB?`<p>Du bist bei km ${km(d0)}${ORT.nah?'':`, aber ${strecke(ORT.ab)} neben der Strecke. Der Weg zurück ist nicht eingerechnet`}. Gerechnet ab jetzt, ${uhr(0)} Uhr.</p>${orte.length>1?`<p style="margin-top:8px">Die Route führt hier mehrmals vorbei. Wo bist du?</p><div class="chips">${orte.map(o=>`<button data-tu="wobin" data-d="${o.d}" aria-pressed="${Math.abs(o.d-ORT.m)<500}">km ${km(o.d)}</button>`).join('')}</div>`:''}`:''}${AUFF.some(o=>o[1]>d0)?warn(`<b>Mit Fähre bei km ${AUFF.filter(o=>o[1]>d0).slice(0,6).map(o=>km(o[0])).join(' und ')}</b>Wartezeit ist nicht eingerechnet.`):''}<label class="startz" ${AB||sucht?'hidden':''}>Start um<input id="zstart" type="time" value="${OPT.start}"><input id="zdatum" type="date" value="${isoTag(beginn())}" min="${isoTag(new Date())}" aria-label="Datum"></label>${OPT.wind?`<div class="info windb"><p>${WL?'Wind wird geladen …':mitW?`<b>Wind ${ortWind(d0,t0)}</b>`:'<b>Ohne Wind gerechnet</b>'}</p><small>${mitW?`${(x=>Math.abs(x)<60?'Ändert die Fahrzeit kaum':x>0?`Kostet dich ${Math.round(x/60)} Minuten`:`Spart dir ${Math.round(-x/60)} Minuten`)(ges-f0.zeit(T()))}. Stand ${new Date(WIND.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}${f.luecke>.02?`. Für ${Math.round(f.luecke*100)} % der Strecke fehlt die Vorhersage`:''}.`:esc(WF)}</small><div><button data-tu="windneu" ${WL?'disabled':''}>Wind neu holen</button></div></div>`:''}<div class="chips" role="group" aria-label="Rad">${OPT.raeder.map((r,i)=>`<button data-tu="rnr" data-i="${i}" aria-pressed="${i===OPT.rnr}">${esc(r.n)}</button>`).join('')}</div></div>${profil(f,d0,d=>uhr(f.zeit(d)+vor(d)).replace(/<.*/,''),mitW&&zeigt('w'))}${belag()?bBlock(d0,f,rechneWeg(mitW?(d,t)=>windBei(d,t0+t+vor(d)):undefined,d0,()=>'a')):''}${L}<div class="block"><p>Gerechnet mit ${OPT.watt} Watt und ${kgT(gewicht())} kg: Fahrer ${kgT(OPT.fahrer)}, ${[meinRad(),...meinRad().gep.filter(g=>g.an)].map(o=>esc(o.n)+' '+kgT(o.kg)).join(', ')}${pa?`, ${OPT.pause} Minuten Pause je Checkpoint`:''}. ${meinRad().a==='mtb'?'Lenkerbreite':'Griffposition:'} ${meinGriff()[1]} (cwA ${cwT(meinCw())}).</p><button class="knopf rand" data-tu="zeitopt">Werte ändern</button><p class="fein">${f.hoch?'':'In dieser Route fehlen Höhen, deshalb rechnet die App flach. '}${hatW?'Wetter: Deutscher Wetterdienst über Bright Sky. ':''}${mitW?'Wind am Rad mit 60 % der Stärke gerechnet. ':'Wind ist nicht eingerechnet. '}${belag()?'Tempo je Untergrund geschätzt, Belag aus OpenStreetMap. ':''}Ampeln, Nässe und Müdigkeit fehlen in der Rechnung.</p></div></main>`;
+  const orte=AB?Core.passes(S.points,{lat:O.la,lon:O.lo},Math.max(150,Math.min(400,O.genau*2))).list.filter((o,i,a)=>!i||o.d-a[i-1].d>1000):[];
+  const n=AB&&O.nah?S.cps.length-CP.length:0;let vg=0;const davor=!n?'':geschaftKopf(d0,n)+(GAUF?S.cps.slice(0,n).map((c,i)=>{const r=`<div class="zeile zt gz"><i class="marke">${HAKEN}</i><span><b>${i+1}. ${esc(c.name)||'Checkpoint'}</b><small>${km(c.d-vg)} km, bei km ${km(c.d)}${bAbschnitt(vg,c.d)}</small></span></div>`;vg=c.d;return r}).join(''):'')+hierZeile(d0);
+  const L=davor+[...CP,{name:S.finish,d:T(),z:1}].map((c,i)=>{const r=`<div class="zeile zt"><i class="marke">${c.z?'Z':c.i+1}</i><span><b>${esc(c.name)||'Checkpoint '+(c.i+1)}</b><small>${km(c.d-v)} km${hm(f.hm(c.d)-f.hm(v))}, ${dauer(f.zeit(c.d)-f.zeit(v))}${gw((f.geg(c.d)-f.geg(v))/Math.max(1,c.d-v),hatW?abschnitt(v,c.d,d=>wetterBei(d,t0+f.zeit(d)+vor(d))):null)}${bAbschnitt(v,c.d)}</small></span><strong>${uhr(f.zeit(c.d)+i*pa)}</strong></div>`;v=c.d;return r}).join('');
+  e.innerHTML=`<header><h1>Fahrzeiten</h1><button data-tu="zeitzu">${WEIT?'Zurück':'Karte'}</button></header><main><div class="block"><div class="zwahl"><button data-tu="abhier" data-k="0" aria-pressed="${!HIERAB}">Ganze Strecke</button><button data-tu="abhier" data-k="1" aria-pressed="${HIERAB}">Ab Standort</button></div>${sucht?'<p>Position wird gesucht …</p>':''}<h2>${AB?'Noch ':''}${dauer(ges)} Fahrzeit</h2><p>${km(rest)} km${hm(hm0)}, im Schnitt ${nf.format(rest/ges*3.6)} km/h${pa&&CP.length?`, dazu ${dauer(pa*CP.length)} Pause`:''}</p>${AB?`<p>Du bist bei km ${km(d0)}${O.nah?'':`, aber ${strecke(O.ab)} neben der Strecke. Der Weg zurück ist nicht eingerechnet`}. Gerechnet ab jetzt, ${uhr(0)} Uhr.</p>${orte.length>1?`<p style="margin-top:8px">Die Route führt hier mehrmals vorbei. Wo bist du?</p><div class="chips">${orte.map(o=>`<button data-tu="wobin" data-d="${o.d}" aria-pressed="${Math.abs(o.d-O.m)<500}">km ${km(o.d)}</button>`).join('')}</div>`:''}`:''}${AUFF.some(o=>o[1]>d0)?warn(`<b>Mit Fähre bei km ${AUFF.filter(o=>o[1]>d0).slice(0,6).map(o=>km(o[0])).join(' und ')}</b>Wartezeit ist nicht eingerechnet.`):''}<label class="startz" ${AB||sucht?'hidden':''}>Start um<input id="zstart" type="time" value="${OPT.start}"><input id="zdatum" type="date" value="${isoTag(beginn())}" min="${isoTag(new Date())}" aria-label="Datum"></label>${OPT.wind?`<div class="info windb"><p>${WL?'Wind wird geladen …':mitW?`<b>Wind ${ortWind(d0,t0)}</b>`:'<b>Ohne Wind gerechnet</b>'}</p><small>${mitW?`${(x=>Math.abs(x)<60?'Ändert die Fahrzeit kaum':x>0?`Kostet dich ${Math.round(x/60)} Minuten`:`Spart dir ${Math.round(-x/60)} Minuten`)(ges-f0.zeit(T()))}. Stand ${new Date(WIND.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}${f.luecke>.02?`. Für ${Math.round(f.luecke*100)} % der Strecke fehlt die Vorhersage`:''}.`:esc(WF)}</small><div><button data-tu="windneu" ${WL?'disabled':''}>Wind neu holen</button></div></div>`:''}<div class="chips" role="group" aria-label="Rad">${OPT.raeder.map((r,i)=>`<button data-tu="rnr" data-i="${i}" aria-pressed="${i===OPT.rnr}">${esc(r.n)}</button>`).join('')}</div></div>${profil(f,d0,d=>uhr(f.zeit(d)+vor(d)).replace(/<.*/,''),mitW&&zeigt('w'))}${belag()?bBlock(d0,f,rechneWeg(mitW?(d,t)=>windBei(d,t0+t+vor(d)):undefined,d0,()=>'a')):''}${L}<div class="block"><p>Gerechnet mit ${OPT.watt} Watt und ${kgT(gewicht())} kg: Fahrer ${kgT(OPT.fahrer)}, ${[meinRad(),...meinRad().gep.filter(g=>g.an)].map(o=>esc(o.n)+' '+kgT(o.kg)).join(', ')}${pa?`, ${OPT.pause} Minuten Pause je Checkpoint`:''}. ${meinRad().a==='mtb'?'Lenkerbreite':'Griffposition:'} ${meinGriff()[1]} (cwA ${cwT(meinCw())}).</p><button class="knopf rand" data-tu="zeitopt">Werte ändern</button><p class="fein">${f.hoch?'':'In dieser Route fehlen Höhen, deshalb rechnet die App flach. '}${hatW?'Wetter: Deutscher Wetterdienst über Bright Sky. ':''}${mitW?'Wind am Rad mit 60 % der Stärke gerechnet. ':'Wind ist nicht eingerechnet. '}${belag()?'Tempo je Untergrund geschätzt, Belag aus OpenStreetMap. ':''}Ampeln, Nässe und Müdigkeit fehlen in der Rechnung.</p></div></main>`;
+  if(GROLL&&AB&&!sucht){if(!WL)GROLL=false;const m=e.querySelector('main'),g=e.querySelector('.gkopf');if(g&&!e.querySelector('[data-tu=wobin]'))m.scrollTop=g.offsetTop-m.offsetTop}
 }
 const THERMO='<svg width="16" height="24" viewBox="0 0 16 24" aria-hidden="true"><path d="M5 13.500V4.500a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Z" fill="#fff" stroke="#1a1108" stroke-width="2"/><circle cx="8" cy="17.500" r="2.800" fill="#c81e1e"/><path d="M8 17V8" stroke="#c81e1e" stroke-width="2.200" stroke-linecap="round"/></svg>';
 function wetterMenue(){const m=$('wmenu');$('wetter').setAttribute('aria-expanded',!m.hidden);if(!m.hidden)m.innerHTML=[['w','Wind',windBild(9)],['v','Windstärke','<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="9" fill="#fff" stroke="#c81e1e" stroke-width="2"/><text x="13" y="14.500" text-anchor="middle" font-weight="800" font-size="12" fill="#1a1108">18</text></svg>'],['r','Regen',wetterBild('r')],['s','Sonne',wetterBild('s')],['t','Temperatur',THERMO]].map(([k,t,b])=>`<button data-tu="wz" data-k="${k}" role="switch" aria-checked="${zeigt(k)}" ${k==='v'&&!zeigt('w')?'disabled':''}><span>${b}</span>${t}<i></i></button>`).join('')}
@@ -2303,10 +2383,16 @@ const NEU7=[
 const NEU8=[
   [`<g opacity=".45"><rect x="44" y="12" width="242" height="30" rx="8" fill="#fff" stroke="#1a1108" stroke-width="2"/><rect x="32" y="26" width="266" height="34" rx="8" fill="#fff" stroke="#1a1108" stroke-width="2"/></g>${nZeile(44,62,'<text x="36" y="70" font-size="17" font-weight="750">Heiderunde</text><text x="36" y="92" font-size="14">99,9 km, mit dir geteilt</text>')}<path d="M36 119l6 6-6 6" fill="none" stroke="#1a1108" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><text x="54" y="130" font-size="14" font-weight="600">Von dir geteilt: 2 Links</text>`,'Jede geteilte Tour nur einmal','Deine eigenen Links zur gleichen Tour stehen darunter und lassen sich aufklappen.'],
   [`${nZeile(20,50,'<text x="34" y="50" font-size="16" font-weight="700">Neu: Eisdiele</text>'+nMarke(238,34,58,'#dbe7ff','#0b3fa8','offen'))}${nZeile(80,50,'<text x="34" y="110" font-size="16" font-weight="700">km 62 bis 66</text>'+nMarke(214,94,82,'#fbdcd8','#96170f','abgelehnt'))}`,'Deine Vorschläge im Blick','In einer Tour, die mit dir geteilt ist, siehst du, was offen und was abgelehnt ist. Angenommenes gehört zur Tour.']];
-const NEUES={v:'0.1.9',S:[
+const NEU9=[
   [`<rect x="16" y="22" width="92" height="106" rx="9" fill="#f4f0e4" stroke="#1a1108" stroke-width="2.500"/><path d="M18 90l40-20 22-46M58 70l48 26" fill="none" stroke="#c9c3b7" stroke-width="6"/><rect x="119" y="22" width="92" height="106" rx="9" fill="#3d6b45" stroke="#1a1108" stroke-width="2.500"/><path d="M121 84l36-16 18 58h-46a8 8 0 0 1-8-8Z" fill="#b9a36a"/><path d="M168 24h33a8 8 0 0 1 8 8v34l-30-10Z" fill="#86ab5d"/><rect x="222" y="22" width="92" height="106" rx="9" fill="#dfe3b4" stroke="#1a1108" stroke-width="2.500"/><path d="M232 96q4-46 38-52t38 34-32 36-44-18ZM250 90q4-24 20-26t20 18-18 18-22-10Z" fill="none" stroke="#8a4f22" stroke-width="2.200"/>${[62,165,268].map(x=>`<path d="M${x-34} 112q10-40 32-34t34-36" fill="none" stroke="#1a1108" stroke-width="8" stroke-linecap="round"/><path d="M${x-34} 112q10-40 32-34t34-36" fill="none" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/>`).join('')}`,'Karte, Satellit oder Höhen','Der neue Knopf über dem Wetter wechselt die Ansicht. Beim Heranzoomen zeigt Satellit in vielen Ländern Europas scharfe Luftbilder. Bei den Höhen stehen die Meter an den Linien.'],
-  [`<rect x="16" y="26" width="298" height="24" rx="5" fill="#4b4f54"/><path d="M96 26h44v24H96Z" fill="#e3b341"/><path d="M140 26h52v24h-52Z" fill="#8a5527"/><path d="M192 26h22v24h-22Z" fill="#0b7fb8"/><path d="M262 26h26v24h-26Z" fill="#7a4fa3"/><rect x="16" y="26" width="298" height="24" rx="5" fill="none" stroke="#1a1108" stroke-width="2.500"/>${[['#4b4f54','Asphalt',16,86],['#e3b341','Schotter',176,86],['#8a5527','Feld-, Waldweg',16,118],['#0b7fb8','Singletrail',176,118]].map(([c,t,x,y])=>`<rect x="${x}" y="${y-13}" width="16" height="16" rx="3" fill="${c}" stroke="#1a1108" stroke-width="2"/><text x="${x+24}" y="${y}" font-size="16" font-weight="600">${t}</text>`).join('')}`,'Worauf du fährst','Der Streifen zeigt den Untergrund. Die Fahrzeit rechnet jetzt damit und kann sich dadurch ändern. Tippe auf den Streifen für mehr.']]};
-const NALLE=[['0.1.7',NEU7],['0.1.8',NEU8],[NEUES.v,NEUES.S]];
+  [`<rect x="16" y="26" width="298" height="24" rx="5" fill="#4b4f54"/><path d="M96 26h44v24H96Z" fill="#e3b341"/><path d="M140 26h52v24h-52Z" fill="#8a5527"/><path d="M192 26h22v24h-22Z" fill="#0b7fb8"/><path d="M262 26h26v24h-26Z" fill="#7a4fa3"/><rect x="16" y="26" width="298" height="24" rx="5" fill="none" stroke="#1a1108" stroke-width="2.500"/>${[['#4b4f54','Asphalt',16,86],['#e3b341','Schotter',176,86],['#8a5527','Feld-, Waldweg',16,118],['#0b7fb8','Singletrail',176,118]].map(([c,t,x,y])=>`<rect x="${x}" y="${y-13}" width="16" height="16" rx="3" fill="${c}" stroke="#1a1108" stroke-width="2"/><text x="${x+24}" y="${y}" font-size="16" font-weight="600">${t}</text>`).join('')}`,'Worauf du fährst','Der Streifen zeigt den Untergrund. Die Fahrzeit rechnet jetzt damit und kann sich dadurch ändern. Tippe auf den Streifen für mehr.']];
+const nSchalt=(x,y)=>`<rect x="${x}" y="${y}" width="42" height="25" rx="12.500" fill="#1a1108"/><circle cx="${x+29}" cy="${y+12.500}" r="9.500" fill="#fff"/>`;
+const NEUES={v:'0.1.10',S:[
+  [`<rect x="20" y="14" width="290" height="54" rx="14" fill="#fff" stroke="#1a1108" stroke-width="2"/><rect x="30" y="24" width="34" height="34" rx="8" fill="#ff7a00"/><path d="M41 45v-7a6 6 0 0 1 12 0v7l2 2H39ZM45 51h4" fill="none" stroke="#1a1108" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><text x="74" y="38" font-size="15" font-weight="750">Heiderunde</text><text x="74" y="56" font-size="14">hat einen neuen Stand</text>${nZeile(88,46,'<text x="34" y="116" font-size="16" font-weight="700">Bescheid bei Änderungen</text>'+nSchalt(256,98.500))}`,'Bescheid kommt von selbst','Ändert jemand eine Tour, die er mit dir geteilt hat, bekommst du eine Meldung. Der Absender sieht, dass du dabei bist. Je Tour kannst du es ausschalten. Ohne Meldungen sieht die App beim Öffnen nach.'],
+  [`<path d="M36 16h50l22 22v96H36Z" fill="#fff" stroke="#1a1108" stroke-width="2.500" stroke-linejoin="round"/><path d="M86 16v22h22" fill="none" stroke="#1a1108" stroke-width="2.500" stroke-linejoin="round"/><path d="M48 108q8-30 22-24t26-28" fill="none" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/><text x="72" y="126" font-size="13" font-weight="750" text-anchor="middle">GPX</text>${nPfeil('M126 75H168M160 67L168 75L160 83')}<rect x="186" y="44" width="124" height="62" rx="9" fill="#fff" stroke="#1a1108" stroke-width="2.500"/><text x="248" y="71" font-size="15" font-weight="750" text-anchor="middle">Neuer Stand</text><text x="248" y="91" font-size="14" text-anchor="middle">vom Absender</text>`,'Auch Dateien melden Änderungen','Teilst du eine Tour als Datei, sieht der andere in GPX-Finish, wenn du sie änderst. Dafür brauchst du Dropbox, der andere nicht. Einen Link gibst du jetzt auch als QR-Code weiter.'],
+  [`${nZeile(12,40,'<circle cx="42" cy="32" r="13" fill="#1a7a35"/><path d="M36 32.500l4.500 4.500 8-9.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="66" y="38" font-size="16" font-weight="700">3 Checkpoints geschafft</text>')}<rect x="20" y="58" width="290" height="30" rx="8" fill="#e6eefc" stroke="#1a1108" stroke-width="2"/><circle cx="42" cy="73" r="8" fill="#0a62e0" stroke="#fff" stroke-width="3"/><circle cx="42" cy="73" r="10" fill="none" stroke="#0a62e0" stroke-width="2"/><text x="66" y="78" font-size="15" font-weight="700">Du bist hier</text>${nZeile(94,44,'<circle cx="42" cy="116" r="13" fill="#ff7a00" stroke="#1a1108" stroke-width="2"/><text x="42" y="121" font-size="14" font-weight="800" text-anchor="middle">4</text><text x="66" y="122" font-size="16" font-weight="700">Café</text><text x="296" y="122" font-size="16" font-weight="700" text-anchor="end">10:31</text>')}`,'Unterwegs zählt, was noch kommt','Bist du mitten auf der Strecke, klappt die App geschaffte Checkpoints zusammen. Checkpoints und Fahrzeiten beginnen dann dort, wo du bist. Antippen zeigt sie wieder.'],
+  [`${nZeile(16,50,'<text x="34" y="47" font-size="17" font-weight="700">Heiderunde</text><path d="M274 28h14l-2 12 6 6v3h-22v-3l6-6Z" fill="#ff7a00" stroke="#1a1108" stroke-width="2" stroke-linejoin="round"/><path d="M281 49v9" stroke="#1a1108" stroke-width="2.400" stroke-linecap="round"/>')}${nZeile(80,50,'<text x="34" y="111" font-size="17" font-weight="700">Weserrunde</text><path d="M274 92h14l-2 12 6 6v3h-22v-3l6-6Z" fill="none" stroke="#1a1108" stroke-width="2" stroke-linejoin="round"/><path d="M281 113v9" stroke="#1a1108" stroke-width="2.400" stroke-linecap="round"/>')}`,'Wichtige Strecken anpinnen','Tippe in der Liste auf die Nadel. Die Strecke steht dann ganz oben, bis du die Nadel wieder antippst.']]};
+const NALLE=[['0.1.7',NEU7],['0.1.8',NEU8],['0.1.9',NEU9],[NEUES.v,NEUES.S]];
 let NSCH=null,NAB=0;const nSchritte=()=>NALLE.flatMap(([v,L])=>nrV(v)>NAB?L.map(s=>({v,s})):[]).filter(({s})=>!s[3]||s[3]()),nrV=v=>String(v||'0').split('.').reduce((s,n)=>s*1000+(+n||0),0);
 // Nur einmal, nur nach einem Update und nur, wenn gerade nichts anderes aufgeht. Wer neu anfängt, sieht sie nicht
 function neuesPruefe(j){
@@ -2376,14 +2462,29 @@ function optionen(){
 const merkeKurz=()=>{const N={...OPT.lang};let neu=false;S.cps.forEach((c,i)=>{const n=c.name||'',l=Core.label(S.points,c,i,OPT.km);if(!n||l.endsWith(n))return;const k=Core.rein(l);if(k&&N[k]!==n){delete N[k];N[k]=n;neu=true}});if(neu){OPT.lang=Object.fromEntries(Object.entries(N).slice(-300));sichere()}};
 const vollerName=n=>Object.hasOwn(OPT.lang||{},n)&&n.endsWith('.')?OPT.lang[n]:n;
 const paket=()=>{merkeKurz();return window.__r={name:Core.safe(S.title)+'.gpx',titel:S.title,typ:S.fuss?2:1,gpx:Core.edit(S.src,S.points,S.cps,S.title,{km:OPT.km,neu:S.points.some(o=>o.u),typ:S.typNeu?S.type:''}).replace(/<!--gpx-finish:[A-Za-z0-9+\/=]*-->\s*/g,'')}};
-async function teilen(){
-  const r=paket(),f=new File([r.gpx],r.name,{type:'application/gpx+xml'});
+// Eine verschickte Datei kann die Adresse der Tour in der Dropbox mitbringen: Dann sieht GPX-Finish beim anderen dort nach Änderungen
+const dateiMit=()=>imWeb()&&DB.an&&!!S&&!S.mit&&OPT.dmeld!==false;
+window.teilOrt=text=>{const m=text.match(/<!--gpx-finish:([A-Za-z0-9+/=]+)-->\s*$/);if(!m)return'';try{const o=lies64(m[1]).ort;return typeof o==='string'&&o.length<400&&metaAus(text)?o:''}catch(e){return''}};
+function dateiPaket(r){
+  const p=teilPaket(r);let rev=r.rev||p.rev;if(p.sig!==r.sig&&!r.fremd){rev=p.rev;clearTimeout(TEILU);dbPost('aktual',{sid:r.sid,pfad:r.pfad,gpx:p.gpx,sig:p.sig,rev,basis:r.rev||0,cps:cpStand()})}
+  return{name:p.name,gpx:p.gpx.replace(/<!--gpx-finish:([A-Za-z0-9+/=]+)-->\s*$/,(_,m)=>`<!--gpx-finish:${meta64({...lies64(m),rev,ort:r.link.split('#tour=')[1]})}-->\n`)};
+}
+function dateiFertig(){
+  const r=eigenerTeil();if(!r)return;const d=dateiPaket(r);if(!navigator.canShare?.({files:[new File([d.gpx],d.name,{type:'application/gpx+xml'})]})){gibDatei(d);return}
+  frage('Die Datei ist fertig','<p>Der andere sieht in GPX-Finish, wenn du die Tour änderst.</p>',[['Datei teilen',()=>{frageZu();gibDatei(d)}],['Abbrechen',frageZu]]);
+}
+function teilen(){
+  if(!dateiMit())return gibDatei(paket());if(DBL)return;const da=eigenerTeil();if(da?.link?.includes('#tour='))return gibDatei(dateiPaket(da));
+  DBL='datei';const sid=zufallsId(),r=teilPaket({sid});blatt();dbPost('teile',{sid,name:r.name,titel:S.title,gpx:r.gpx,sig:r.sig,rev:r.rev});
+}
+async function gibDatei(r){
+  const f=new File([r.gpx],r.name,{type:'application/gpx+xml'});
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   if(huelle()&&!imWeb()){post.push({art:'fertig',name:r.name,gpx:r.gpx});$('fertig').hidden=false;$('fertigText').textContent=`„${S.title}“ ist bereit, mit ${S.cps.length} Checkpoint${S.cps.length===1?'':'s'}${art()?' und als '+art():''}.`;return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.gpx],{type:'application/gpx+xml'}));a.download=r.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);melde(`„${r.name}“ liegt jetzt bei deinen Downloads.`);
 }
 window.oeffne=oeffne;
-async function nimmDatei(f){const t=await f.text();post.push({art:'offen',text:t,name:f.name});oeffne(t,f.name)}
+async function nimmDatei(f){const t=await f.text();if(imWeb()&&window.teilOrt(t)){post.push({art:'teil',tu:'datei',text:t,name:f.name});return}post.push({art:'offen',text:t,name:f.name});oeffne(t,f.name)}
 $('datei').addEventListener('change',async e=>{const f=e.target.files[0];if(f)await nimmDatei(f);e.target.value=''});
 $('sidatei').addEventListener('change',e=>{const f=e.target.files[0];if(f)waehleSicherung(f);e.target.value=''});
 if(imWeb()){
@@ -2401,7 +2502,7 @@ document.fonts?.ready.then(()=>{if(S){ordne();neuMalen()}});if(!huelle())setTime
 // Browser-Teil der Web-App: Speicher, Offline-Karten, COROS, Zwischenablage und Updates.
 // Die Seite schickt dieselben Mitteilungen wie an Scriptable (siehe huelle.js), hier werden sie im Browser erledigt.
 (() => {
-const VERSION = "0.1.9", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
+const VERSION = "0.1.10", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
 
 // ---------------------------------------------------------------- Speicher im Browser
 // daten: Optionen, COROS-Zugang und gemerkte Änderungen je Strecke; kacheln: Kartenteile für alle Routen gemeinsam; strecken: gespeicherte Routen mit ihren Kartenteilen
@@ -2678,6 +2779,7 @@ async function ausText(t) {
     const n = u.split(/[?#]/)[0].split("/").pop();
     if (/\.gpx$/i.test(n)) try { name = decodeURIComponent(n); } catch (e) { name = n; }
   }
+  if (window.teilOrt(text)) return mitDatei(text, name);
   route = { text, name, o: { ablage: true } };
   oeffne();
 }
@@ -2694,7 +2796,7 @@ async function geteiltes() {
   await c.delete("datei");
   if (!r) throw Error("Die geteilte Datei kam nicht an. Öffne sie über „GPX-Datei“.");
   const t = await r.text(), n = decodeURIComponent(r.headers.get("x-name") || "");
-  if (n && istGpx(t)) { route = { text: t, name: n }; oeffne(); } else await ausText(t);
+  if (n && istGpx(t) && window.teilOrt(t)) await mitDatei(t, n); else if (n && istGpx(t)) { route = { text: t, name: n }; oeffne(); } else await ausText(t);
 }
 
 // ---------------------------------------------------------------- Dropbox: Anmeldung (PKCE), eigener Ordner, geteilte Links
@@ -2765,11 +2867,11 @@ function tourLink(url) {
   return HIER + "#tour=" + p + (u.searchParams.get("rlkey") ? "&k=" + u.searchParams.get("rlkey") : "");
 }
 // ort: Weg und Schlüssel eines geteilten Links, so wie er hinter #tour= steht
-async function holeGeteiltes(ort) {
+async function holeGeteiltes(ort, zeit) {
   const m = String(ort).match(/^([^&]+)(?:&k=([\w-]+))?$/);
   if (!m || !TOUR.test(m[1])) throw Error("Dieser Link ist unvollständig. Bitte um einen neuen.");
   let r;
-  try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}); } catch (e) { const f = Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); f.netz = true; throw f; }
+  try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}, zeit); } catch (e) { const f = Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); f.netz = true; throw f; }
   if (r.code === 429 || r.code >= 500) { const f = Error("Dropbox antwortet gerade nicht. Öffne den Link später noch einmal."); f.netz = true; throw f; }
   if (r.code !== 200) throw Error("Diese Tour wird nicht mehr geteilt.");
   return r.text;
@@ -2807,6 +2909,15 @@ async function zeigeGeteilt(text, name, ort) {
   if (sid) await ersetze("tour_" + sid, route);
   oeffne();
 }
+// Eine verschickte Datei bringt die Adresse der Tour mit. Ist dort ein neuerer Stand, öffnet gleich der. Wird sie nicht mehr geteilt, ist es eine gewöhnliche GPX-Datei
+async function mitDatei(text, name) {
+  const ort = window.teilOrt(text); let t = "", weg = false;
+  if (ort && TOUR.test(ort.split("&")[0])) { try { t = await holeGeteiltes(ort, 12); if (!istGpx(t)) weg = true; } catch (e) { weg = !e.netz; } } else weg = true;
+  if (weg) { route = { text, name }; oeffne(); return; }
+  const neu = window.teilMetaRev(t) > window.teilMetaRev(text);
+  await zeigeGeteilt(neu ? t : text, name, ort);
+  if (neu) window.teilStand();
+}
 async function oeffneEigene(sid) {
   let r = await lies("tour_" + sid);
   const pfad = window.teilPfad(sid);
@@ -2828,6 +2939,7 @@ async function rueckLink(t) {
 }
 async function teil(o) {
   if (o.tu === "pruefe") { for (const p of o.L) try { window.teilNeu({ sid: p.sid, pid: p.pid, text: await holeGeteiltes(p.ort) }); } catch (e) {} return; }
+  if (o.tu === "datei") return mitDatei(o.text, o.name).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e));
   try {
     await kette;
     if (!o.link) return await oeffneEigene(o.sid);
@@ -2926,7 +3038,7 @@ async function dbAbgleich() {
   window.meldung({ L, laeuft: false }); const sauber = L.map(({ e, p, a, k, v }) => ({ e, p, a, k, v })).slice(0, 4);
   await merke("meldung", { alle: sauber });
   if (fuer === (m.letzte || "")) return;
-  for (const [ordner, f] of [["/Geteilt", t => window.teilAdressen(t, sauber)], ["/Zurueck", t => { const r = dbJson(t); if (r.v !== 1) return ""; if (sauber.length) r.melde = sauber; else delete r.melde; return JSON.stringify(r); }]]) {
+  for (const [ordner, f] of [["/Geteilt", t => window.teilAdressen(t, sauber)], ["/Zurueck", t => { const r = dbJson(t); if (r.v !== 1 || !window.teilEigen(r)) return ""; if (m.adr) r.melde = [m.adr].map(({ e, p, a, k, v }) => ({ e, p, a, k, v })); else delete r.melde; return JSON.stringify(r); }]]) {
     let r = { entries: [] }; try { r = await dbFrage("files/list_folder", { path: ordner }); } catch (e) { if (!/not_found/.test(e.was || "")) throw e; }
     for (const d of r.entries) { const t = await dbFrage("files/download", { path: d.path_lower }, { laden: true }), n = f(t); if (n && n !== t) await dbFrage("files/upload", { path: d.path_lower, mode: "overwrite", mute: true }, { inhalt: n }); }
   }
@@ -2965,7 +3077,7 @@ async function baue(an, was) {
     const b = tenc(JSON.stringify(p)), z = typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
     const t = JSON.stringify(Object.assign({ p: zu64url(z) }, w)); if (tenc(t).length <= 3900) { text = t; mit = true; break; }
   }
-  const alle = an.slice(0, 100), L = await Promise.all(alle.map(async a => ({ an: a.e, von: await ausweis(a), was: zu64url(await verschluessle(a, text)), ttl: 1209600, thema: (was.sid + "-" + (was.pid || was.art)).slice(0, 32) })));
+  const alle = an.slice(0, 100), L = await Promise.all(alle.map(async a => ({ an: a.e, von: await ausweis(a), was: zu64url(await verschluessle(a, text)), ttl: 1209600, thema: (was.sid + "-" + (was.pid || was.art) + (/^(dabei|raus)$/.test(was.art) ? "-d" : "")).slice(0, 32) })));
   const P = []; for (let i = 0; i < L.length; i += 10) P.push(JSON.stringify({ L: L.slice(i, i + 10) }));
   return { P, mit, e: alle.map(a => a.e) };
 }
@@ -2989,7 +3101,7 @@ async function melden(o) {
   if (o.tu === "bereit") { RAUS[o.sid] = await baue(o.an, o.was); return; }
   if (o.tu === "sende") {
     delete RAUS[o.sid];
-    try { const b = await baue(o.an, o.was); window.gemeldet({ sid: o.sid, codes: await schicke(b.P), e: b.e, paket: b.mit }); } catch (e) { window.gemeldet({ sid: o.sid, netz: true }); }
+    try { const b = await baue(o.an, o.was); window.gemeldet({ sid: o.sid, t: o.was.t, codes: await schicke(b.P), e: b.e, paket: b.mit }); } catch (e) { window.gemeldet({ sid: o.sid, t: o.was.t, netz: true }); }
     return;
   }
   try {
@@ -3070,7 +3182,7 @@ const k = await lies("konto"), { optionen, strecken } = await sammle();
       if (k) [k.mcp, k.token].forEach(vonCoros);
       await fach("daten", "readwrite", s => {
         const d = s("daten");
-        d.put(Object(optionen), "optionen"); if ("konto" in o.daten) { d.put(k || {}, "konto"); d.put({}, "anmeldung"); } // Sicherungen aus der Cloud enthalten keinen COROS-Zugang
+        dann(d.get("optionen"), alt => d.put(Object.assign({}, optionen, alt && alt.pid ? { pid: alt.pid } : {}), "optionen")); if ("konto" in o.daten) { d.put(k || {}, "konto"); d.put({}, "anmeldung"); } // Sicherungen aus der Cloud enthalten keinen COROS-Zugang
         for (const [id, v] of S) if (!FEST.test(id)) dann(d.get(id), alt => d.put(Object.assign({}, alt, { stand: v.stand, strecke: v.strecke || null }), id));
       });
       try { sessionStorage.setItem("gpx-finish-zurueck", S.length); } catch (e) {}
@@ -3111,16 +3223,25 @@ post.push = (...L) => {
 if (/Android/.test(navigator.userAgent)) {
   const da = i => !$(i).hidden, tipp = q => { const b = document.querySelector(q); if (b) b.click(); return !!b; };
   const zurueck = () => da("frage") ? tipp("#frage .knopf:last-child") : !$("wmenu").hidden ? tipp("#wetter") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("verlauf") ? tipp("#verlauf [data-tu=verlaufzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
-  addEventListener("click", () => { if (!history.state) history.pushState({ app: 1 }, ""); });
+  addEventListener("click", () => { if (!history.state || !history.state.app) history.pushState({ app: 1 }, ""); });
   addEventListener("popstate", () => { if (zurueck()) history.pushState({ app: 1 }, ""); });
 }
+
+// Geteilte Tour in der Adresszeile, nur im Browser. An history.state ist sie zu erkennen, damit Neuladen und Zurück sie nicht wie einen neuen Link öffnen
+const eigen = () => !!(history.state && (history.state.tour || history.state.app));
+let ortL = null, ortH = "";
+window.ortZeig = ort => {
+  if (symbol() || /^#(app|meldung|zurueck)=/.test(location.hash)) return;
+  const h = ort && TOUR.test(ort.split("&")[0]) ? "#tour=" + ort : ""; if (h === ortL && location.hash === ortH) return;
+  history.replaceState(Object.assign({}, history.state, { tour: h ? 1 : 0 }), "", HIER + h); ortL = h; ortH = location.hash;
+};
 
 // ---------------------------------------------------------------- Start
 let adresse = "";
 (async () => {
-  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1];
+  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) && !eigen() ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1];
   const kopp = (location.hash.match(/^#app=([\w-]{100,3000})$/) || [])[1];
-  if (auf || kopp) history.replaceState(history.state, "", HIER);
+  if (auf || kopp || location.hash && eigen()) history.replaceState(history.state, "", HIER);
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
   const [opt, k, m, off, dk, teile, ml, eigL, al] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe(), lies("applink")]);
   konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
@@ -3140,7 +3261,7 @@ let adresse = "";
   holeEingang().then(() => { if (auf) window.meldungAuf(auf); }); setTimeout(() => window.meldeNach(), 3000);
   const koppel = t => { if (/iPhone|iPad/.test(geraet()) && !symbol() && BOTE) window.koppelFrage(t); };
   if (kopp) koppel(kopp);
-  addEventListener("hashchange", async () => { const h = location.hash, k = h.match(/^#app=([\w-]{100,3000})$/); if (k) { history.replaceState(history.state, "", HIER); koppel(k[1]); } else if (/^#(tour|zurueck)=/.test(h)) { window.geschickt(null); if (!await anApp(h)) linkOffen(h); } });
+  addEventListener("hashchange", async () => { const h = location.hash, k = h.match(/^#app=([\w-]{100,3000})$/); if (k) { history.replaceState(history.state, "", HIER); koppel(k[1]); } else if (/^#(tour|zurueck)=/.test(h) && !eigen()) { window.geschickt(null); if (!await anApp(h)) linkOffen(h); } });
   if ("serviceWorker" in navigator) try { dienst = await navigator.serviceWorker.register("sw.js"); pruefeMeldung().catch(() => {}); } catch (e) {}
 })();
 })();
