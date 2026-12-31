@@ -388,7 +388,7 @@ async function dbAbschliessen(a) {
 }
 const geraet = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "PC" : /Macintosh/.test(u) ? "Mac" : "Computer"; };
 // Aus dem Link von Dropbox wird ein Link auf diese App. Alles hinter # bleibt im Browser und geht nicht an GitHub
-const TOUR = /^(scl\/fi\/[\w-]+|s\/[\w-]+)\/[^/?#\s]+$/;
+const TOUR = /^(scl\/fi\/[\w-]+|s\/[\w-]+|cf\/[\w-]{22})\/[^/?#\s]+$/;
 function tourLink(url) {
   const u = new URL(url), p = u.pathname.slice(1).replace(/[()'!*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   if (!/(^|\.)dropbox\.com$/.test(u.hostname) || !TOUR.test(p)) throw Error("Dropbox hat einen unerwarteten Link geschickt.");
@@ -398,11 +398,50 @@ function tourLink(url) {
 async function holeGeteiltes(ort, zeit) {
   const m = String(ort).match(/^([^&]+)(?:&k=([\w-]+))?$/);
   if (!m || !TOUR.test(m[1])) throw Error("Dieser Link ist unvollständig. Bitte um einen neuen.");
+  if (m[1].startsWith("cf/")) return wolkeHol(m[1].split("/")[1], m[2] || "", zeit);
   let r;
   try { r = await dbHole("https://dl.dropboxusercontent.com/" + m[1] + (m[2] ? "?rlkey=" + m[2] : ""), {}, zeit); } catch (e) { const f = Error("Die geteilte Tour ließ sich nicht laden. Prüfe das Internet und öffne den Link noch einmal."); f.netz = true; throw f; }
   if (r.code === 429 || r.code >= 500) { const f = Error("Dropbox antwortet gerade nicht. Öffne den Link später noch einmal."); f.netz = true; throw f; }
   if (r.code !== 200) throw Error("Diese Tour wird nicht mehr geteilt.");
   return r.text;
+}
+// ---- Touren ohne Dropbox: verschlüsselt beim Vermittler, Weg "cf:" und Kennung. vs kennt nur der Absender, der Schlüssel k steht hinten im Link
+const vermittler = async (m, zeit = 25) => {
+  const c = new AbortController(), u = setTimeout(() => c.abort(), zeit * 1000); let r;
+  try { r = await fetch(BOTE, { method: "POST", body: JSON.stringify(m), signal: c.signal }); if (r.status === 429 || r.status >= 500) throw 0; } catch (e) { const f = Error("Der Vermittler ist gerade nicht erreichbar. Versuch es später noch einmal."); f.netz = true; throw f; } finally { clearTimeout(u); }
+  if (!r.ok) throw Error("Diese Tour ließ sich nicht verarbeiten."); return r.json();
+};
+const wolkeKey = async (k, i) => [await crypto.subtle.importKey("raw", await wfHash("vt" + k), "AES-GCM", false, ["encrypt", "decrypt"]), tenc(i)];
+async function wolkeHol(i, k, zeit) {
+  const o = await vermittler({ a: "thol", i }, zeit); if (!o.d) throw Error("Diese Tour wird nicht mehr geteilt.");
+  try { const [key, additionalData] = await wolkeKey(k, i), b = aus64url(o.d), t = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData }, key, b.slice(12))); return await (t[0] === 31 && t[1] === 139 ? new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream("gzip"))) : new Response(t)).text(); }
+  catch (e) { throw Error("Dieser Link ist unvollständig. Bitte um einen neuen."); }
+}
+async function wolkeLeg(vs, gpx) {
+  const i = await wfKurz("v" + vs), k = await wfKurz("vk" + vs), [key, additionalData] = await wolkeKey(k, i), iv = crypto.getRandomValues(new Uint8Array(12)), b = tenc(gpx);
+  const z = typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  const d = zu64url(klebe(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData }, key, z)))), zuGross = "Diese Tour hat zu viele Punkte. Zum Teilen braucht sie die Dropbox.";
+  if (d.length > 1e6) throw Error(zuGross); const o = await vermittler({ a: "tsetz", v: vs, d }, 60);
+  if (o.voll) throw Error("Heute gehen keine neuen Links mehr, 5 am Tag sind möglich. Mit Dropbox geht es sofort."); if (!o.gut) throw Error(zuGross);
+  return { i, k, bis: o.bis };
+}
+async function wolke(o) {
+  try {
+    if (o.tu === "rest") { const r = await vermittler({ a: "trest" }, 8); return window.wolkeRest(r.rest); }
+    if (o.tu === "teile") {
+      const vs = zu64url(crypto.getRandomValues(new Uint8Array(17))).slice(0, 22), { i, k, bis } = await wolkeLeg(vs, o.gpx);
+      await ersetze("tour_" + o.sid, route);
+      return window.dbxLink({ name: o.titel, link: HIER + "#tour=cf/" + i + "/" + encodeURIComponent(o.name).replace(/[()'!*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "&k=" + k, url: "", pfad: "cf:" + i, sid: o.sid, sig: o.sig, rev: o.rev, vs, bis });
+    }
+    const vs = window.teilVs(o.pfad); if (!vs) return;
+    if (o.tu === "ende") { await vermittler({ a: "tweg", v: vs }); return window.dbxEnde(o.pfad); }
+    // Liegt dort ein neuerer Stand, wurde auf einem anderen eigenen Gerät weitergearbeitet
+    let t = ""; try { t = await wolkeHol(o.pfad.slice(3), await wfKurz("vk" + vs)); } catch (e) { if (e.netz) throw e; }
+    const rev = window.teilMetaRev(t); if (rev > window.teilRev(o.sid, rev)) return window.teilFremd(o.sid);
+    if (o.tu === "aktual") { const { bis } = await wolkeLeg(vs, o.gpx); window.teilBis(o.sid, bis); window.teilAktuell(o.sid, o.sig, o.rev, o.cps); }
+  } catch (e) {
+    if (o.tu === "teile") window.dbxLink({ fehler: e.message }); else if (o.tu === "rest") window.wolkeRest(null); else if (o.tu === "ende" || o.tu === "aktual" && !e.netz) window.meldung({ text: e.message });
+  }
 }
 // Auf iPhone und iPad gehen Links aus anderen Apps immer im Browser auf. Ist die abgelegte App eingerichtet, bekommt sie den Link als Meldung
 const LINK = /^#(tour|zurueck)=[^\s"'<>]+$/, symbol = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
@@ -450,7 +489,8 @@ async function oeffneEigene(sid) {
   let r = await lies("tour_" + sid);
   const pfad = window.teilPfad(sid);
   // Neuer Stand von einem anderen eigenen Gerät, oder die Tour wurde dort geteilt
-  if (dbk && pfad) try { const t = await dbFrage("files/download", { path: pfad }, { laden: true }), rev = window.teilMetaRev(t); if (rev && (!r.text || rev > window.teilRev(sid, rev))) { r = { text: t, name: "Tour.gpx", o: { eigen: sid } }; await ersetze("tour_" + sid, r); } } catch (e) { if (!r.text) throw e; }
+  const vs = pfad.startsWith("cf:") && window.teilVs(pfad);
+  if (vs || dbk && pfad && !pfad.startsWith("cf:")) try { const t = vs ? await wolkeHol(pfad.slice(3), await wfKurz("vk" + vs), 12) : await dbFrage("files/download", { path: pfad }, { laden: true }), rev = window.teilMetaRev(t); if (rev && (!r.text || rev > window.teilRev(sid, rev))) { r = { text: t, name: "Tour.gpx", o: { eigen: sid } }; await ersetze("tour_" + sid, r); } } catch (e) { if (!r.text) throw e; }
   if (!r.text) throw Error("Diese Tour liegt nicht mehr auf diesem Gerät. Öffne sie über COROS oder die GPX-Datei.");
   route = r; oeffne();
 }
@@ -604,6 +644,35 @@ async function ausweis(a) {
   const t = zu64url(tenc(JSON.stringify({ typ: "JWT", alg: "ES256" }))) + "." + zu64url(tenc(JSON.stringify({ aud: new URL(a.e).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: HIER })));
   return "vapid t=" + t + "." + zu64url(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, tenc(t)))) + ", k=" + a.v;
 }
+// ---------------------------------------------------------------- „Wer fährt mit?“: Name und Antwort liegen verschlüsselt beim Vermittler.
+// os kennt nur der Absender, wf steht in der geteilten Tour, daraus entstehen Kennung (t) und Schlüssel. ws ist das Geheimnis der eigenen Antwort
+const wfHash = async t => new Uint8Array(await crypto.subtle.digest("SHA-256", tenc(t))), wfKurz = async t => zu64url(await wfHash(t)).slice(0, 22);
+window.geheimPaar = async () => { const os = zu64url(crypto.getRandomValues(new Uint8Array(16))).slice(0, 22); return { os, wf: await wfKurz("mk" + os), ws: await wfKurz("ws" + os) }; };
+async function antwort(o) {
+  const ruf = async m => {
+    const c = new AbortController(), u = setTimeout(() => c.abort(), 20000);
+    try { const r = await fetch(BOTE, { method: "POST", body: JSON.stringify(m), signal: c.signal }), j = await r.json().catch(() => ({})); if (!r.ok) { const f = Error(j.fehler || r.status); f.aus = j.fehler === "Keine Ablage" || r.status === 400 && m.a === "lies"; throw f; } return j; } finally { clearTimeout(u); }
+  };
+  const key = async wf => crypto.subtle.importKey("raw", await wfHash("k" + wf), "AES-GCM", false, ["encrypt", "decrypt"]);
+  try {
+    if (o.tu === "ende") { await ruf({ a: "ende", o: o.os }); return; }
+    if (o.tu === "lies") {
+      const M = await Promise.all(o.T.map(async x => ({ ...x, t: await wfKurz("t" + x.wf), k: await key(x.wf) }))), { L } = await ruf({ a: "lies", T: [...new Set(M.map(x => x.t))] }), aus = {};
+      for (const x of M) {
+        const ich = x.ws ? await wfKurz("p" + x.t + x.ws) : "", R = aus[x.sid] = [];
+        for (const { p, d } of (L || {})[x.t] || []) try {
+          const b = aus64url(d), j = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: tenc(x.t + p) }, x.k, b.slice(12))));
+          R.push({ n: j.n, a: j.a, z: j.z, o: j.o, ich: p === ich });
+        } catch (e) {} // nicht mit dem Schlüssel dieser Tour geschrieben
+      }
+      return window.antwortDa({ tu: "lies", L: aus });
+    }
+    const t = await wfKurz("t" + o.wf), p = await wfKurz("p" + t + o.ws);
+    if (o.tu === "loesch") { await ruf({ a: "loesch", t, w: o.ws }); return window.antwortDa({ tu: "loesch", sid: o.sid }); }
+    const iv = crypto.getRandomValues(new Uint8Array(12)), d = zu64url(klebe(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: tenc(t + p) }, await key(o.wf), tenc(JSON.stringify(o.was))))));
+    const r = await ruf({ a: "setz", t, w: o.ws, d }); window.antwortDa({ tu: "setz", sid: o.sid, z: o.was.z, voll: !!r.voll });
+  } catch (e) { window.antwortDa({ tu: o.tu, sid: o.sid, fehler: String(e.message || e), aus: !!e.aus }); }
+}
 // Das Paket mit den Änderungen fährt gepackt mit, wenn es in die 4 KB einer Meldung passt. Sonst holt es der Empfänger über den Link
 async function baue(an, was) {
   const w = Object.assign({}, was), pk = w.paket; delete w.paket; let text = JSON.stringify(w), mit = !pk;
@@ -754,11 +823,13 @@ post.push = (...L) => {
     else if (o.art === "adresse") navigator.clipboard.writeText(adresse).catch(() => {});
     else if (o.art === "update") update();
     else if (o.art === "offen") route = { text: o.text, name: o.name };
+    else if (o.art === "wolke" || o.art === "dropbox" && String(o.pfad || "").startsWith("cf:")) wolke(o);
     else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "teil" && o.tu !== "weg") teil(o);
     else if (o.art === "linkhier") linkOffen(linkh);
     else if (o.art === "melden") melden(o).catch(() => {});
     else if (o.art === "frisch") frisch(o);
+    else if (o.art === "antwort") antwort(o);
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else if (o.art === "fahrten") corosKette = corosKette.then(() => fahrten(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
