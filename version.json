@@ -1,6 +1,6 @@
 {
-  "version": "0.1.9",
-  "neu": "Der neue Knopf über dem Wetter wechselt die Ansicht: Karte, Satellit oder Höhen. Beim Heranzoomen zeigt Satellit in Deutschland und vielen Ländern Europas scharfe Luftbilder. Bei den Höhen stehen die Meter an den Linien, Gipfel haben Name und Höhe. Satellit braucht Internet, die Höhen speichert die Offline-Karte mit. Bereits gespeicherte Routen speicherst du dafür einmal neu. Neu ist auch die Beschaffenheit der Strecke: Asphalt, Kopfsteinpflaster, Schotter, Pfad, Singletrail und mehr, unter den Knöpfen der Tour, je Checkpoint und bei den Zeiten. Die Fahrzeit rechnet jetzt damit und kann sich dadurch ändern.",
-  "stand": "a6822d330d02d75d63d6f5e057e415111d55f1ce",
-  "sha256": "l02CpyjSL9VmSP4_UjaCMH3Z_dNqGEj-7wr2kCnptbU"
+  "version": "0.1.10",
+  "neu": "Ändert jemand eine Tour, die er mit dir geteilt hat, bekommst du von selbst Bescheid. Du musst nichts mehr antippen, je Tour kannst du es ausschalten. Der Absender sieht, dass du dabei bist. Auch ohne Benachrichtigungen sieht die App beim Öffnen und bei der Rückkehr nach allen geteilten Touren. Teilst du eine Tour als Datei, meldet auch sie Änderungen, dafür brauchst du Dropbox. Unterwegs klappt die App geschaffte Checkpoints zusammen: Checkpoints und Fahrzeiten beginnen dort, wo du bist. Den Link zu einer Tour und deine Änderungen gibst du auch als QR-Code weiter, und „Teilen“ im Browser nimmt eine geteilte Tour jetzt mit. Wichtige Strecken lassen sich in der Liste mit einer Nadel oben anpinnen. Behoben: Bei den Fahrzeiten lagen die Angaben zum Untergrund übereinander.",
+  "stand": "1b2b3391d39930272a7a8b3a3a66ab98f9ec22a1",
+  "sha256": "2FcSImkmOT4BY7-ojIRUf74wLJtGDEOmvCx55kOGu6k"
 }
