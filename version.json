@@ -1,6 +1,6 @@
 {
-  "version": "0.1.11",
-  "neu": "Die Fahrzeiten können sich an dein eigenes Tempo anpassen. Die App lernt dafür aus deinen Radfahrten in COROS oder aus FIT-Dateien von Garmin, Wahoo und anderen, wie schnell du mit Rennrad, Gravelbike oder MTB auf welchem Untergrund bist. Je Rad zählen die neuesten 15 Fahrten aus höchstens zwei Jahren, ab 30 km und mit mindestens 20 km/h im Schnitt, virtuelle Fahrten nicht. Auch dein Gewicht kann aus COROS kommen. Eine Tabelle zeigt dein Tempo je Untergrund bei 100, 150 und 200 Watt. Ausgewertet wird nur auf deinem Gerät. Einschalten kannst du es unter Optionen, Räder. In den Fahrzeiten passt ein Schieberegler die Leistung nur für diese Tour an. Die Sicherung in der Dropbox lässt sich mit einem Kennwort schützen und kann dann auch deine Zugänge zu COROS und Dropbox enthalten, auf Wunsch auch die heruntergeladene Datei. Geteilte Touren und dein Tempo sind jetzt in jeder Sicherung.",
-  "stand": "dd7a7fc7c4be4cadd4d298aeecc74d4298a1af50",
-  "sha256": "eQ8o8QANGACGToTyZuYw5uJWhcoQvaa5Zi347ty7BI4"
+  "version": "0.1.12",
+  "neu": "Auf Schotter, Feld- und Waldwegen, Pfaden und Kopfsteinpflaster rechnet die App jetzt auch bei mehr Leistung realistisch, die Grenze liegt dort bei 40 km/h. Das Höchsttempo je Rad und Untergrund lässt sich in den Optionen unter „Räder“ einstellen. Den Rollwiderstand leitet sie aus deinen eigenen Fahrten ab. Fahrten aus COROS werden dafür nach dem Update einmal neu ausgewertet. In der Tabelle sind Untergründe unter 10 km eingeklappt. Gekürzte Namen auf dem DURA enden nicht mehr mitten in „an der“.",
+  "stand": "bb11b02197dfe6bda2a9dfbca151dbf89fe58bfd",
+  "sha256": "ORyaFTe_El2L_RX8miZ0eM4x7S55jnmF8LYKuagFqzM"
 }
