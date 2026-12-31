@@ -16,7 +16,7 @@ def netz(h,r,ziel,symbole,dazu=''):
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="logo/app-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="logo/app-192.png">"""
-    web=r('web.js').strip().replace('%%VERSION%%',V).replace('%%BOTE%%',r('bote.txt').strip());assert '</script' not in web.lower()
+    web=r('web.js').strip().replace('%%VERSION%%',V).replace('%%BOTE%%',r('bote.txt').strip()).replace('%%KONTAKT%%',json.dumps(json.loads(r('kontakt.json')),ensure_ascii=False).replace('<','\\u003c'));assert '</script' not in web.lower()
     for a,b in(('<title>GPX-Finish</title>',kopf),('<body>','<body>\n<script>window.__huelle=1;window.__web=1</script>'),('</body>','<script>\n'+web+'\n</script>\n</body>')):
         assert h.count(a)==1,(a,h.count(a));h=h.replace(a,b)
     # Nur die eigenen Skripte dürfen laufen: Jedes steht mit seiner Prüfsumme in den Regeln der Seite

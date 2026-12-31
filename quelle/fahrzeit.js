@@ -25,12 +25,13 @@ function tempo(watt,kg,steig,rad,gegen=0,grund=''){
 // wind(meter,sekunden) liefert {v km/h, r Richtung, aus der er weht} in 10 m Höhe; am Rad kommen etwa 60 % an
 // ab: Meter, ab denen gefahren wird; davor vergeht keine Zeit
 // grund(meter) liefert den Buchstaben für den Untergrund
-function rechne(P,at,watt,kg,rad,wind,ab=0,grund=null){
+// eigen(Buchstabe) liefert, wievielmal so lange man dort wirklich braucht, gelernt aus eigenen Fahrten
+function rechne(P,at,watt,kg,rad,wind,ab=0,grund=null,eigen=null){
   const T=P[P.length-1].d,n=Math.max(1,Math.round(T/50)),s=T/n,H=[],G=[];for(let i=0;i<=n;i++)H.push(at(P,i*s).ele);const hoch=H.every(Number.isFinite);
   const S=[0];for(const h of H)S.push(S[S.length-1]+(hoch?h:0));for(let i=0;i<=n;i++){const r=Math.min(3,i,n-i);G.push((S[i+r+1]-S[i-r])/(2*r+1))}
   const zeit=[0],hm=[0],geg=[0];let luecke=0;let tief=G[0],oben=G[0];
   for(let i=1;i<=n;i++){const teil=Math.max(0,Math.min(1,(i*s-ab)/s));let g=0;if(wind&&teil){const o=wind((i-.5)*s,zeit[i-1]);if(o){const a=at(P,(i-1)*s),b=at(P,i*s),k=Math.atan2((b.lon-a.lon)*Math.cos(a.lat*Math.PI/180),b.lat-a.lat);g=o.v*Math.cos(o.r*Math.PI/180-k)}else luecke++}geg.push(geg[i-1]+g*s);
-    zeit.push(zeit[i-1]+teil*s/tempo(watt,kg,Math.max(-.2,Math.min(.2,(G[i]-G[i-1])/s)),rad,g/3.6*.6,grund?grund((i-.5)*s):''));
+    const b=grund?grund((i-.5)*s):'';zeit.push(zeit[i-1]+teil*s/tempo(watt,kg,Math.max(-.2,Math.min(.2,(G[i]-G[i-1])/s)),rad,g/3.6*.6,b)*(eigen?eigen(b):1));
     // Anstiege erst ab 2 m zählen
     let p=0;if(G[i]>oben){oben=G[i]}if(oben-tief>=2&&G[i]>=oben){p=oben-tief;tief=oben}else if(oben-G[i]>=2||G[i]<tief){tief=oben=G[i]}hm.push(hm[i-1]+p)}
   const bei=A=>d=>{const x=Math.max(0,Math.min(n,d/s)),i=Math.min(n-1,Math.floor(x));return A[i]+(A[i+1]-A[i])*(x-i)};return{zeit:bei(zeit),hm:bei(hm),geg:bei(geg),luecke:luecke/n,hoch};
