@@ -1,6 +1,6 @@
 {
-  "version": "0.1.10",
-  "neu": "Ändert jemand eine Tour, die er mit dir geteilt hat, bekommst du von selbst Bescheid. Du musst nichts mehr antippen, je Tour kannst du es ausschalten. Der Absender sieht, dass du dabei bist. Auch ohne Benachrichtigungen sieht die App beim Öffnen und bei der Rückkehr nach allen geteilten Touren. Teilst du eine Tour als Datei, meldet auch sie Änderungen, dafür brauchst du Dropbox. Unterwegs klappt die App geschaffte Checkpoints zusammen: Checkpoints und Fahrzeiten beginnen dort, wo du bist. Den Link zu einer Tour und deine Änderungen gibst du auch als QR-Code weiter, und „Teilen“ im Browser nimmt eine geteilte Tour jetzt mit. Wichtige Strecken lassen sich in der Liste mit einer Nadel oben anpinnen. Behoben: Bei den Fahrzeiten lagen die Angaben zum Untergrund übereinander.",
-  "stand": "1b2b3391d39930272a7a8b3a3a66ab98f9ec22a1",
-  "sha256": "2FcSImkmOT4BY7-ojIRUf74wLJtGDEOmvCx55kOGu6k"
+  "version": "0.1.11",
+  "neu": "Die Fahrzeiten können sich an dein eigenes Tempo anpassen. Die App lernt dafür aus deinen Radfahrten in COROS oder aus FIT-Dateien von Garmin, Wahoo und anderen, wie schnell du mit Rennrad, Gravelbike oder MTB auf welchem Untergrund bist. Je Rad zählen die neuesten 15 Fahrten aus höchstens zwei Jahren, ab 30 km und mit mindestens 20 km/h im Schnitt, virtuelle Fahrten nicht. Auch dein Gewicht kann aus COROS kommen. Eine Tabelle zeigt dein Tempo je Untergrund bei 100, 150 und 200 Watt. Ausgewertet wird nur auf deinem Gerät. Einschalten kannst du es unter Optionen, Räder. In den Fahrzeiten passt ein Schieberegler die Leistung nur für diese Tour an. Die Sicherung in der Dropbox lässt sich mit einem Kennwort schützen und kann dann auch deine Zugänge zu COROS und Dropbox enthalten, auf Wunsch auch die heruntergeladene Datei. Geteilte Touren und dein Tempo sind jetzt in jeder Sicherung.",
+  "stand": "dd7a7fc7c4be4cadd4d298aeecc74d4298a1af50",
+  "sha256": "eQ8o8QANGACGToTyZuYw5uJWhcoQvaa5Zi347ty7BI4"
 }
