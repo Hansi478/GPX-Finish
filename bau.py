@@ -1,4 +1,4 @@
-import base64,json,os
+import base64,os
 from dunkel import dunkel
 HIER=os.path.dirname(os.path.abspath(__file__));Q=os.path.join(HIER,'quelle')+'/'
 r=lambda f:open(Q+f,encoding='utf-8').read()
@@ -9,16 +9,7 @@ for k,v in(('%%SCHRIFT%%',b),('%%CSS%%',r('app.css').strip()+'\n'+dunkel(r('app.
     assert h.count(k)==1,k; assert '</script' not in v.lower(),k; h=h.replace(k,v)
 print('Seite',len(h.encode())//1024,'KB')
 
-kopf="""// Variables used by Scriptable.
-// These must be at the very top of the file. Do not edit.
-// always-run-in-app: true; icon-color: orange;
-// icon-glyph: bicycle; share-sheet-inputs: file-url;
-
-"""
 V=r('version.txt').strip()
-code=kopf+r('huelle.js').replace('%%VERSION%%',V).replace('%%SHA%%',r('sha.js')).replace('%%BILD%%',base64.b64encode(open(Q+'logo.png','rb').read()).decode()).replace('%%HTML%%',json.dumps(h,ensure_ascii=False).replace('\u2028','\\u2028').replace('\u2029','\\u2029'))
-open(os.path.join(HIER,'GPX-Finish.scriptable'),'w',encoding='utf-8').write(json.dumps({"always_run_in_app":True,"icon":{"color":"orange","glyph":"bicycle"},"name":"GPX-Finish","script":code,"share_sheet_inputs":["file-url"]},ensure_ascii=False,indent=2))
-print('App',len(code.encode())//1024,'KB')
 
 # Web-App für GitHub Pages: index.html, sw.js und Manifest im Hauptordner
 from netzbau import netz

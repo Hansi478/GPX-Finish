@@ -5,7 +5,7 @@
 
 # GPX-Finish
 
-Web-App für iPhone, Android und PC, dazu eine Fassung für Scriptable: lädt eine Route, verwaltet Checkpoints und gibt sie als neue Route an COROS (DURA) oder als GPX weiter.
+Web-App für iPhone, Android und PC: lädt eine Route, verwaltet Checkpoints und gibt sie als neue Route an COROS (DURA) oder als GPX weiter.
 
 ## Web-App
 
@@ -15,7 +15,7 @@ Web-App für iPhone, Android und PC, dazu eine Fassung für Scriptable: lädt ei
 - **Android:** Seite öffnen und installieren. GPX-Dateien lassen sich danach direkt an GPX-Finish teilen.
 - **PC:** Seite öffnen. In den Optionen gibt es „Desktop-App erstellen“.
 
-Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät oder in Scriptable wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst in einen eigenen Ordner. Mit einem Kennwort ist die Sicherung dort verschlüsselt und kann auf Wunsch auch die Zugänge zu COROS und Dropbox enthalten. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet. Wer den Link öffnet, kann Änderungen zurückgeben, übernommen wird nur, was der Absender auswählt. Auf Wunsch melden sich die Geräte, wenn sich eine geteilte Tour ändert. Unter „Wer fährt mit?“ sagen alle Eingeladenen zu oder ab.
+Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den Optionen lassen sie sich in einer verschlüsselten Datei sichern und auf einem anderen Gerät wiederherstellen. Mit einer verbundenen Dropbox sichert die Web-App von selbst in einen eigenen Ordner. Mit einem Kennwort ist die Sicherung dort verschlüsselt und kann auf Wunsch auch die Zugänge zu COROS und Dropbox enthalten. Jeder Nutzer verbindet seine eigene Dropbox. Touren lassen sich darüber als Link teilen, der sich ohne Anmeldung im Browser öffnet. Wer den Link öffnet, kann Änderungen zurückgeben, übernommen wird nur, was der Absender auswählt. Auf Wunsch melden sich die Geräte, wenn sich eine geteilte Tour ändert. Unter „Wer fährt mit?“ sagen alle Eingeladenen zu oder ab.
 
 Teilen geht auch ohne Dropbox: Dann liegt die Tour verschlüsselt bei Cloudflare und wird nach 365 Tagen gelöscht. Das gilt für Touren bis 350 km und fünf neue Links am Tag.
 
@@ -24,19 +24,6 @@ Bei geteilten Touren kann jeder seinen Standort senden: einmal, alle 5 Minuten, 
 Auf der Startseite liest eine Kamera den QR-Code einer geteilten Tour und öffnet sie direkt in der App. Ausgewertet wird das Bild nur auf dem Gerät.
 
 **[Handbuch als PDF](Handbuch.pdf)** mit allen Funktionen und Bildern. In der App steht es unter Optionen, Allgemein.
-
-## Auf dem iPhone mit Scriptable installieren
-
-1. Scriptable aus dem App Store laden.
-2. `GPX-Finish.scriptable` auf dem iPhone herunterladen und mit Scriptable öffnen.
-3. Ein älteres Skript dieser App in Scriptable löschen. Gespeicherte Checkpoints und Offline-Karten bleiben erhalten.
-
-Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier eine neuere Version liegt. Abschalten lässt sich das in den Optionen.
-
-## Logo auf den Home-Bildschirm
-
-- **Symbol:** In den Optionen „Logo in Fotos sichern“ antippen. In „Kurzbefehle“ einen Kurzbefehl anlegen, der GPX-Finish in Scriptable ausführt, und bei „Zum Home-Bildschirm“ das Foto als Symbol wählen.
-- **Widget:** Ein kleines Scriptable-Widget hinzufügen und dort das Skript GPX-Finish wählen. Antippen öffnet die App.
 
 ## Was die App kann
 
@@ -77,28 +64,29 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 | `quelle/fahrzeit.js` | Fahrzeit berechnen |
 | `quelle/kachel.js` | Kartendaten laden und zeichnen |
 | `quelle/app.js`, `app.html`, `app.css` | Bedienung und Aussehen |
-| `quelle/huelle.js` | Scriptable-Teil: Speicher, Standort, COROS-Anmeldung |
 | `quelle/web.js`, `quelle/sw.js`, `quelle/manifest.webmanifest` | Web-App: Speicher, COROS-Anmeldung, Offline-Start, Updates |
 | `quelle/bote/vermittler.js`, `quelle/bote.txt` | Cloudflare Worker, der verschlüsselte Benachrichtigungen an Apple, Google, Microsoft und Mozilla weitergibt, und seine Adresse |
-| `quelle/sha.js`, `quelle/mvt.min.js` | Prüfsummen und Lesen der Kartenkacheln |
+| `quelle/mvt.min.js` | Lesen der Kartenkacheln |
 | `quelle/qr.min.js` | QR-Codes lesen, nur in der Web-App |
 
 Neu bauen:
 
     python3 bau.py
 
-Das schreibt `GPX-Finish.scriptable` und die Web-App (`index.html`, `sw.js`, `manifest.webmanifest`) neu.
+Das schreibt die Web-App (`index.html`, `sw.js`, `manifest.webmanifest`) neu.
 
 ## Neue Version herausgeben
 
 1. Nummer in `quelle/version.txt` erhöhen und in `quelle/neu.txt` kurz schreiben, was neu ist.
 2. `python3 freigeben.py`
 
-Das baut die App, lädt sie hoch und trägt den Speicherstand mit Prüfsumme in `version.json` ein. Die App lädt genau diesen Stand und übernimmt ihn nur, wenn die Prüfsumme stimmt.
+Das baut die App und lädt sie hoch. Die App übernimmt eine neue Fassung erst, wenn sie vollständig geladen ist.
+
+`version.json` gehört zur früheren Fassung für Scriptable. Sie bleibt stehen und führt alte Skripte zur letzten Version 0.1.17.
 
 ## Zugangsdaten
 
-Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur auf deinem Gerät: bei Scriptable im Schlüsselbund, bei der Web-App im Speicher des Browsers.
+Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur auf deinem Gerät: im Speicher des Browsers.
 
 ## Daten und Lizenzen
 
