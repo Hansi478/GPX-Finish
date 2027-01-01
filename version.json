@@ -1,6 +1,6 @@
 {
-  "version": "0.1.15",
-  "neu": "QR-Code scannen: Auf der Startseite gibt es oben eine Kamera. Sie liest den QR-Code einer geteilten Tour oder zurückgegebener Änderungen und öffnet die Tour direkt in der App. Ein Bild mit dem Code geht auch. Ausgewertet wird es nur auf dem Gerät.",
-  "stand": "df2085255fb1fb70b1b219a351173b0ce5c8c07a",
-  "sha256": "XsZG8YUvTcM1N0Zap3uo-i3HvXkcC4aCjmx8wXbAmFc"
+  "version": "0.1.16",
+  "neu": "Standort teilen: Ein Tipp auf den Pfeil zeigt, wo du bist, und fragt bei geteilten Touren, ob die anderen es auch sehen sollen. Die Anleitung für OwnTracks ist genauer.",
+  "stand": "8d1be58c71e82630c8fb353d9c3c8479ab0452ad",
+  "sha256": "FUZucNB2CcjJS6tQvaBOSLDZuRI43BHqKp1zGWKMpoA"
 }
