@@ -1,6 +1,6 @@
 {
-  "version": "0.1.16",
-  "neu": "Standort teilen: Ein Tipp auf den Pfeil zeigt, wo du bist, und fragt bei geteilten Touren, ob die anderen es auch sehen sollen. Die Anleitung für OwnTracks ist genauer.",
-  "stand": "8d1be58c71e82630c8fb353d9c3c8479ab0452ad",
-  "sha256": "FUZucNB2CcjJS6tQvaBOSLDZuRI43BHqKp1zGWKMpoA"
+  "version": "0.1.17",
+  "neu": "Dunkle Ansicht, Rückmeldungen in der Übersicht, „Route senden“ neu geordnet und mehr Karte auf kleinen Handys.",
+  "stand": "c85a987525119ed93ca13e38ba9f8cb73b64bed9",
+  "sha256": "XuaElcc4DdpL3ITGkcb7owzvNuf3sKXp-XiHF1-GclI"
 }
