@@ -13,10 +13,11 @@
 <div id="karte"><canvas id="grund"></canvas><canvas id="oben" role="img" aria-label="Karte mit Strecke, Checkpoints und Punkten"></canvas></div>
 <div id="frei" aria-hidden="true"></div>
 <div id="leiste" role="toolbar" aria-label="Punkte ein- und ausblenden"><div id="arten"></div><div id="balken"></div></div>
-<button id="ortung" type="button" aria-label="Meine Position" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500 3.500 10.500l7.500 2.500 2.500 7.500Z" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/></svg></button>
+<button id="ortung" type="button" aria-label="Meine Position" aria-pressed="false" aria-expanded="false" aria-controls="omenu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500 3.500 10.500l7.500 2.500 2.500 7.500Z" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round"/></svg></button>
 <button id="wetter" type="button" data-tu="wetter" aria-label="Wetter anzeigen" aria-expanded="false" aria-controls="wmenu"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path d="M12 1.500v2.500M4.600 4.600l1.800 1.800M1.500 12H4M19.400 4.600l-1.800 1.800" stroke="#1a1108" stroke-width="2.200" stroke-linecap="round"/><path d="M7.200 13.500a5.200 5.200 0 1 1 9.300-4.600" fill="#ffc21a" stroke="#1a1108" stroke-width="2"/><g transform="translate(5.500 5)"><path d="M5.500 14.500H17a4.200 4.200 0 0 0 .6-8.350A6 6 0 0 0 6.200 7.300 3.650 3.650 0 0 0 5.500 14.500Z" fill="#fff" stroke="#1a1108" stroke-width="2"/><path d="M8 17.300l-1 2.700M13 17.300l-1 2.700M17.500 17.300l-1 2.700" stroke="#0b62b8" stroke-width="2.200" stroke-linecap="round"/></g></svg></button>
 <div id="wmenu" role="group" aria-label="Wetter einblenden" hidden></div>
 <button id="kwahl" type="button" data-tu="kwahl" aria-label="Kartenansicht wählen" aria-expanded="false" aria-controls="kmenu"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 4L25 10 14 16 3 10Z" fill="#ff7a00" stroke="#1a1108" stroke-width="2.200" stroke-linejoin="round"/><path d="M4 14.500L14 20l10-5.500M4 19L14 24.500 24 19" fill="none" stroke="#1a1108" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="omenu" role="menu" aria-label="Standort" hidden></div>
 <div id="kmenu" role="radiogroup" aria-label="Kartenansicht" hidden></div>
 <button id="rad" type="button" data-tu="optionen" aria-label="Optionen"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 8h9M19 8h3M4 18h3M13 18h9" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="16" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2.600"/><circle cx="10" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.600"/></svg></button>
 <button id="hier" type="button" data-tu="hierladen" hidden>Punkte hier laden</button>
@@ -31,7 +32,6 @@
 <section id="recht" class="seite" aria-label="Rechtliches" hidden></section>
 <section id="frage" hidden></section>
 <div id="meldung" role="status" hidden></div>
-<section id="fertig" hidden><div><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M54 58C50 34 34 18 10 12M10 12l18-4M10 12l10 16" fill="none" stroke="#1a1108" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Tippe jetzt oben links auf „Close“</h1><p>Dann öffnet sich das Teilen-Menü mit WhatsApp, Dateien, COROS und deinen anderen Apps.</p><p id="fertigText" style="margin-top:14px"></p></div><div class="reihe"><button class="knopf" data-tu="zurueck">Weiter bearbeiten</button></div></section>
 <section id="start" class="seite" aria-label="Route wählen"></section>
 <input type="file" id="datei" tabindex="-1" aria-label="GPX-Datei wählen">
 <input type="file" id="fdatei" tabindex="-1" multiple aria-label="Fahrten wählen">

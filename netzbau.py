@@ -18,7 +18,7 @@ def netz(h,r,ziel,symbole,dazu=''):
 <link rel="apple-touch-icon" href="logo/app-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="logo/app-192.png">"""
     web=r('web.js').strip().replace('%%VERSION%%',V).replace('%%BOTE%%',r('bote.txt').strip()).replace('%%KONTAKT%%',json.dumps(json.loads(r('kontakt.json')),ensure_ascii=False).replace('<','\\u003c'));assert '</script' not in web.lower()
-    for a,b in(('<title>GPX-Finish</title>',kopf),('<body>','<body>\n<script>window.__huelle=1;window.__web=1</script>'),('</body>','<script>\n// jsQR, Copyright Cosmo Wolfe, Apache-2.0\n'+r('qr.min.js').strip()+'\n</script>\n<script>\n'+web+'\n</script>\n</body>')):
+    for a,b in(('<title>GPX-Finish</title>',kopf),('</body>','<script>\n// jsQR, Copyright Cosmo Wolfe, Apache-2.0\n'+r('qr.min.js').strip()+'\n</script>\n<script>\n'+web+'\n</script>\n</body>')):
         assert h.count(a)==1,(a,h.count(a));h=h.replace(a,b)
     # Nur die eigenen Skripte dürfen laufen: Jedes steht mit seiner Prüfsumme in den Regeln der Seite
     summen=' '.join("'sha256-"+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()+"'" for s in re.findall(r'<script>(.*?)</script>',h,re.S))
@@ -26,7 +26,7 @@ def netz(h,r,ziel,symbole,dazu=''):
     # Bilder dürfen nur von Mapterhorn und den Landesämtern kommen, die in kachel.js stehen
     h=h.replace('%%BILDER%%',' '.join(sorted({'https://tiles.mapterhorn.com','https://tiles.versatiles.org',*re.findall(r"\['(https://[^/']+)/",r('kachel.js'))})))
     # Kennung des Inhalts: Damit kommt auch eine geänderte Fassung mit gleicher Nummer an
-    stand=hashlib.sha256((h+r('sw.js')+NEU).encode()).hexdigest()[:12];h=h.replace('%%STAND%%',stand)
+    stand=hashlib.sha256((h+r('sw.js')+r('manifest.webmanifest')+NEU).encode()).hexdigest()[:12];h=h.replace('%%STAND%%',stand)
     assert '%%' not in h
     os.makedirs(ziel+'/logo',exist_ok=True);schreib=lambda f,t:open(os.path.join(ziel,f),'w',encoding='utf-8').write(t)
     schreib('index.html',h);schreib('manifest.webmanifest',r('manifest.webmanifest'))

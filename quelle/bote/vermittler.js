@@ -56,7 +56,7 @@ async function ablage(db, m) {
     const [, orte, antworten] = await db.batch([db.prepare(`DELETE FROM orte WHERE z < ? AND s < ? AND t IN (${in_})`).bind(alt, alt, ...m.T), db.prepare(`SELECT t, q, d FROM orte WHERE d <> '' AND z >= ? AND t IN (${in_})`).bind(alt, ...m.T), db.prepare(`SELECT t, p, d FROM antworten WHERE z >= ? AND t IN (${in_})`).bind(grenze(), ...m.T)]);
     for (const { t, p, d } of antworten.results) L[t].push({ p, d });
     for (const { t, q, d } of orte.results) O[t].push({ q, d });
-    return { L, O };
+    return { L, O, h: STUNDEN };
   }
   // Nur wer das Geheimnis des Absenders kennt, löscht alles zu einer Tour
   if (m.a === "ende") {
@@ -78,7 +78,7 @@ async function ablage(db, m) {
 
 // ---- Standorte. q: Person, entsteht aus ihrem Geheimnis s, d: nur ihr letzter Punkt, z: wann er kam, s: dieses Ende hat die Person selbst vorgezogen
 // d beginnt mit a, wenn der Punkt aus der App kommt, und mit o, wenn er von OwnTracks kommt
-const TAG = 864e5, SENDEZEIT = 12 * 36e5, AUS = [{ _type: "cmd", action: "setConfiguration", configuration: { _type: "configuration", monitoring: -1 } }];
+const TAG = 864e5, STUNDEN = 24, SENDEZEIT = (STUNDEN + .25) * 36e5, AUS = [{ _type: "cmd", action: "setConfiguration", configuration: { _type: "configuration", monitoring: -1 } }];
 const person = (t, s) => kurz("q" + t + s), zuEnde = (db, t) => db.prepare("SELECT z FROM ende WHERE t = ?").bind(t).first();
 // Die Bremse: Standorte verbrauchen am Tag höchstens etwa die Hälfte dessen, was Cloudflare kostenlos schreiben lässt (100.000 Zeilen je Konto).
 // Danach pausieren nur sie bis Mitternacht UTC, Antworten und Touren gehen weiter. Gezählt wird nur jeder 20. Punkt, dann aber mit 20, das spart selbst Zeilen
@@ -172,7 +172,7 @@ export default {
       ...(erlaubt ? { "Access-Control-Allow-Origin": seite } : {}) } });
     if (anfrage.method === "GET") {
       let nacht = null; if (env.DB) try { nacht = (await env.DB.prepare("SELECT z FROM lauf WHERE k = 'nacht'").first() || {}).z || null; } catch (e) {}
-      return antwort(200, { vermittler: "GPX-Finish", version: 6, ablage: !!env.DB, touren: !!env.TOUREN, aufgeraeumt: nacht && new Date(nacht).toISOString() });
+      return antwort(200, { vermittler: "GPX-Finish", version: 7, ablage: !!env.DB, touren: !!env.TOUREN, aufgeraeumt: nacht && new Date(nacht).toISOString() });
     }
     if (anfrage.method !== "POST") return antwort(405, { fehler: "Nur GET und POST" });
     const own = new URL(anfrage.url).pathname.match(/^\/o\/([\w-]{22})\/([\w-]{22})\/([0-9a-z]{6,7})$/);

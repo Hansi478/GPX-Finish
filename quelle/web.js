@@ -1,5 +1,5 @@
 // Browser-Teil der Web-App: Speicher, Offline-Karten, COROS, Zwischenablage und Updates.
-// Die Seite schickt dieselben Mitteilungen wie an Scriptable (siehe huelle.js), hier werden sie im Browser erledigt.
+// Die Seite (app.js) schickt Mitteilungen über window.__post, hier werden sie erledigt.
 (() => {
 const VERSION = "%%VERSION%%", HIER = location.origin + location.pathname.replace(/[^/]*$/, ""), $ = i => document.getElementById(i);
 
@@ -135,6 +135,8 @@ function lesen(t) {
   return L.reverse().find(j => j && (j.result || j.error)) || {};
 }
 const zu64url = b => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), zufall = n => zu64url(crypto.getRandomValues(new Uint8Array(n)));
+const gepackt = async b => typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+const pruefwert = async t => zu64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))); // für die Anmeldung mit PKCE
 // Bereitet die Anmeldung vor. rueck: Adresse, zu der COROS danach zurückleitet. Nennt die Anmeldeseite, oder nichts, wenn COROS diese Adresse nicht annimmt
 async function vorbereiten(rueck, von) {
   const q = lesen((await anfrage(START + "/.well-known/oauth-protected-resource/mcp")).text), wer = String((q.authorization_servers || [])[0] || "").replace(/\/$/, "");
@@ -145,7 +147,7 @@ async function vorbereiten(rueck, von) {
   const geheim = zufall(48), marke = zufall(24);
   // Die offene Route mit merken: Die Seite lädt nach der Anmeldung neu
   await ersetze("anmeldung", { offen: Date.now(), client, geheim, marke, rueck, von, mcp, token: o.token_endpoint, widerruf: o.revocation_endpoint, route });
-  return o.authorization_endpoint + "?" + new URLSearchParams({ response_type: "code", client_id: client, redirect_uri: rueck, scope: UMFANG, code_challenge: zu64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(geheim)))), code_challenge_method: "S256", resource: mcp, state: marke });
+  return o.authorization_endpoint + "?" + new URLSearchParams({ response_type: "code", client_id: client, redirect_uri: rueck, scope: UMFANG, code_challenge: await pruefwert(geheim), code_challenge_method: "S256", resource: mcp, state: marke });
 }
 // Zweiter Teil der Anmeldung. a: was COROS an die Adresse gehängt hat
 async function abschliessen(a) {
@@ -367,7 +369,7 @@ async function dbFrage(weg, arg, { inhalt, laden } = {}) {
 async function dbVerbinden(von) {
   const geheim = zufall(48), marke = "dbx-" + zufall(24);
   await ersetze("dbxanmeldung", { geheim, marke, von, route });
-  location.assign("https://www.dropbox.com/oauth2/authorize?" + new URLSearchParams({ response_type: "code", client_id: DBK, redirect_uri: HIER, code_challenge: zu64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(geheim)))), code_challenge_method: "S256", token_access_type: "offline", scope: DBR, state: marke, locale: "de" }));
+  location.assign("https://www.dropbox.com/oauth2/authorize?" + new URLSearchParams({ response_type: "code", client_id: DBK, redirect_uri: HIER, code_challenge: await pruefwert(geheim), code_challenge_method: "S256", token_access_type: "offline", scope: DBR, state: marke, locale: "de" }));
 }
 async function dbAbschliessen(a) {
   const m = await lies("dbxanmeldung");
@@ -419,7 +421,7 @@ async function wolkeHol(i, k, zeit) {
 }
 async function wolkeLeg(vs, gpx) {
   const i = await wfKurz("v" + vs), k = await wfKurz("vk" + vs), [key, additionalData] = await wolkeKey(k, i), iv = crypto.getRandomValues(new Uint8Array(12)), b = tenc(gpx);
-  const z = typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  const z = await gepackt(b);
   const d = zu64url(klebe(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData }, key, z)))), zuGross = "Diese Tour hat zu viele Punkte. Zum Teilen braucht sie die Dropbox.";
   if (d.length > 1e6) throw Error(zuGross); const o = await vermittler({ a: "tsetz", v: vs, d }, 60);
   if (o.voll) throw Error("Heute gehen keine neuen Links mehr, 5 am Tag sind möglich. Mit Dropbox geht es sofort."); if (!o.gut) throw Error(zuGross);
@@ -689,13 +691,13 @@ async function antwort(o) {
       return window.antwortDa({ tu: "raus", k: o.k });
     }
     if (o.tu === "lies") {
-      const M = await Promise.all(o.T.map(async x => ({ ...x, t: await wfKurz("t" + x.wf), k: await key(x.wf) }))), { L, O } = await ruf({ a: "lies", T: [...new Set(M.map(x => x.t))] }), aus = {}, orte = {};
+      const M = await Promise.all(o.T.map(async x => ({ ...x, t: await wfKurz("t" + x.wf), k: await key(x.wf) }))), { L, O, h } = await ruf({ a: "lies", T: [...new Set(M.map(x => x.t))] }), aus = {}, orte = {};
       for (const x of M) {
         const ich = x.ws ? await wfKurz("p" + x.t + x.ws) : "", mq = x.ws ? await wfKurz("q" + x.t + await ortSo(x.ws)) : "", R = aus[x.sid] = [], P = orte[x.sid] = [];
         for (const { p, d } of (L || {})[x.t] || []) try { const j = await auf(x.k, x.t + p, d); R.push({ n: j.n, a: j.a, z: j.z, o: j.o, q: j.q, m: j.m, ich: p === ich }); } catch (e) {} // nicht mit dem Schlüssel dieser Tour geschrieben
         for (const { q, d } of (O || {})[x.t] || []) try { P.push({ ...await punkt(x, q, d), q, ich: q === mq }); } catch (e) {} // dito
       }
-      return window.antwortDa({ tu: "lies", L: aus, O: O ? orte : null });
+      return window.antwortDa({ tu: "lies", L: aus, O: O ? orte : null, h });
     }
     if (o.tu === "ort" || o.tu === "ortweg") {
       const t = await wfKurz("t" + o.wf), s = await ortSo(o.ws); if (o.tu === "ortweg") { await ruf({ a: "ortweg", t, s, e: o.e || 0 }); return window.antwortDa({ tu: "ortweg", sid: o.sid, e: o.e || 0 }); }
@@ -713,7 +715,7 @@ async function antwort(o) {
 async function baue(an, was) {
   const w = Object.assign({}, was), pk = w.paket; delete w.paket; let text = JSON.stringify(w), mit = !pk;
   if (pk) for (const p of pk.kanal ? [pk, Object.assign({}, pk, { ops: [] })] : [pk]) {
-    const b = tenc(JSON.stringify(p)), z = typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    const b = tenc(JSON.stringify(p)), z = await gepackt(b);
     const t = JSON.stringify(Object.assign({ p: zu64url(z) }, w)); if (tenc(t).length <= 3900) { text = t; mit = true; break; }
   }
   const alle = an.slice(0, 100), L = await Promise.all(alle.map(async a => ({ an: a.e, von: await ausweis(a), was: zu64url(await verschluessle(a, text)), ttl: was.art === "wo" ? 900 : 1209600, thema: (was.sid + "-" + (was.pid || was.art) + (/^(dabei|raus)$/.test(was.art) ? "-d" : "")).slice(0, 32) })));
@@ -902,7 +904,8 @@ let adresse = "";
   const [opt, k, m, off, dk, teile, ml, eigL, al, sz] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe(), lies("applink"), lies("dbschutz")]);
   dbs = sz.schluessel ? sz : null; konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
   fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, kw: !!dbs, mit: !dbs || dbs.mit !== false, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour, still: !!auf || !!wo || !!kopp });
+  const anfang = { opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, kw: !!dbs, mit: !dbs || dbs.mit !== false, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION };
+  window.beginne({ ...anfang, safari: !konto && !!m.offen, datei: !!rueckkehr || geteilt || !!tour, still: !!auf || !!wo || !!kopp });
   window.appLink(!!al.adr); lies("fahrten").then(window.fahrtenDa);
   const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
   if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
@@ -911,7 +914,7 @@ let adresse = "";
     try { await abschliessen(q); zeig({ an: true, verbunden: true }); }
     catch (e) { zeig({ an: !!konto, verbunden: false, safari: true, adresse: e.fremd, fehler: e.message }); }
   } else if (tour) { if (!await anApp(tour)) await geteilteTour(tour).catch(e => { ohne(); meldeAblage(e); }); }
-  else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, kw: !!dbs, mit: !dbs || dbs.mit !== false, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION }); meldeAblage(e); });
+  else if (geteilt) await geteiltes().catch(e => { window.beginne(anfang); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
   dbNachholen(); if (dbk && BOTE) dropbox({ tu: "abgleich" });
   holeEingang().then(() => { if (auf) window.meldungAuf(auf); if (wo) window.woAuf(wo); }); setTimeout(() => window.meldeNach(), 3000);

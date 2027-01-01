@@ -19,7 +19,7 @@ Touren, Optionen und der COROS-Zugang bleiben im Browser auf dem Gerät. In den 
 
 Teilen geht auch ohne Dropbox: Dann liegt die Tour verschlüsselt bei Cloudflare und wird nach 365 Tagen gelöscht. Das gilt für Touren bis 350 km und fünf neue Links am Tag.
 
-Bei geteilten Touren kann jeder seinen Standort senden: einmal, alle 5 Minuten, solange die App offen ist, oder mit der kostenlosen App OwnTracks auch bei gesperrtem Handy. Bei Cloudflare liegt je Person nur der letzte Punkt, verschlüsselt und höchstens 24 Stunden. Ein Tipp auf den Pfeil in der Karte zeigt den eigenen Standort und fragt, ob er geteilt werden soll.
+Bei geteilten Touren kann jeder seinen Standort senden: einmal, alle 5 Minuten, solange die App offen ist, oder mit der kostenlosen App OwnTracks auch bei gesperrtem Handy. Bei Cloudflare liegt je Person nur der letzte Punkt, verschlüsselt und höchstens 24 Stunden. Der Pfeil in der Karte öffnet dafür ein kleines Menü: Standort anzeigen oder teilen, von 15 Minuten bis 24 Stunden.
 
 Auf der Startseite liest eine Kamera den QR-Code einer geteilten Tour und öffnet sie direkt in der App. Ausgewertet wird das Bild nur auf dem Gerät.
 

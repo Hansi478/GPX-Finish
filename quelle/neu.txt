@@ -1,1 +1,1 @@
-Dunkle Ansicht, Rückmeldungen in der Übersicht, „Route senden“ neu geordnet und mehr Karte auf kleinen Handys.
+Optionen in Gruppen, Standort-Menü am Pfeil mit Dauer bis 24 Stunden, und die Karte kommt beim Ziehen mit.

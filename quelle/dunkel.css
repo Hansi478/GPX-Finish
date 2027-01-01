@@ -2,25 +2,25 @@
 .dunkel{--k:#f5f5f7;--o:#ff8a1f;color-scheme:dark}.dunkel body{color-scheme:dark}
 .dunkel :focus-visible{outline-color:#6aa8ff}
 .dunkel #blatt,html.dunkel:not(.weit) #blatt::after{background:#1c1c1e;color:#f5f5f7}.dunkel #blatt{box-shadow:0 -2px 16px rgb(0 0 0/.35)}
-.dunkel .seite,.dunkel #frage>div,.dunkel #geschickt{background:#1c1c1e;color:#f5f5f7}.dunkel #fertig{background:#1c1c1e;color:#f5f5f7}
+.dunkel .seite,.dunkel #frage>div,.dunkel #geschickt{background:#1c1c1e;color:#f5f5f7}
 .dunkel .seite header,.dunkel .seite footer{background:#1c1c1e;color:#f5f5f7}.dunkel .seite header{box-shadow:inset 0 -1px 0 #38383a}.dunkel .seite footer{box-shadow:inset 0 1px 0 #38383a}.dunkel .seite header button{border-color:transparent;background:#2c2c2e;color:#f5f5f7}
-.dunkel .seite .reiter button{background:transparent;color:#aeaeb2}.dunkel .seite .reiter [aria-selected=true]{background:transparent;color:#f5f5f7;box-shadow:inset 0 -3px 0 #ff8a1f;border-radius:0}
+.dunkel .seite .reiter button{background:#2c2c2e;color:#aeaeb2}.dunkel .seite .reiter [aria-selected=true]{background:#000;color:#f5f5f7}
 .dunkel #leiste,.dunkel :is(#ortung,#rad,#wetter,#kwahl,#hier){background:rgb(44 44 46/.86);color:#f5f5f7;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
-.dunkel #ortung[aria-pressed=true]{background:#0a84ff;color:#fff}.dunkel :is(#wetter,#kwahl)[aria-expanded=true]{box-shadow:0 0 0 3px #ff8a1f}
-.dunkel :is(#wmenu,#kmenu){background:#2c2c2e;color:#f5f5f7}.dunkel #kmenu button[aria-checked=true]{background:#3a3a3c}.dunkel #scan header,.dunkel #scan footer{background:#1c1c1e;color:#f5f5f7}.dunkel #scan header button{border-color:transparent;background:#2c2c2e;color:#f5f5f7}.dunkel #scan .sv p{background:rgb(0 0 0/.7);color:#f5f5f7}.dunkel #scan.aus .sv p{background:none}
+.dunkel #ortung[aria-pressed=true]{background:#0a84ff;color:#fff}.dunkel :is(#wetter,#kwahl,#ortung)[aria-expanded=true]{box-shadow:0 0 0 3px #ff8a1f}
+.dunkel :is(#wmenu,#kmenu,#omenu){background:#2c2c2e;color:#f5f5f7}.dunkel :is(#kmenu,#omenu) button[aria-checked=true]{background:#3a3a3c}.dunkel #scan header,.dunkel #scan footer{background:#1c1c1e;color:#f5f5f7}.dunkel #scan header button{border-color:transparent;background:#2c2c2e;color:#f5f5f7}.dunkel #scan .sv p{background:rgb(0 0 0/.7);color:#f5f5f7}.dunkel #scan.aus .sv p{background:none}
 .dunkel .griff{background:#636366}.dunkel .klp{background:#2c2c2e;color:#aeaeb2}.dunkel .ruck{color:#ff8a1f}
 .dunkel #blatt :is(.kopf p,.kette small,.windz,.zwei p,.klein,.mz svg,.titel p),.dunkel .mitlogo small{color:#aeaeb2}.dunkel #blatt .zwei p b{color:#d1d1d6}
 .dunkel .knopf{background:#2c2c2e;color:#f5f5f7}.dunkel .seite main .knopf,.dunkel #frage .knopf{background:#3a3a3c;color:#f5f5f7}
-.dunkel :is(#blatt,#liste,#zeiten) .knopf[data-tu=senden],.dunkel .glk,.dunkel #blatt .knopf:is([data-tu=nimm],[data-tu=hier],[data-tu=zu],[data-tu=setze],[data-tu=coros],[data-tu=warnja],[data-tu=pfertig]):not(.hell),.dunkel #frage .knopf:not(.rand):not(.hell),.dunkel .seite main .knopf:not(.rand):not(.hell),.dunkel .tfr .knopf:not(.rand),.dunkel #scan .knopf:not(.rand){background:#ff8a1f;color:#1c1c1e}
+.dunkel :is(#blatt,#liste,#zeiten) .knopf[data-tu=senden],.dunkel .glk,.dunkel #blatt .knopf:is([data-tu=nimm],[data-tu=hier],[data-tu=zu],[data-tu=setze],[data-tu=coros],[data-tu=warnja],[data-tu=pfertig]):not(.hell),.dunkel #frage .knopf:not(.rand):not(.hell),.dunkel .seite main .knopf:not(.rand):not(.hell),.dunkel #scan .knopf:not(.rand){background:#ff8a1f;color:#1c1c1e}
 .dunkel .knopf.rand{border-color:#48484a;background:transparent;color:#f5f5f7}.dunkel .mitte{border-color:#48484a}
-.dunkel .mf button,.dunkel .mu button,.dunkel .neuz,.dunkel .info button,.dunkel .gl,.dunkel .lk span,.dunkel .klein2,.dunkel .vkn2 button,.dunkel .vz button{border-color:transparent;background:#2c2c2e;color:#f5f5f7}.dunkel .mfz,.dunkel .tfr,.dunkel .mso,.dunkel .vors,.dunkel .info,.dunkel .nah{color:#f5f5f7}
-.dunkel .mu [aria-pressed=true]{background:#636366}.dunkel .mu .z1[aria-pressed=true]{background:#1f8a42}.dunkel .mu .z0[aria-pressed=true]{background:#c93a30}.dunkel .gl[aria-checked=true]{background:#ff8a1f;color:#1c1c1e}.dunkel :is(.mso,.vors,.info,.tfr) :is(button:not(.knopf):not(.vkopf),.klein2){background:#3a3a3c}.dunkel :is(.mso small,.info) button.plus{background:none}
+.dunkel .mf button,.dunkel .mu button,.dunkel .neuz,.dunkel .info button,.dunkel .gl,.dunkel .lk span,.dunkel .klein2,.dunkel .vkn2 button,.dunkel .vz button{border-color:transparent;background:#2c2c2e;color:#f5f5f7}.dunkel .mfz,.dunkel .mso,.dunkel .vors,.dunkel .info,.dunkel .nah{color:#f5f5f7}
+.dunkel .mu [aria-pressed=true]{background:#636366}.dunkel .mu .z1[aria-pressed=true]{background:#1f8a42}.dunkel .mu .z0[aria-pressed=true]{background:#c93a30}.dunkel .gl[aria-checked=true]{background:#ff8a1f;color:#1c1c1e}.dunkel :is(.mso,.vors,.info) :is(button:not(.knopf):not(.vkopf),.klein2){background:#3a3a3c}.dunkel :is(.mso small,.info) button.plus{background:none}
 .dunkel .lk span{background:#2c2c2e}
 .dunkel .kette>div+div::before{background:#48484a}.dunkel .kette b{background:#3a3a3c;border-color:#1c1c1e;color:#f5f5f7}.dunkel .kette i b{background:#636366;border-color:#1c1c1e;color:#fff}.dunkel .kette i svg *{stroke:#fff}
 .dunkel .iz{color:#f5f5f7}.dunkel .auf{background:#2c2c2e;color:#f5f5f7}.dunkel .auf .marke{background:#ff8a1f;color:#1c1c1e}.dunkel .marke{border-color:#1c1c1e}.dunkel .auf input{background:#3a3a3c}.dunkel .auf .schritt input{background:transparent}
 .dunkel #meldung{background:#3a3a3c;color:#f5f5f7}.dunkel #meldung button{background:#636366;color:#fff}
 .dunkel input,.dunkel select{color:#f5f5f7}.dunkel input::placeholder{color:#8e8e93}.dunkel .block em.an{background:#1f3d2a;color:#7ee2a0}
-.dunkel .schalt i{border-color:transparent;background:#48484a}.dunkel .schalt i::after{background:#fff}.dunkel :is(.schalt,.opt)[aria-checked=true] i{background:#ff8a1f}.dunkel .opt i::after,.dunkel :is(#wmenu,#kmenu) i::after{background:#fff}
+.dunkel .schalt i{border-color:transparent;background:#48484a}.dunkel .schalt i::after{background:#fff}.dunkel :is(.schalt,.opt)[aria-checked=true] i{background:#ff8a1f}.dunkel .opt i::after,.dunkel :is(#wmenu,#kmenu,#omenu) i::after{background:#fff}
 .dunkel .wahl[aria-checked=true]::before{box-shadow:inset 0 0 0 4px #1c1c1e}.dunkel .wregler::after{background:#aeaeb2}.dunkel .wregler::before{background:linear-gradient(90deg,#ff8a1f calc(14px + (100% - 28px)*var(--f)),#48484a 0)}
 .dunkel .wregler input::-webkit-slider-thumb{background:#f5f5f7;border-color:#ff8a1f}.dunkel .warn{border-color:#6b5a1e;color:#f5f5f7}.dunkel .off .rot,.dunkel .seite main .knopf.rot,.dunkel .ja{background:#c93a30;color:#fff}
 .dunkel .bband,.dunkel .bp{border-color:#636366}.dunkel .pois [aria-pressed=true]{background:#2c2c2e;border-color:#636366}.dunkel a{color:#ffb770}
@@ -32,8 +32,10 @@
 .dunkel svg:not(:has([fill="#ffd21f"])):not(.nw svg):not(.qr):not(.lenker):not(.logo) :is([stroke="#1a1108"],[stroke="#000"]){stroke:#f5f5f7}.dunkel svg:not(:has([fill="#ffd21f"])):not(.nw svg):not(.qr):not(.lenker):not(.logo) :is([fill="#1a1108"],[fill="#000"]){fill:#f5f5f7}
 .dunkel .knopf:not(.hell):not(.rand) svg :is([stroke="#1a1108"]){stroke:currentColor}.dunkel .profil text{fill:#aeaeb2}.dunkel .profil text[font-weight="800"]{fill:#1c1c1e}
 .dunkel .nw svg{background:#f4f0e4;color:#1a1108}
-/* Nacht: auch die Karte */
+/* Nacht: auch die Karte. Sonst bleibt auch der Grund hell, falls die Karte noch lädt */
+.dunkel:not(.nacht) #karte{background:#f5f3e9}.dunkel.nacht #karte{background:#35342f}
 .nacht #grund{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.68) saturate(.3)}.nacht[data-ka=s] #grund,.nacht[data-ka=h] #grund{filter:brightness(.62)}
-/* Auswahl in den Optionen */
-.darst{margin-top:10px;border:2px solid var(--k);border-radius:12px;overflow:hidden}.darst button{display:flex;width:100%;min-height:58px;align-items:center;gap:12px;padding:9px 14px;text-align:left}.darst button+button{border-top:1px solid #dcd8d1}.darst span{flex:1}.darst b,.darst small{display:block}.darst b{font-size:18px;line-height:23px}.darst small{font-size:15px;line-height:19px;color:#4a453f}.darst i{flex:none;width:26px;height:26px;border:2.5px solid var(--k);border-radius:50%}.darst [aria-checked=true] i{background:var(--o);box-shadow:inset 0 0 0 4px #fff}
-.dunkel .darst{border-color:#48484a}.dunkel .darst button+button{border-color:#38383a}.dunkel .darst small{color:#aeaeb2}.dunkel .darst [aria-checked=true] i{box-shadow:inset 0 0 0 4px #1c1c1e}.dunkel .darst i{border-color:#8e8e93}
+/* Optionen */
+.dunkel #optseite{background:#000}.dunkel .gb{background:#1c1c1e}.dunkel .gb>*+*::before,.dunkel .zahlen>label+label::before{background:#38383a}.dunkel .gr>h3,.dunkel .gf,.dunkel .oz em,.dunkel .gb .nam input{color:#aeaeb2}.dunkel .gf strong{color:#f5f5f7}.dunkel .fl{color:#ffb770}.dunkel .zahlen>label span{color:#aeaeb2}
+.dunkel .darst i{border-color:#8e8e93}.dunkel .darst [aria-checked=true] i{border-color:#ff8a1f;background:#fff}
+.dunkel #omenu small,.dunkel #sof .dauer .enden small{color:#aeaeb2}.dunkel #omenu i{all:unset;display:grid;color:#ff8a80}.dunkel #sof .dauer #sobis{color:#f5f5f7}
