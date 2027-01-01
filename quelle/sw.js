@@ -45,6 +45,10 @@ async function zeige(j) {
     const wer = kurz(j.name, 30), tour = kurz(j.tour, 60) || kurz((T[j.von] || {}).name, 60);
     return self.registration.showNotification(j.h.startsWith("#tour") ? "Geteilte Tour" : "Änderungen" + (wer ? " von " + wer : ""), { body: (tour ? tour + ". " : "") + "Antippen zum Öffnen.", tag: "link", renotify: true, icon: "logo/app-192.png", badge: "logo/app-melde-96.png", lang: "de", data: { link: j.h } });
   }
+  if (j.art === "wo" && j.v === 1 && /^[a-z0-9]{4,12}$/.test(j.sid)) {
+    let T = {}; try { T = await speicher("readonly", (s, g) => { s.get("teile").onsuccess = q => g(q.target.result || {}); }); } catch (e) {}
+    return self.registration.showNotification((kurz(j.name, 30) || "Jemand") + " fragt: Wo bist du?", { body: (kurz((T[j.sid] || {}).name, 60) || kurz(j.tour, 60) || "Geteilte Tour") + ". Antippen, um deinen Standort zu senden.", tag: "wo" + j.sid, renotify: true, icon: "logo/app-192.png", badge: "logo/app-melde-96.png", lang: "de", data: { wo: j.sid } });
+  }
   if (j.art === "gekoppelt" && j.v === 1) { titel = "Links sind eingerichtet"; text = "Links zu Touren kommen jetzt als Meldung in diese App."; try { await speicher("readwrite", (s, g) => { s.get("eingang").onsuccess = e => { s.put({ L: [...((e.target.result || {}).L || []), { art: "gekoppelt" }].slice(-50) }, "eingang"); g(); }; }); } catch (e) {} }
   else if (j.art === "probe") text = "Die Benachrichtigungen funktionieren.";
   else if (j.v === 1 && /^[a-z0-9]{4,12}$/.test(j.sid) && /^(rueck|dabei|raus|neu)$/.test(j.art)) {
@@ -63,9 +67,9 @@ async function zeige(j) {
 }
 self.addEventListener("push", e => { let j = {}; try { j = Object(e.data.json()); } catch (x) {} e.waitUntil(zeige(j)); });
 self.addEventListener("notificationclick", e => {
-  e.notification.close(); const { sid, link } = e.notification.data || {};
+  e.notification.close(); const { sid, link, wo } = e.notification.data || {};
   e.waitUntil((async () => {
-    for (const f of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) if (f.url.startsWith(GRUND)) { try { await f.focus(); } catch (x) {} if (link) f.postMessage({ link }); else if (sid) f.postMessage({ meldung: sid }); return; }
-    await self.clients.openWindow(GRUND + (link ? link : sid ? "#meldung=" + sid : ""));
+    for (const f of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) if (f.url.startsWith(GRUND)) { try { await f.focus(); } catch (x) {} if (link) f.postMessage({ link }); else if (wo) f.postMessage({ wo }); else if (sid) f.postMessage({ meldung: sid }); return; }
+    await self.clients.openWindow(GRUND + (link ? link : wo ? "#wo=" + wo : sid ? "#meldung=" + sid : ""));
   })());
 });

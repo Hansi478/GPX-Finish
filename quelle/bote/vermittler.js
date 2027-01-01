@@ -5,16 +5,19 @@
 // der Schlüssel steckt nur in der geteilten Tour. 365 Tage nach der letzten Antwort wird alles zu einer Tour gelöscht.
 // Und die Ablage für Touren, die jemand ohne Dropbox teilt: eine zweite D1-Datenbank mit dem Namen TOUREN. Auch sie sind auf dem Handy verschlüsselt,
 // der Schlüssel steckt im hinteren Teil des Links, der nie hier ankommt. Gelöscht wird 365 Tage nach der letzten Änderung.
+// Und die Ablage für Standorte, ebenfalls in DB: je Person nur der letzte Punkt, verschlüsselt auf dem Handy, höchstens 24 Stunden.
+// Sie kommen aus der App oder von OwnTracks (/o/Tour/Geheimnis/Ende), einer App, die auch mit gesperrtem Handy sendet.
+// Beendet der Absender das Teilen, sind Antworten und Standorte der Tour sofort weg. Nur ihre Kennung bleibt 365 Tage, damit niemand mehr etwas zu ihr ablegt.
 const SEITEN = ["https://hansi478.github.io"];
 const DIENSTE = /^([\w-]+\.)*push\.apple\.com$|^fcm\.googleapis\.com$|^([\w-]+\.)+services\.mozilla\.com$|^([\w-]+\.)+notify\.windows\.com$/;
 const zaehler = new Map();
 
-// Höchstens 60 Anfragen je Minute von einem Anschluss
-function zuOft(wer) {
+// Höchstens so viele Anfragen je Minute von einem Anschluss
+function zuOft(wer, hoechstens = 120) {
   const minute = Math.floor(Date.now() / 60000), z = zaehler.get(wer);
   if (zaehler.size > 5000) zaehler.clear();
   if (!z || z.minute !== minute) { zaehler.set(wer, { minute, n: 1 }); return false; }
-  return ++z.n > 60;
+  return ++z.n > hoechstens;
 }
 
 // m: { an: Adresse des Geräts, von: Ausweis des Absenders, was: verschlüsselter Inhalt, ttl, thema }
@@ -33,38 +36,90 @@ async function weiter(m) {
 }
 
 // ---- Ablage. t: Tour, p: Person, d: verschlüsselte Antwort, z: Zeit der letzten Antwort zu dieser Tour
-const TAGE = 365, KENN = /^[\w-]{22}$/, GEHEIM = /^[\w-]{22,43}$/, INHALT = /^[\w-]{40,600}$/, HOECHSTENS = 60;
+const TAGE = 365, KENN = /^[\w-]{22}$/, GEHEIM = /^[\w-]{22,43}$/, INHALT = /^[\w-]{40,4000}$/, HOECHSTENS = 60;
 const kurz = async t => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))))).replace(/\+/g, "-").replace(/\//g, "_").slice(0, 22);
 const grenze = () => Date.now() - TAGE * 864e5;
 const aufraeumen = db => db.prepare("DELETE FROM antworten WHERE z < ?").bind(grenze()).run();
 async function mitTabelle(db, tun) {
   try { return await tun(); } catch (e) {
     if (!/no such table/i.test(String(e))) throw e;
-    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS antworten (t TEXT NOT NULL, p TEXT NOT NULL, d TEXT NOT NULL, z INTEGER NOT NULL, PRIMARY KEY (t, p)) WITHOUT ROWID"), db.prepare("CREATE INDEX IF NOT EXISTS antworten_z ON antworten (z)")]);
+    await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS antworten (t TEXT NOT NULL, p TEXT NOT NULL, d TEXT NOT NULL, z INTEGER NOT NULL, PRIMARY KEY (t, p)) WITHOUT ROWID"), db.prepare("CREATE INDEX IF NOT EXISTS antworten_z ON antworten (z)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS orte (t TEXT NOT NULL, q TEXT NOT NULL, d TEXT NOT NULL, z INTEGER NOT NULL, s INTEGER NOT NULL, PRIMARY KEY (t, q)) WITHOUT ROWID"), db.prepare("CREATE TABLE IF NOT EXISTS lauf (k TEXT PRIMARY KEY, z INTEGER NOT NULL) WITHOUT ROWID"),
+      db.prepare("CREATE TABLE IF NOT EXISTS ende (t TEXT PRIMARY KEY, z INTEGER NOT NULL) WITHOUT ROWID")]);
     return await tun();
   }
 }
 async function ablage(db, m) {
   if (m.a === "lies") {
     if (!Array.isArray(m.T) || !m.T.length || m.T.length > 40 || !m.T.every(t => typeof t === "string" && KENN.test(t))) return null;
-    const { results } = await db.prepare(`SELECT t, p, d FROM antworten WHERE z >= ? AND t IN (${m.T.map(() => "?").join(",")})`).bind(grenze(), ...m.T).all(), L = Object.fromEntries(m.T.map(t => [t, []]));
-    for (const { t, p, d } of results) L[t].push({ p, d });
-    return { L };
+    const in_ = m.T.map(() => "?").join(","), leer = () => Object.fromEntries(m.T.map(t => [t, []])), L = leer(), O = leer(), alt = Date.now() - TAG;
+    const [, orte, antworten] = await db.batch([db.prepare(`DELETE FROM orte WHERE z < ? AND s < ? AND t IN (${in_})`).bind(alt, alt, ...m.T), db.prepare(`SELECT t, q, d FROM orte WHERE d <> '' AND z >= ? AND t IN (${in_})`).bind(alt, ...m.T), db.prepare(`SELECT t, p, d FROM antworten WHERE z >= ? AND t IN (${in_})`).bind(grenze(), ...m.T)]);
+    for (const { t, p, d } of antworten.results) L[t].push({ p, d });
+    for (const { t, q, d } of orte.results) O[t].push({ q, d });
+    return { L, O };
   }
   // Nur wer das Geheimnis des Absenders kennt, löscht alles zu einer Tour
   if (m.a === "ende") {
     if (typeof m.o !== "string" || !GEHEIM.test(m.o)) return null;
-    await db.prepare("DELETE FROM antworten WHERE t = ?").bind(await kurz("t" + await kurz("mk" + m.o))).run(); return { gut: 1 };
+    const t = await kurz("t" + await kurz("mk" + m.o)); // alles oder nichts, in einem Zug
+    await db.batch([db.prepare("DELETE FROM antworten WHERE t = ?").bind(t), db.prepare("DELETE FROM orte WHERE t = ?").bind(t), db.prepare("INSERT INTO ende (t, z) VALUES (?, ?) ON CONFLICT (t) DO UPDATE SET z = excluded.z").bind(t, Date.now())]); return { gut: 1 };
   }
+  if (m.a === "ort" || m.a === "ortweg") return standort(db, m);
   if (typeof m.t !== "string" || !KENN.test(m.t) || typeof m.w !== "string" || !GEHEIM.test(m.w)) return null;
   const p = await kurz("p" + m.t + m.w); // jeder kann nur seine eigene Antwort ändern
   if (m.a === "loesch") { await db.prepare("DELETE FROM antworten WHERE t = ? AND p = ?").bind(m.t, p).run(); return { gut: 1, p }; }
   if (m.a !== "setz" || typeof m.d !== "string" || !INHALT.test(m.d)) return null;
+  if (await zuEnde(db, m.t)) return { weg: 1 };
   const jetzt = Date.now(), { results } = await db.prepare("SELECT p FROM antworten WHERE t = ?").bind(m.t).all();
   if (results.length >= HOECHSTENS && !results.some(x => x.p === p)) return { voll: 1 };
   await db.batch([db.prepare("INSERT INTO antworten (t, p, d, z) VALUES (?, ?, ?, ?) ON CONFLICT (t, p) DO UPDATE SET d = excluded.d, z = excluded.z").bind(m.t, p, m.d, jetzt), db.prepare("UPDATE antworten SET z = ? WHERE t = ? AND z < ?").bind(jetzt, m.t, jetzt - 864e5)]);
   await aufraeumen(db); return { gut: 1, p };
 }
+
+// ---- Standorte. q: Person, entsteht aus ihrem Geheimnis s, d: nur ihr letzter Punkt, z: wann er kam, s: dieses Ende hat die Person selbst vorgezogen
+// d beginnt mit a, wenn der Punkt aus der App kommt, und mit o, wenn er von OwnTracks kommt
+const TAG = 864e5, SENDEZEIT = 12 * 36e5, AUS = [{ _type: "cmd", action: "setConfiguration", configuration: { _type: "configuration", monitoring: -1 } }];
+const person = (t, s) => kurz("q" + t + s), zuEnde = (db, t) => db.prepare("SELECT z FROM ende WHERE t = ?").bind(t).first();
+// Die Bremse: Standorte verbrauchen am Tag höchstens etwa die Hälfte dessen, was Cloudflare kostenlos schreiben lässt (100.000 Zeilen je Konto).
+// Danach pausieren nur sie bis Mitternacht UTC, Antworten und Touren gehen weiter. Gezählt wird nur jeder 20. Punkt, dann aber mit 20, das spart selbst Zeilen
+const PUNKTE_JE_TAG = 45000, SCHRITT = 20;
+async function lege(db, t, q, d) {
+  const jetzt = Date.now(), tag = "punkte" + Math.floor(jetzt / TAG), [ich, heute] = (await db.batch([db.prepare("SELECT substr(d, 1, 1) von, z FROM orte WHERE t = ? AND q = ?").bind(t, q), db.prepare("SELECT z FROM lauf WHERE k = ?").bind(tag)])).map(r => r.results[0]);
+  // OwnTracks schickt manchmal mehrere Punkte dicht hintereinander. Dann zählt höchstens einer je Minute
+  if (ich && ich.von === "o" && d[0] === "o" && jetzt - ich.z < 50000) return { gut: 1, q };
+  if (heute && heute.z >= PUNKTE_JE_TAG) return { pause: 1 };
+  if (!ich && (await db.prepare("SELECT COUNT(*) n FROM orte WHERE t = ?").bind(t).first()).n >= HOECHSTENS) return { voll: 1 };
+  if (Math.random() * SCHRITT < 1) await db.prepare("INSERT INTO lauf (k, z) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET z = z + excluded.z").bind(tag, SCHRITT).run();
+  await db.prepare("INSERT INTO orte (t, q, d, z, s) VALUES (?, ?, ?, ?, 0) ON CONFLICT (t, q) DO UPDATE SET d = excluded.d, z = excluded.z").bind(t, q, d, Date.now()).run(); await putze(db); return { gut: 1, q };
+}
+// Auch wenn die Nacht einmal ausfällt: höchstens einmal in der Stunde alles weg, was älter als 24 Stunden ist
+async function putze(db) {
+  const j = Date.now(), r = await db.prepare("SELECT z FROM lauf WHERE k = 'stunde'").first(); if (r && r.z > j - 36e5) return;
+  await db.batch([db.prepare("DELETE FROM orte WHERE z < ? AND s < ?").bind(j - TAG, j - TAG), db.prepare("DELETE FROM lauf WHERE k LIKE 'punkte%' AND k <> ?").bind("punkte" + Math.floor(j / TAG)), db.prepare("INSERT INTO lauf (k, z) VALUES ('stunde', ?) ON CONFLICT (k) DO UPDATE SET z = excluded.z").bind(j)]);
+}
+async function standort(db, m) {
+  if (typeof m.t !== "string" || !KENN.test(m.t) || typeof m.s !== "string" || !KENN.test(m.s)) return null;
+  const q = await person(m.t, m.s), e = Number.isSafeInteger(m.e) ? m.e : 0, aus = await zuEnde(db, m.t);
+  if (m.a === "ortweg") {
+    if (!aus && e > Date.now() && e <= Date.now() + SENDEZEIT) await db.prepare("INSERT INTO orte (t, q, d, z, s) VALUES (?, ?, '', ?, ?) ON CONFLICT (t, q) DO UPDATE SET d = '', z = excluded.z, s = excluded.s").bind(m.t, q, Date.now(), e).run();
+    else await db.prepare("DELETE FROM orte WHERE t = ? AND q = ?").bind(m.t, q).run();
+    return { gut: 1, q };
+  }
+  if (typeof m.d !== "string" || !/^[\w-]{40,600}$/.test(m.d)) return null;
+  return aus ? { weg: 1 } : lege(db, m.t, q, "a" + m.d);
+}
+// OwnTracks kennt nur zwei Antworten: 200 heißt angekommen, 503 heißt später noch einmal. Ist die Zeit um, schaltet es sich mit AUS ab
+async function ownTracks(db, t, s, ende, text) {
+  const e = parseInt(ende, 36) * 1000, jetzt = Date.now(); if (!(e > jetzt) || e > jetzt + SENDEZEIT) return AUS;
+  const q = await person(t, s), [tour, ich] = await db.batch([db.prepare("SELECT z FROM ende WHERE t = ?").bind(t), db.prepare("SELECT s FROM orte WHERE t = ? AND q = ?").bind(t, q)]);
+  if (tour.results.length || ich.results.some(r => Math.abs(r.s - e) < 1000)) return AUS;
+  let m = null; try { m = text.length < 6000 ? JSON.parse(text) : null; } catch (x) {}
+  // Nur Verschlüsseltes wird gespeichert
+  if (m && m._type === "encrypted" && typeof m.data === "string" && /^[A-Za-z0-9+/]{60,4000}={0,2}$/.test(m.data)) await lege(db, t, q, "o" + m.data);
+  return [];
+}
+// Jede Nacht ist alles weg, außer der Erinnerung, dass jemand sein Senden schon beendet hat
+const orteAufraeumen = db => db.batch([db.prepare("DELETE FROM orte WHERE s < ?").bind(Date.now()), db.prepare("UPDATE orte SET d = '' WHERE d <> ''"), db.prepare("DELETE FROM ende WHERE z < ?").bind(grenze()), db.prepare("INSERT INTO lauf (k, z) VALUES ('nacht', ?) ON CONFLICT (k) DO UPDATE SET z = excluded.z").bind(Date.now())]);
 
 // ---- Touren. v kennt nur der Absender, daraus entsteht die Kennung i. Neue Touren sind je Anschluss und Tag begrenzt, Änderungen nicht
 const TOUREN_JE_TAG = 5, TOUR_MAX = 1000000;
@@ -107,7 +162,7 @@ async function touren(db, m, ip) {
 export default {
   // Einmal am Tag aufräumen, dafür gibt es bei Cloudflare einen Cron-Trigger
   async scheduled(e, env) {
-    if (env.DB) await mitTabelle(env.DB, () => aufraeumen(env.DB));
+    if (env.DB) await mitTabelle(env.DB, async () => { await aufraeumen(env.DB); await orteAufraeumen(env.DB); });
     if (env.TOUREN) await mitTouren(env.TOUREN, () => tourenAufraeumen(env.TOUREN));
   },
   async fetch(anfrage, env = {}) {
@@ -115,8 +170,16 @@ export default {
     const antwort = (code, o) => new Response(JSON.stringify(o), { status: code, headers: {
       "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin",
       ...(erlaubt ? { "Access-Control-Allow-Origin": seite } : {}) } });
-    if (anfrage.method === "GET") return antwort(200, { vermittler: "GPX-Finish", version: 3, ablage: !!env.DB, touren: !!env.TOUREN });
+    if (anfrage.method === "GET") {
+      let nacht = null; if (env.DB) try { nacht = (await env.DB.prepare("SELECT z FROM lauf WHERE k = 'nacht'").first() || {}).z || null; } catch (e) {}
+      return antwort(200, { vermittler: "GPX-Finish", version: 6, ablage: !!env.DB, touren: !!env.TOUREN, aufgeraeumt: nacht && new Date(nacht).toISOString() });
+    }
     if (anfrage.method !== "POST") return antwort(405, { fehler: "Nur GET und POST" });
+    const own = new URL(anfrage.url).pathname.match(/^\/o\/([\w-]{22})\/([\w-]{22})\/([0-9a-z]{6,7})$/);
+    if (own) {
+      if (!env.DB || zuOft("o" + (anfrage.headers.get("CF-Connecting-IP") || ""), 300)) return antwort(503, []);
+      try { const text = await anfrage.text(); return antwort(200, await mitTabelle(env.DB, () => ownTracks(env.DB, own[1], own[2], own[3], text))); } catch (e) { return antwort(503, []); }
+    }
     if (!erlaubt) return antwort(403, { fehler: "Nur für GPX-Finish" });
     if (zuOft(anfrage.headers.get("CF-Connecting-IP") || "")) return antwort(429, { fehler: "Zu viele Anfragen" });
     if (+anfrage.headers.get("Content-Length") > TOUR_MAX + 1000) return antwort(413, { fehler: "Zu groß" });

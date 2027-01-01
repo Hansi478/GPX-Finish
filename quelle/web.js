@@ -648,30 +648,66 @@ async function ausweis(a) {
 // os kennt nur der Absender, wf steht in der geteilten Tour, daraus entstehen Kennung (t) und Schlüssel. ws ist das Geheimnis der eigenen Antwort
 const wfHash = async t => new Uint8Array(await crypto.subtle.digest("SHA-256", tenc(t))), wfKurz = async t => zu64url(await wfHash(t)).slice(0, 22);
 window.geheimPaar = async () => { const os = zu64url(crypto.getRandomValues(new Uint8Array(16))).slice(0, 22); return { os, wf: await wfKurz("mk" + os), ws: await wfKurz("ws" + os) }; };
+// Standorte stehen daneben: so entsteht aus ws und schreibt nur den eigenen Punkt, q sagt den anderen, zu wem er gehört.
+// OwnTracks verschlüsselt selbst, wie crypto_secretbox aus libsodium (XSalsa20 mit Poly1305), mit einem Schlüssel aus 32 Zeichen
+const ownKey = async wf => zu64url(await wfHash("ot" + wf)).slice(0, 32), ortSo = ws => wfKurz("so" + ws);
+function ownAuf(kiste, text) {
+  const wort = (b, i) => b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24, dreh = (x, n) => x << n | x >>> 32 - n, R = [[0, 4, 8, 12], [5, 9, 13, 1], [10, 14, 2, 6], [15, 3, 7, 11], [0, 1, 2, 3], [5, 6, 7, 4], [10, 11, 8, 9], [15, 12, 13, 14]];
+  const block = (k, n, roh) => {
+    const K = [0, 1, 2, 3, 4, 5, 6, 7].map(i => wort(k, 4 * i)), x = [0x61707865, K[0], K[1], K[2], K[3], 0x3320646e, ...n, 0x79622d32, K[4], K[5], K[6], K[7], 0x6b206574], j = x.slice();
+    for (let i = 0; i < 10; i++) for (const [a, b, c, d] of R) { x[b] ^= dreh(x[a] + x[d] | 0, 7); x[c] ^= dreh(x[b] + x[a] | 0, 9); x[d] ^= dreh(x[c] + x[b] | 0, 13); x[a] ^= dreh(x[d] + x[c] | 0, 18); }
+    return new Uint8Array(new Int32Array(roh ? [0, 5, 10, 15, 6, 7, 8, 9].map(i => x[i]) : x.map((v, i) => v + j[i] | 0)).buffer);
+  };
+  const b = Uint8Array.from(atob(kiste), c => c.charCodeAt(0)), k = new Uint8Array(32); k.set(tenc(text).slice(0, 32)); if (b.length < 41) return null;
+  const k2 = block(k, [0, 4, 8, 12].map(i => wort(b, i)), true), strom = new Uint8Array(Math.ceil((b.length - 8) / 64) * 64), m = b.slice(40);
+  for (let i = 0; i < strom.length / 64; i++) strom.set(block(k2, [wort(b, 16), wort(b, 20), i, 0]), i * 64);
+  const Z = BigInt, zahl = L => Z("0x" + [...L].reverse().map(v => v.toString(16).padStart(2, "0")).join("")), p = (Z(1) << Z(130)) - Z(5), r = zahl(strom.slice(0, 16)) & Z("0x0ffffffc0ffffffc0ffffffc0fffffff"); let h = Z(0);
+  for (let i = 0; i < m.length; i += 16) { const t = m.slice(i, i + 16); h = (h + zahl(t) + (Z(1) << Z(8 * t.length))) * r % p; }
+  if ((h + zahl(strom.slice(16, 32)) & (Z(1) << Z(128)) - Z(1)) !== zahl(b.slice(24, 40))) return null;
+  return new TextDecoder().decode(m.map((v, i) => v ^ strom[32 + i]));
+}
+// Der Link richtet OwnTracks ein: wohin, womit verschlüsselt, wie oft und bis wann. Danach schaltet der Vermittler das Senden dort wieder ab
+window.ownLink = async ({ wf, ws, bis, kurz, ip }) => "owntracks:///config?inline=" + encodeURIComponent(btoa(JSON.stringify({ _type: "configuration", mode: 3, url: BOTE.replace(/\/$/, "") + "/o/" + await wfKurz("t" + wf) + "/" + await ortSo(ws) + "/" + Math.floor(bis / 1000).toString(36),
+  username: "gpx", deviceId: "handy", tid: /^[a-z0-9]{2}$/i.test(kurz) ? kurz : "GF", encryptionKey: await ownKey(wf), monitoring: 1, locatorInterval: 300, locatorDisplacement: 500, cmd: true, remoteConfiguration: true, extendedData: false,
+  ...(ip ? { auth: false, usePassword: false, allowRemoteLocation: false } : {}) })));
 async function antwort(o) {
   const ruf = async m => {
     const c = new AbortController(), u = setTimeout(() => c.abort(), 20000);
-    try { const r = await fetch(BOTE, { method: "POST", body: JSON.stringify(m), signal: c.signal }), j = await r.json().catch(() => ({})); if (!r.ok) { const f = Error(j.fehler || r.status); f.aus = j.fehler === "Keine Ablage" || r.status === 400 && m.a === "lies"; throw f; } return j; } finally { clearTimeout(u); }
+    try { const r = await fetch(BOTE, { method: "POST", body: JSON.stringify(m), signal: c.signal, keepalive: m.a === "ort" || m.a === "setz" || m.a === "ortweg" }), j = await r.json().catch(() => ({})); if (!r.ok) { const f = Error(j.fehler || r.status); f.aus = j.fehler === "Keine Ablage" || r.status === 400 && m.a === "lies"; f.code = r.status; throw f; } return j; } finally { clearTimeout(u); }
   };
   const key = async wf => crypto.subtle.importKey("raw", await wfHash("k" + wf), "AES-GCM", false, ["encrypt", "decrypt"]);
+  const zu = async (k, dazu, was) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return zu64url(klebe(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: tenc(dazu) }, k, tenc(JSON.stringify(was)))))); };
+  const auf = async (k, dazu, d) => { const b = aus64url(d); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: tenc(dazu) }, k, b.slice(12)))); };
+  // Ein Punkt aus der App (a) oder von OwnTracks (o). Selten schickt OwnTracks etwas anderes, dann bleibt es beim letzten Punkt, den die App schon kennt
+  const punkt = async (x, q, d) => {
+    if (d[0] === "a") { const { la, lo, z, g } = await auf(x.k, "o" + x.t + q, d.slice(1)); return { la, lo, z, g }; }
+    const j = JSON.parse(ownAuf(d.slice(1), await ownKey(x.wf))); return j._type === "location" || j._type === "transition" ? { la: j.lat, lo: j.lon, z: j.tst * 1000, g: j.acc, own: 1 } : { own: 1 };
+  };
   try {
-    if (o.tu === "ende") { await ruf({ a: "ende", o: o.os }); return; }
+    if (o.tu === "raus") {
+      if (o.os) await ruf({ a: "ende", o: o.os }); else { const t = await wfKurz("t" + o.wf); await ruf({ a: "loesch", t, w: o.ws }); await ruf({ a: "ortweg", t, s: await ortSo(o.ws), e: o.e > 1 ? o.e : 0 }); }
+      return window.antwortDa({ tu: "raus", k: o.k });
+    }
     if (o.tu === "lies") {
-      const M = await Promise.all(o.T.map(async x => ({ ...x, t: await wfKurz("t" + x.wf), k: await key(x.wf) }))), { L } = await ruf({ a: "lies", T: [...new Set(M.map(x => x.t))] }), aus = {};
+      const M = await Promise.all(o.T.map(async x => ({ ...x, t: await wfKurz("t" + x.wf), k: await key(x.wf) }))), { L, O } = await ruf({ a: "lies", T: [...new Set(M.map(x => x.t))] }), aus = {}, orte = {};
       for (const x of M) {
-        const ich = x.ws ? await wfKurz("p" + x.t + x.ws) : "", R = aus[x.sid] = [];
-        for (const { p, d } of (L || {})[x.t] || []) try {
-          const b = aus64url(d), j = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: tenc(x.t + p) }, x.k, b.slice(12))));
-          R.push({ n: j.n, a: j.a, z: j.z, o: j.o, ich: p === ich });
-        } catch (e) {} // nicht mit dem Schlüssel dieser Tour geschrieben
+        const ich = x.ws ? await wfKurz("p" + x.t + x.ws) : "", mq = x.ws ? await wfKurz("q" + x.t + await ortSo(x.ws)) : "", R = aus[x.sid] = [], P = orte[x.sid] = [];
+        for (const { p, d } of (L || {})[x.t] || []) try { const j = await auf(x.k, x.t + p, d); R.push({ n: j.n, a: j.a, z: j.z, o: j.o, q: j.q, m: j.m, ich: p === ich }); } catch (e) {} // nicht mit dem Schlüssel dieser Tour geschrieben
+        for (const { q, d } of (O || {})[x.t] || []) try { P.push({ ...await punkt(x, q, d), q, ich: q === mq }); } catch (e) {} // dito
       }
-      return window.antwortDa({ tu: "lies", L: aus });
+      return window.antwortDa({ tu: "lies", L: aus, O: O ? orte : null });
+    }
+    if (o.tu === "ort" || o.tu === "ortweg") {
+      const t = await wfKurz("t" + o.wf), s = await ortSo(o.ws); if (o.tu === "ortweg") { await ruf({ a: "ortweg", t, s, e: o.e || 0 }); return window.antwortDa({ tu: "ortweg", sid: o.sid, e: o.e || 0 }); }
+      const r = await ruf({ a: "ort", t, s, d: await zu(await key(o.wf), "o" + t + await wfKurz("q" + t + s), o.was) }); return window.antwortDa({ tu: "ort", sid: o.sid, z: o.was.z, was: o.was, q: r.q, voll: !!r.voll, pause: !!r.pause, weg: !!r.weg });
     }
     const t = await wfKurz("t" + o.wf), p = await wfKurz("p" + t + o.ws);
     if (o.tu === "loesch") { await ruf({ a: "loesch", t, w: o.ws }); return window.antwortDa({ tu: "loesch", sid: o.sid }); }
-    const iv = crypto.getRandomValues(new Uint8Array(12)), d = zu64url(klebe(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: tenc(t + p) }, await key(o.wf), tenc(JSON.stringify(o.was))))));
-    const r = await ruf({ a: "setz", t, w: o.ws, d }); window.antwortDa({ tu: "setz", sid: o.sid, z: o.was.z, voll: !!r.voll });
-  } catch (e) { window.antwortDa({ tu: o.tu, sid: o.sid, fehler: String(e.message || e), aus: !!e.aus }); }
+    const k = await key(o.wf), was = { ...o.was, q: await wfKurz("q" + t + await ortSo(o.ws)) }, setz = async x => ruf({ a: "setz", t, w: o.ws, d: await zu(k, t + p, x) });
+    // Ein älterer Vermittler nimmt nur kurze Antworten an, dann geht die Adresse für Meldungen nicht mit
+    let r; try { r = await setz(was); } catch (e) { if (e.code !== 400) throw e; const { n, a, z, o: von } = was; r = await setz({ n, a, z, ...(von ? { o: von } : {}) }); }
+    window.antwortDa({ tu: "setz", sid: o.sid, z: o.was.z, adr: o.adr, voll: !!r.voll, weg: !!r.weg });
+  } catch (e) { window.antwortDa({ tu: o.tu, sid: o.sid, k: o.k, fehler: String(e.message || e), aus: !!e.aus }); }
 }
 // Das Paket mit den Änderungen fährt gepackt mit, wenn es in die 4 KB einer Meldung passt. Sonst holt es der Empfänger über den Link
 async function baue(an, was) {
@@ -680,7 +716,7 @@ async function baue(an, was) {
     const b = tenc(JSON.stringify(p)), z = typeof CompressionStream === "undefined" ? b : new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
     const t = JSON.stringify(Object.assign({ p: zu64url(z) }, w)); if (tenc(t).length <= 3900) { text = t; mit = true; break; }
   }
-  const alle = an.slice(0, 100), L = await Promise.all(alle.map(async a => ({ an: a.e, von: await ausweis(a), was: zu64url(await verschluessle(a, text)), ttl: 1209600, thema: (was.sid + "-" + (was.pid || was.art) + (/^(dabei|raus)$/.test(was.art) ? "-d" : "")).slice(0, 32) })));
+  const alle = an.slice(0, 100), L = await Promise.all(alle.map(async a => ({ an: a.e, von: await ausweis(a), was: zu64url(await verschluessle(a, text)), ttl: was.art === "wo" ? 900 : 1209600, thema: (was.sid + "-" + (was.pid || was.art) + (/^(dabei|raus)$/.test(was.art) ? "-d" : "")).slice(0, 32) })));
   const P = []; for (let i = 0; i < L.length; i += 10) P.push(JSON.stringify({ L: L.slice(i, i + 10) }));
   return { P, mit, e: alle.map(a => a.e) };
 }
@@ -701,6 +737,7 @@ const eigeneListe = async () => { const m = await lies("meldung"), L = (m.alle |
 async function melden(o) {
   if (o.tu === "gesehen") { if (dienst && dienst.getNotifications) for (const n of await dienst.getNotifications()) if (n.data && n.data.sid === o.sid) n.close(); return; }
   if (o.tu === "doch nicht") { delete RAUS[o.sid]; return; }
+  if (o.tu === "wo") { let codes = []; try { codes = await schicke((await baue(o.an, o.was)).P); } catch (e) {} window.woRaus({ ...o, codes }); return; }
   if (o.tu === "bereit") { RAUS[o.sid] = await baue(o.an, o.was); return; }
   if (o.tu === "sende") {
     delete RAUS[o.sid];
@@ -734,7 +771,7 @@ async function holeEingang() {
   for (const j of L) { if (j.art === "gekoppelt") { window.gekoppelt(); continue; } try { if (j.p) j.paket = await packAus(j.p); } catch (e) {} delete j.p; R.push(j); }
   if (R.length) window.eingang(R);
 }
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (typeof d.link === "string" && LINK.test(d.link)) { window.neuesWeg(); linkOffen(d.link); } if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.eingang) holeEingang(); if (typeof d.link === "string" && LINK.test(d.link)) { window.neuesWeg(); linkOffen(d.link); } if (d.meldung) holeEingang().then(() => window.meldungAuf(d.meldung)); if (d.wo) window.woAuf(d.wo); });
 // Hat der Browser die Anmeldung verworfen oder erneuert, wird sie beim Start berichtigt
 async function pruefeMeldung() {
   const m = await lies("meldung"); if (!BOTE || !m.adr || !("PushManager" in window)) return;
@@ -765,7 +802,7 @@ async function update() {
 }
 
 // ---------------------------------------------------------------- Aus einer Sicherung nur übernehmen, was die Form hat
-const teileAus = (t, opt) => Object.entries(Object(t)).filter(([sid, r]) => /^[a-z0-9]{4,12}$/.test(sid) && r && r.sid === sid && (r.art === "von" ? typeof r.pfad === "string" : r.art === "mit" && typeof r.link === "string") && !Object((opt || {}).tweg)[sid]);
+const teileAus = (t, opt) => Object.entries(Object(t)).filter(([sid, r]) => /^[a-z0-9]{4,12}$/.test(sid) && r && r.sid === sid && (r.art === "von" ? typeof r.pfad === "string" : r.art === "mit" && typeof r.link === "string") && !Object((opt || {}).tweg)[sid]).map(([sid, { so, ow, ...r }]) => [sid, r]); // Wer sendet, gilt nur für das eine Gerät
 const fahrtenAus = f => ({ kg: f && f.kg >= 25 && f.kg <= 250 ? f.kg : 0, L: (f && Array.isArray(f.L) ? f.L : []).filter(r => r && /^d?\d+$/.test(r.id) && /^\d{4}-\d\d-\d\d$/.test(r.tag) && /^(rennrad|gravel|mtb)$/.test(r.rad) && [r.km, r.v].every(Number.isFinite) && (!r.E || Object.entries(r.E).every(([k, e]) => /^[a-z0-9-]$/.test(k) && Array.isArray(e) && e.every(x => x === null || Number.isFinite(x))))).slice(0, 200) });
 const WAR = {};
 // ---------------------------------------------------------------- Mitteilungen der Seite
@@ -813,7 +850,7 @@ async function frisch(o) {
   await Promise.allSettled(J); window.frisch?.();
 }
 const post = window.__post;
-let kette = Promise.resolve(), corosKette = Promise.resolve();
+let kette = Promise.resolve(), corosKette = Promise.resolve(), ortKette = Promise.resolve();
 // In der Liste steht nur, was noch nicht erledigt ist; daran sieht die Seite, ob der Speicher nachkommt
 post.push = (...L) => {
   for (const o of L) {
@@ -829,7 +866,7 @@ post.push = (...L) => {
     else if (o.art === "linkhier") linkOffen(linkh);
     else if (o.art === "melden") melden(o).catch(() => {});
     else if (o.art === "frisch") frisch(o);
-    else if (o.art === "antwort") antwort(o);
+    else if (o.art === "antwort") { if (/^ort/.test(o.tu)) ortKette = ortKette.then(() => antwort(o)); else antwort(o); }
     else if (o.art === "coros") corosKette = corosKette.then(() => coros(o));
     else if (o.art === "fahrten") corosKette = corosKette.then(() => fahrten(o));
     else { Array.prototype.push.call(post, o); kette = kette.then(() => erledige(o)).catch(e => console.error(e)).finally(() => { const i = post.indexOf(o); if (i >= 0) post.splice(i, 1); }); }
@@ -849,7 +886,7 @@ if (/Android/.test(navigator.userAgent)) {
 const eigen = () => !!(history.state && (history.state.tour || history.state.app));
 let ortL = null, ortH = "";
 window.ortZeig = ort => {
-  if (symbol() || /^#(app|meldung|zurueck)=/.test(location.hash)) return;
+  if (symbol() || /^#(app|meldung|wo|zurueck)=/.test(location.hash)) return;
   const h = ort && TOUR.test(ort.split("&")[0]) ? "#tour=" + ort : ""; if (h === ortL && location.hash === ortH) return;
   history.replaceState(Object.assign({}, history.state, { tour: h ? 1 : 0 }), "", HIER + h); ortL = h; ortH = location.hash;
 };
@@ -857,14 +894,14 @@ window.ortZeig = ort => {
 // ---------------------------------------------------------------- Start
 let adresse = "";
 (async () => {
-  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) && !eigen() ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1];
+  const q = Object.fromEntries(new URLSearchParams(location.search)), rueckkehr = (q.code || q.error) && q.state, geteilt = "geteilt" in q, tour = /^#(tour|zurueck)=/.test(location.hash) && !eigen() ? location.hash : "", auf = (location.hash.match(/^#meldung=([a-z0-9]{4,12})$/) || [])[1], wo = (location.hash.match(/^#wo=([a-z0-9]{4,12})$/) || [])[1];
   const kopp = (location.hash.match(/^#app=([\w-]{100,3000})$/) || [])[1];
-  if (auf || kopp || location.hash && eigen()) history.replaceState(history.state, "", HIER);
+  if (auf || wo || kopp || location.hash && eigen()) history.replaceState(history.state, "", HIER);
   if (location.search) { adresse = location.href; history.replaceState(history.state, "", HIER); }
   const [opt, k, m, off, dk, teile, ml, eigL, al, sz] = await Promise.all([lies("optionen"), lies("konto"), lies("anmeldung"), offStand().catch(() => ({ liste: [], gr: 0 })), lies("dropbox"), lies("teile"), lies("meldung"), eigeneListe(), lies("applink"), lies("dbschutz")]);
   dbs = sz.schluessel ? sz : null; konto = k.zugang ? k : null; dbk = dk.neu ? dk : null;
   fach("daten", "readwrite", s => s("daten").delete("cloud")).catch(() => {}); // Rest aus 0.1.1
-  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, kw: !!dbs, mit: !dbs || dbs.mit !== false, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour, still: !!auf || !!kopp });
+  window.beginne({ opt, coros: !!konto, safari: !konto && !!m.offen, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, kw: !!dbs, mit: !dbs || dbs.mit !== false, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION, datei: !!rueckkehr || geteilt || !!tour, still: !!auf || !!wo || !!kopp });
   window.appLink(!!al.adr); lies("fahrten").then(window.fahrtenDa);
   const ohne = () => window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, version: VERSION });
   if (rueckkehr && /^dbx-/.test(q.state)) await dbAbschliessen(q);
@@ -876,7 +913,7 @@ let adresse = "";
   else if (geteilt) await geteiltes().catch(e => { window.beginne({ opt, coros: !!konto, offline: off.liste, offGr: off.gr, dropbox: { an: !!dbk, kw: !!dbs, mit: !dbs || dbs.mit !== false, auto: dk.auto !== false, zeit: dk.zeit || 0 }, teile, meldung: { an: !!ml.adr, aus: !!ml.aus, L: eigL }, version: VERSION }); meldeAblage(e); });
   try { const n = sessionStorage.getItem("gpx-finish-zurueck"); if (n !== null) { sessionStorage.removeItem("gpx-finish-zurueck"); window.sichFertig(+n); } } catch (e) {}
   dbNachholen(); if (dbk && BOTE) dropbox({ tu: "abgleich" });
-  holeEingang().then(() => { if (auf) window.meldungAuf(auf); }); setTimeout(() => window.meldeNach(), 3000);
+  holeEingang().then(() => { if (auf) window.meldungAuf(auf); if (wo) window.woAuf(wo); }); setTimeout(() => window.meldeNach(), 3000);
   const koppel = t => { if (/iPhone|iPad/.test(geraet()) && !symbol() && BOTE) window.koppelFrage(t); };
   if (kopp) koppel(kopp);
   addEventListener("hashchange", async () => { const h = location.hash, k = h.match(/^#app=([\w-]{100,3000})$/); if (k) { history.replaceState(history.state, "", HIER); koppel(k[1]); } else if (/^#(tour|zurueck)=/.test(h) && !eigen()) { window.geschickt(null); if (!await anApp(h)) linkOffen(h); } });

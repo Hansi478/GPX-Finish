@@ -143,7 +143,7 @@ function maleOben(){
   S.cps.forEach((c,i)=>{if(A.art==='cp'&&A.i===i)return;marke(c,i,g.cp)});
   if(A.art==='cp'&&S.cps[A.i]){const[x,y]=stelle(S.cps[A.i].d);kreis(X(x),Y(y),g.cp+15,'rgb(255 122 0/.3)','#ff7a00',4);marke(S.cps[A.i],A.i,g.cp+4,'#fff')}
   if(A.art==='stelle'){const[x,y]=stelle(A.d);kreis(X(x),Y(y),g.cp+11,'rgb(255 122 0/.3)','#ff7a00',4);kreis(X(x),Y(y),9,'#fff','#1d1206',3)}
-  maleGriffe();if((A.art==='punkt'||A.art==='stopp')&&BILDER[A.p.k]){const x=X(A.p.x),y=Y(A.p.y);kreis(x,y,30,'rgb(255 122 0/.3)','#ff7a00',4);og.drawImage(BILDER[A.p.k],x-20,y-20,40,40)}
+  maleFahrer();maleGriffe();if((A.art==='punkt'||A.art==='stopp')&&BILDER[A.p.k]){const x=X(A.p.x),y=Y(A.p.y);kreis(x,y,30,'rgb(255 122 0/.3)','#ff7a00',4);og.drawImage(BILDER[A.p.k],x-20,y-20,40,40)}
   if(ORT){const x=X(ORT.x),y=Y(ORT.y),r=Math.max(24,Math.min(400,ORT.genau*V.s/(40075016.7*Math.cos(ORT.la*rad))));kreis(x,y,r,'rgb(10 98 224/.18)');kreis(x,y,12.5,'#fff');kreis(x,y,9,'#0a62e0')}
 }
 function marke(c,i,r,f='#ff7a00'){const vorbei=ORT?.nah&&c.d<ORT.m,[x,y]=stelle(c.d),a=X(x),b=Y(y);kreis(a,b,r+1.5,'#fff');kreis(a,b,r-1,vorbei&&f!=='#fff'?'#d6d2ca':f,'#1d1206',2.2);og.fillStyle='#000';og.textAlign='center';og.font=`800 ${i>8?r*1.02:r*1.18}px Sofia,Arial,sans-serif`;og.fillText(i+1,a,b+r*.4)}
@@ -170,9 +170,9 @@ function ordne(){
   for(const o of[S.welt[0],S.welt[S.welt.length-1]])fest.push([X(o[0])-14,Y(o[1])-14,X(o[0])+14,Y(o[1])+14]);
   if(ORT)fest.push([X(ORT.x)-16,Y(ORT.y)-16,X(ORT.x)+16,Y(ORT.y)+16]);if(A.art==='punkt'||A.art==='stopp')fest.push([X(A.p.x)-32,Y(A.p.y)-32,X(A.p.x)+32,Y(A.p.y)+32]);
   for(const o of AUFF){const[x,y]=stelle((o[0]+o[1])/2);fest.push([X(x)-20,Y(y)-19,X(x)+20,Y(y)+(z>10.5?33:16)])}
-  for(const k of['ortung','rad','wetter']){if($(k).hidden)continue;const o=$(k).getBoundingClientRect();fest.push([o.left-LX-4,o.top-4,o.right-LX+4,o.bottom+4])}
+  for(const k of['ortung','rad','wetter','kwahl']){if($(k).hidden)continue;const o=$(k).getBoundingClientRect();fest.push([o.left-LX-4,o.top-4,o.right-LX+4,o.bottom+4])}
   if(A.art==='pruef'&&PR)for(const o of PR.B)fest.push([X(o.ort[0])-18,Y(o.ort[1])-18,X(o.ort[0])+18,Y(o.ort[1])+18]);
-  legeSchilder(fest,bei,ob,un);
+  legeFahrer(fest,bei,ob,un);legeSchilder(fest,bei,ob,un);
   WA=[];const wp=zeigt('w')?windPlan():null;if(wp){let weg=52,vx=null,vy=0;const ab=wp.d0;for(let i=0;i<S.welt.length;i++){const o=S.welt[i],x=X(o[0]),y=Y(o[1]);if(vx!=null&&Math.max(vx,x)>-60&&Math.min(vx,x)<B+60&&Math.max(vy,y)>-60&&Math.min(vy,y)<H+60){const l=Math.hypot(x-vx,y-vy);let s=0;while(l-s>=92-weg){s+=92-weg;weg=0;const t=s/l,px=vx+(x-vx)*t,py=vy+(y-vy)*t,d=S.points[i-1].d+(S.points[i].d-S.points[i-1].d)*t;
       if(d<ab||px<14||px>B-14||py<ob+8||py>un-14||fest.some(f=>px+16>f[0]&&px-16<f[2]&&py+16>f[1]&&py-16<f[3])){weg=70;continue}const w=wp.bei(d);if(!w)continue;let z=null;if(zeigt('v')){const q=(w.r+180)*Math.PI/180,u=Math.sin(q),v=-Math.cos(q);z=[[-u*26,-v*24],[v*25,-u*22],[-v*25,u*22]].find(([a,b])=>px+a>16&&px+a<B-16&&py+b>ob+12&&py+b<un-14&&!fest.some(f=>px+a+15>f[0]&&px+a-15<f[2]&&py+b+12>f[1]&&py+b-12<f[3]));if(!z){weg=70;continue}fest.push([px+z[0]-15,py+z[1]-12,px+z[0]+15,py+z[1]+12])}WA.push({z,x:o[0]+(S.welt[i-1][0]-o[0])*(1-t),y:o[1]+(S.welt[i-1][1]-o[1])*(1-t),d,...w});fest.push([px-16,py-16,px+16,py+16])}weg+=l-s}vx=x;vy=y}}
   richtung(fest,ob,un);
@@ -227,10 +227,10 @@ function blatt(){adresseZeigen();if(A.art==='tour'&&S&&!ORT)setTimeout(wfLade);
 }
 function blattNeu(){
   const e=$('blatt');if(!S){e.innerHTML='';return}
-  if(A.art==='cp'&&!S.cps[A.i]||A.art==='pruef'&&!PR)A={art:'tour'};
+  if(A.art==='cp'&&!S.cps[A.i]||A.art==='pruef'&&!PR||A.art==='fahrer'&&!fahrer().some(f=>A.Q.includes(f.q)))A={art:'tour'};
   if(A.art==='tour')e.innerHTML=ORT?ortHtml():`<div class="kopf"><button class="ruck" data-tu="start" aria-label="Andere Route wählen">${PFEIL}</button><div>${S.mit&&meinTeil()?.von?`<p>Geteilt von ${esc(meinTeil().von)}</p>`:S.mitdir?'<p>Mit dir geteilt</p>':''}<h1>${esc(S.mit?cpName(S.name)[0]:S.name)}</h1><p>${km(T())} km${art()?', '+esc(art()):''}, ${kurz(zeitPlan().zeit(T()))} Fahrzeit</p></div></div>${ketteHtml()}${windZeile()}${faehrTour()}${teilHtml()}${S.mit?'':wfHtml(eigenerTeil())}${S.mit?mitHtml():S.mitdir?'<div class="reihe"><button class="knopf hell" data-tu="liste">Checkpoints</button><button class="knopf hell" data-tu="zeiten">Fahrzeiten</button>'+zeichenHtml()+'</div><div class="reihe"><button class="knopf" data-tu="senden">Tour übernehmen</button></div>':zweiKnoepfe()}`;
   if(A.art==='tour'){if(!ORT)e.querySelector('[data-tu=zeiten]')?.closest('.reihe')?.insertAdjacentHTML('afterend',bStreifen())}
-  else if(A.art==='route')e.innerHTML=routeHtml();else if(A.art==='stopp')e.innerHTML=stoppHtml();else if(A.art==='pruef')e.innerHTML=pruefHtml();else if(A.art==='warn')e.innerHTML=warnHtml();
+  else if(A.art==='route')e.innerHTML=routeHtml();else if(A.art==='stopp')e.innerHTML=stoppHtml();else if(A.art==='pruef')e.innerHTML=pruefHtml();else if(A.art==='warn')e.innerHTML=warnHtml();else if(A.art==='fahrer')e.innerHTML=fahrerHtml();
   else if(A.art==='punkt'){
     const p=A.p,n=nameVon(p),um=A.um,i=S.cps.findIndex(c=>c.id===p.id),d=um?.an??p.m,j=i<0?S.cps.filter(c=>c.d<d).length:i,c=i<0?{name:n,d}:S.cps[i],nb={};
     for(const o of PUNKTE){if(o===p||!'wtblecs'.includes(o.k)||o.k===p.k)continue;const d=Core.hav({lat:o.la,lon:o.lo},{lat:p.la,lon:p.lo});if(d<(nb[o.k]??9000))nb[o.k]=d}
@@ -287,10 +287,10 @@ const umfeld=(c,i)=>`<p class="dura">km ${km(c.d)}, ${S.umwege[c.u]?.art==='durc
 const formular=(c,i)=>namensfeld(c,i)+(c.u?umfeld(c,i):kmfeld(c,i));
 function ortHtml(){
   if(ORT.fehlt)return`<div class="kopf"><h1>Position wird gesucht</h1></div><p class="klein">Das kann einen Moment dauern.</p>`;
-  if(!ORT.nah)return`<div class="titel"><div><h1>${strecke(ORT.ab)} neben der Strecke</h1><p>Die Kilometer erscheinen, sobald du auf der Strecke bist.</p></div></div>${zweiKnoepfe()}`;
+  if(!ORT.nah)return`<div class="titel"><div><h1>${strecke(ORT.ab)} neben der Strecke</h1><p>Die Kilometer erscheinen, sobald du auf der Strecke bist.</p></div></div>${fahrerZeile()}${zweiKnoepfe()}`;
   const i=S.cps.findIndex(c=>c.d>ORT.m+15),c=S.cps[i],v={};for(const p of PUNKTE)if('swbtle'.includes(p.k)&&p.m>ORT.m+30&&p.ab<=400&&!(p.m-ORT.m>=(v[p.k]??1e9)))v[p.k]=p.m-ORT.m;
   const f=zeitPlan(),s=m=>f.zeit(ORT.m+m)-f.zeit(ORT.m),halt=m=>S.cps.filter(c=>c.d>ORT.m+15&&c.d<ORT.m+m-1).length*OPT.pause*60,z=(m,t,n)=>`<div><strong>${km(m)}<small> km</small></strong><em>${kurz(s(m))}, an ${hhmm(new Date(Date.now()+(s(m)+halt(m))*1e3))}</em><p>${t}<b>${esc(n)||'&nbsp;'}</b></p></div>`,L=Object.entries(v).sort((a,b)=>a[1]-b[1]).slice(0,5);
-  return`${faehrHtml(Math.max(1,ORT.m))}<div class="zwei${T()-ORT.m>=99950?' lang':''}">${c?z(c.d-ORT.m,`bis Checkpoint ${i+1}`,c.name):''}${z(T()-ORT.m,'bis zum Ziel',S.finish==='Ziel'?'':S.finish)}</div>${L.length?`<p class="klein">Als Nächstes auf der Strecke</p>${nahListe(L.map(([k,d])=>[k,strecke(d)+'<br>'+kurz(s(d))]))}`:''}`;
+  return`${faehrHtml(Math.max(1,ORT.m))}<div class="zwei${T()-ORT.m>=99950?' lang':''}">${c?z(c.d-ORT.m,`bis Checkpoint ${i+1}`,c.name):''}${z(T()-ORT.m,'bis zum Ziel',S.finish==='Ziel'?'':S.finish)}</div>${fahrerZeile()}${L.length?`<p class="klein">Als Nächstes auf der Strecke</p>${nahListe(L.map(([k,d])=>[k,strecke(d)+'<br>'+kurz(s(d))]))}`:''}`;
 }
 // Schilder mit Abstand an der Strecke verteilen, neben der Linie und ohne etwas zu verdecken
 function legeSchilder(fest,bei,ob,un){
@@ -322,7 +322,7 @@ const alles=()=>{blatt();liste();ordne();neuMalen()};
 
 // ---------------------------------------------------------------- Ändern, immer mit Rückgängig
 let uhr=0;
-function melde(t,zurueck){const e=$('meldung');clearTimeout(uhr);if(!t){e.hidden=true;return}e.innerHTML=`<span>${esc(t)}</span>${zurueck?'<button>Rückgängig</button>':''}`;e.hidden=false;platz();if(zurueck)e.querySelector('button').onclick=()=>{e.hidden=true;zurueck()};uhr=setTimeout(()=>e.hidden=true,zurueck?7000:4500)}
+function melde(t,zurueck){const e=$('meldung');clearTimeout(uhr);if(!t){e.hidden=true;return}e.innerHTML=`<span>${esc(t)}</span>${zurueck?'<button>Rückgängig</button>':''}`;e.hidden=false;platz();if(zurueck)e.querySelector('button').onclick=()=>{e.hidden=true;zurueck()};uhr=setTimeout(()=>e.hidden=true,zurueck?7000:Math.max(4500,t.length*70))}
 // Nach einem Umweg gilt eine neue Strecke: Lage, Abstände und Position neu bestimmen
 function setzeStrecke(P){if(HOEHE.size)P=P.map(o=>o.u&&HOEHE.has(hk(o))&&HOEHE.get(hk(o))!==o.ele?{...o,ele:HOEHE.get(hk(o))}:o);S.points=P;S.welt=P.map(p=>[Karte.nx(p.lon),Karte.ny(p.lat)]);S.wegNeu=true;pruefeFaehren();if(PUNKTE.length)Karte.lote(P,PUNKTE);if(ORT&&!ORT.fehlt)window.ort(ORT.la,ORT.lo,ORT.genau)}
 // ---- Protokoll: Jede Änderung an der Tour wird ein Eintrag, der sich zurücknehmen und wiederholen lässt. Es bleibt auf diesem Gerät
@@ -510,6 +510,7 @@ function naechste(x,y,d0,max=1e9){let b=1e18,L=[];const W=S.welt,P=S.points;for(
 function tippe(x,y){
   const t=performance.now();if(t-letzter.t<320&&Math.hypot(x-letzter.x,y-letzter.y)<34){letzter.t=0;const[a,b]=welt(x,y);const s=Math.min(512*2**17,V.s*2);fliege({s,x:a-(x-B/2)/s,y:b-(y-H/2)/s},260);return}letzter={t,x,y};
   if(A.art==='route'||A.art==='stopp')return tippeStopp(x,y);if(A.art==='warn')return;if(A.art==='pruef'){const o=PR.B.map((o,k)=>[Math.hypot(X(o.ort[0])+(o.neu?0:17)-x,Y(o.ort[1])-(o.neu?0:17)-y),o,k]).sort((p,q)=>p[0]-q[0])[0];if(o&&o[0]<26){$('blatt').querySelectorAll('.ab')[o[2]]?.scrollIntoView({block:'start'});zeigGross(o[1])}return}
+  const fg=fahrerBei(x,y);if(fg)return fahrerZeig(fg);
   let best=null,v=1e9;S.cps.forEach((c,i)=>{const[a,b]=stelle(c.d),d=Math.hypot(X(a)-x,Y(b)-y)-6;if(d<22&&d<v){v=d;best={art:'cp',i}}});
   for(const e of PL){const d=Math.hypot(X(e.p.x)+e.dx-x,Y(e.p.y)+e.dy-y);if(d<Math.max(20,e.g*.75)&&d<v){v=d;best={art:'punkt',p:e.p}}}
   for(const w of WE){const[b,h]=schildMass(w),d=Math.abs(X(w.x)+w.dx-x)<b+3&&Math.abs(Y(w.y)+w.dy-y)<h+3?1:99;if(d<v&&geht(w.d)){v=d;best={art:'stelle',d:w.d}}}
@@ -545,7 +546,7 @@ const geschaftKopf=(m,n)=>{const l=S.cps.filter(c=>c.d<=m+15).pop();return`<butt
 window.ort=(la,lo,genau)=>{
   if(!ORT||!S)return;const erst=ORT.fehlt,alt=ORT.m,p={lat:la,lon:lo},{list,best}=Core.passes(S.points,p,Math.max(150,Math.min(400,genau*2)));
   const m=list.length?(alt==null?list[0]:list.reduce((a,b)=>Math.abs(b.d-alt)<Math.abs(a.d-alt)?b:a)).d:best.d;
-  ORT={la,lo,genau:genau||0,x:Karte.nx(lo),y:Karte.ny(la),m,ab:best.off,nah:list.length>0};EINM=null;if(erst&&!OPT.ortda){OPT.ortda=true;sichere()}
+  ORT={la,lo,genau:genau||0,x:Karte.nx(lo),y:Karte.ny(la),m,ab:best.off,nah:list.length>0,z:Date.now()};EINM=null;if(erst&&!OPT.ortda){OPT.ortda=true;sichere()}
   if(!$('liste').hidden&&OFFEN<0&&Math.abs(LM-m)>200)liste();
   if(A.art==='tour')blatt();if(FOLGT&&!geste){if(erst)zuMir();else if(Math.hypot(X(ORT.x)-B/2,Y(ORT.y)-(oben()+unten())/2)>40)fliege(mitte(ORT.x,ORT.y),300);else{ordne();neuMalen()}}else neuMalen();
   if(HIERAB&&!$('zeiten').hidden&&!WL&&(!ZA||Math.abs(ZA.m-m)>200||Date.now()-ZA.t>6e4))zeiten();
@@ -880,10 +881,10 @@ function pinListe(T){
 }
 // Rückfrage über der Seite. Knöpfe: [Text, Aktion]
 let FRAGE=null,FRV=null;
-function frage(titel,html,knoepfe){FRV=document.activeElement;FRAGE=knoepfe;const e=$('frage');e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="frt"><h2 id="frt">${titel}</h2>${html}${knoepfe.map(([t],i)=>`<button class="knopf${i?' rand':''}" data-tu="fr" data-i="${i}">${t}</button>`).join('')}</div>`;e.hidden=false;e.querySelector('.knopf:last-child').focus()}
+function frage(titel,html,knoepfe){FRV=document.activeElement;FRAGE=knoepfe;const e=$('frage');e.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="frt"><h2 id="frt">${titel}</h2>${html}${knoepfe.map(([t,,rand],i)=>`<button class="knopf${i||rand?' rand':''}" data-tu="fr" data-i="${i}">${t}</button>`).join('')}</div>`;e.hidden=false;e.querySelector('.knopf:last-child').focus({preventScroll:true})}
 function frageZu(){$('frage').hidden=true;FRAGE=null;NSCH=null;if(FRV?.isConnected)FRV.focus();FRV=null}
 $('frage').addEventListener('click',e=>{if(e.target===$('frage'))frageZu()});
-addEventListener('keydown',e=>{if(!FRAGE)return;if(e.key==='Escape')frageZu();else if(e.key==='Tab'){const K=[...$('frage').querySelectorAll('button')],i=K.indexOf(document.activeElement);e.preventDefault();K[(i+(e.shiftKey?-1:1)+K.length)%K.length].focus()}});
+addEventListener('keydown',e=>{if(!FRAGE)return;if(e.key==='Escape')frageZu();else if(e.key==='Tab'){const K=[...$('frage').querySelectorAll('button,a,input')],i=K.indexOf(document.activeElement);e.preventDefault();K[(i+(e.shiftKey?-1:1)+K.length)%K.length].focus()}});
 // Löschen aus der App. COROS bietet dafür keinen Weg an, dort wird die Route nur hier ausgeblendet. OPT.rid: welche COROS-Route zu welcher Strecke gehört
 function frageWeg(k,id){
   const cid=k==='coros'?id:Object.keys(OPT.rid||{}).find(c=>OPT.rid[c]===id),sid=k==='off'?id:OPT.rid?.[id],off=OLISTE.find(o=>o.id===sid),r=k==='off'?off:ROUTEN.find(o=>o.id===id)||pinCoros().find(o=>o.id===id);if(!r)return;
@@ -995,7 +996,7 @@ const dbPost=(tu,o={})=>post.push({art:'dropbox',tu,...o}),dbTag=t=>`${isoTag(ne
 window.dbx=o=>{const an=DB.an;Object.assign(DB,o);if(an&&!DB.an)DB.geteilt=null;if(!$('optionen').hidden)optRuhig()};
 // Nach jeder Änderung, wenn vier Sekunden Ruhe ist
 window.geaendert=()=>{if(!DB.an)return;dbPost('offen');if(DB.auto===false)return;clearTimeout(DBU);DBU=setTimeout(()=>dbPost('sichern'),4000)};
-window.dbxEnde=pfad=>{for(const r of Object.values(TEILE))if(r.art==='von'&&r.pfad===pfad){if(r.os)post.push({art:'antwort',tu:'ende',os:r.os});teilRaus(r.sid)}if(!$('start').hidden)zeigeStart()};
+window.dbxEnde=pfad=>{for(const r of Object.values(TEILE))if(r.art==='von'&&r.pfad===pfad){if(r.os)wfRaus('e'+r.sid,{os:r.os});teilRaus(r.sid)}if(!$('start').hidden)zeigeStart()};
 window.dbxZurueck=von=>{if(!S)zeigeStart();if(von==='zurueck'&&S?.mit){if(DB.an)gibZurueck(true);else frageZurueck();if(DB.fehler)melde(DB.fehler);return}if(von==='senden'&&S){A={art:'senden'};if(DB.an){$('start').hidden=true;alles();return}}zeigeOptionen(von);RT='allg';optionen();$('dropbox')?.scrollIntoView()};
 // Der Link ist fertig: Teilen und Kopieren brauchen einen eigenen Tipp, sonst erlaubt der Browser es nicht
 // ---- Kennwort für die Sicherung in der Dropbox. Aus ihm entsteht ein Schlüssel, der nur auf diesem Gerät liegt
@@ -1025,7 +1026,7 @@ Object.assign(tu,{dbverbinden:()=>{DB.wartet=true;DB.fehler='';optRuhig();dbPost
   dblink:()=>{const eig=eigenerTeil();if(!teilGeht(eig)){if(DBL)return;if(eig||!window.__bote){VON='senden';zeigeOptionen('senden');$('dropbox')?.scrollIntoView();return}
     ohneDropbox(()=>{DBL=true;const sid=zufallsId(),r=teilPaket(NEUT[sid]=mitWf({sid}));blatt();post.push({art:'wolke',tu:'teile',sid,name:r.name,titel:S.title,gpx:r.gpx,sig:r.sig,rev:r.rev})},'Link erstellen');return}if(DBL)return;mitNamen(()=>{const da=eigenerTeil();if(da){veroeffentliche();dbxLink({name:da.name,link:da.link,alt:true});return}DBL=true;const sid=zufallsId(),r=teilPaket(NEUT[sid]=mitWf({sid}));blatt();dbPost('teile',{sid,name:r.name,titel:S.title,gpx:r.gpx,sig:r.sig,rev:r.rev})},'Link erstellen')},
   dbzeig:i=>{const g=DB.geteilt?.[i];if(g)dbxLink({name:g.name,link:g.link,alt:true})},
-  dbende:i=>{const g=DB.geteilt?.[i];if(g)frage(`„${esc(g.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr, und verschickte Dateien melden keine Änderungen mehr. Wer die Tour schon übernommen hat, behält sie.</p>',[['Teilen beenden',()=>{frageZu();dbPost('ende',{url:g.url,pfad:g.pfad})}],['Weiter teilen',frageZu]])}});
+  dbende:i=>{const g=DB.geteilt?.[i];if(g)frage(`„${esc(g.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr, und verschickte Dateien melden keine Änderungen mehr. Alle Antworten und Standorte werden gelöscht. Wer die Tour schon übernommen hat, behält sie.</p>',[['Teilen beenden',()=>{frageZu();dbPost('ende',{url:g.url,pfad:g.pfad})}],['Weiter teilen',frageZu]])}});
 // ---------------------------------------------------------------- Gemeinsam an einer Tour: nur in der Web-App
 // Wer teilt, hat die Tour in seiner Dropbox (art 'von'). Wer den Link öffnet (art 'mit'), sieht den neuesten Stand und dazu seine eigenen Änderungen (ops).
 // Die gibt er als Link zurück oder legt sie in seine eigene Dropbox (kanal). Übernommen wird nur, was der Besitzer anhakt.
@@ -1134,7 +1135,7 @@ Object.assign(tu,{
 function meldeHtml(){
   const k=meldeKann();if(!k)return'';const f=MELD.fehler?`<p class="fehler" role="alert">${esc(MELD.fehler)}</p>`:'';
   if(k!=='ja')return`<div class="block" id="melden"><h2>Benachrichtigungen</h2><p>${k==='home'?`Auf dem ${GERAET} geht das nur in der App auf dem Home-Bildschirm. Leg GPX-Finish dort ab und öffne es von da.`:'Dieser Browser kann keine Meldungen empfangen.'}</p></div>`;
-  return`<div class="block cloud" id="melden"><button class="opt cloud-auto" data-tu="melden" role="switch" aria-checked="${MELD.an}" ${MELD.laeuft?'disabled':''}><span><b>Benachrichtigungen</b><small>Wenn jemand eine geteilte Tour ändert.</small></span><i></i></button>${f}${MELD.an?'<button class="plus" data-tu="meldeprobe">Probemeldung schicken</button>':''}</div>`;
+  return`<div class="block cloud" id="melden"><button class="opt cloud-auto" data-tu="melden" role="switch" aria-checked="${MELD.an}" ${MELD.laeuft?'disabled':''}><span><b>Benachrichtigungen</b><small>Wenn jemand eine geteilte Tour ändert oder fragt, wo du bist.</small></span><i></i></button>${f}${MELD.an?'<button class="plus" data-tu="meldeprobe">Probemeldung schicken</button>':''}</div>`;
 }
 
 // ---- Änderungen beschreiben. Meter gelten auf der geteilten Strecke, ohne eigene Umwege
@@ -1181,37 +1182,195 @@ function setzeFremdenUmweg(o,cp){
 
 addEventListener('change',e=>{if(e.target.id!=='optname')return;const v=kurzT(e.target.value.trim(),30);if(v===(OPT.name||''))return;OPT.name=v;OPT.vn=v?1:0;sichere();if(v)for(const r of Object.values(TEILE))if(r.wf&&r.ws&&r.wa!==undefined){r.wo=1;wfSende(r)}merkeTeile();teilPlan()});
 // ---- „Wer fährt mit?“ r.w: Antworten aller, r.wa: eigene Antwort (1 ja, 0 nein, 2 offen), r.wz: ihre Zeit, r.wo: noch nicht abgeschickt
-const WT=new Map();let WFAUS=false;const wfTour=()=>S?S.mit?meinTeil():eigenerTeil():null,wfDa=r=>!!r?.wf&&!!window.__bote&&!WFAUS;
+const WT=new Map();let WFAUS=false;
+// Nach „Teilen beenden“ (os) und nach dem Entfernen einer geteilten Tour (wf, ws) wird beim Vermittler gelöscht. Es bleibt vorgemerkt, bis es geklappt hat
+const wfRausLos=()=>{if(imWeb()&&window.__bote&&navigator.onLine!==false)for(const[k,o]of Object.entries(OPT.wraus||{}))post.push({art:'antwort',tu:'raus',k,...o})},wfRaus=(k,o)=>{OPT.wraus=Object.fromEntries([...Object.entries(OPT.wraus||{}),[k,o]].slice(-60));sichere();wfRausLos()};
+const wfTour=()=>S?S.mit?meinTeil():eigenerTeil():null,wfDa=r=>!!r?.wf&&!!window.__bote&&!WFAUS;
 const undListe=L=>L.length<4?L.join(', ').replace(/, ([^,]*)$/,' und $1'):`${L.slice(0,2).join(', ')} und ${L.length-2} weiteren`;
 const wfMit=r=>{const L=[...new Set([...(r.partner||[]).filter(p=>!p.raus&&p.name!=='Jemand').map(p=>p.name),...(r.w||[]).filter(x=>!x.ich).map(x=>x.n)])];return L.length?' mit '+esc(undListe(L)):''};
 function wfLade(gleich,alle){
   if(!imWeb()||WFAUS||navigator.onLine===false||document.hidden)return;const jetzt=Date.now(),R=(alle?Object.values(TEILE):[wfTour()]).filter(r=>wfDa(r)&&jetzt-(WT.get(r.sid)||0)>(gleich?3000:45000)).slice(0,40);if(!R.length)return;
-  for(const r of R){WT.set(r.sid,jetzt);if(r.wo)wfSende(r)}post.push({art:'antwort',tu:'lies',T:R.map(({sid,wf,ws})=>({sid,wf,ws}))});
+  for(const r of R){WT.set(r.sid,jetzt);
+    // Hat sich die Adresse für Meldungen geändert, geht die Antwort mit der neuen noch einmal hinaus
+    if(r.ws&&r.wa!==undefined&&(r.wm||'')!==wmSoll(r))r.wo=1;
+    if(r.wo)wfSende(r);if(r.ow)ortWeg(r)}post.push({art:'antwort',tu:'lies',T:R.map(({sid,wf,ws})=>({sid,wf,ws}))});
 }
-const wfSende=r=>post.push({art:'antwort',tu:'setz',sid:r.sid,wf:r.wf,ws:r.ws,was:{n:kurzT(OPT.name,30),a:r.wa,z:r.wz,...(r.art==='von'?{o:1}:{})}});
-function wfSetze(r,a){if(!r)return;if(!kurzT(OPT.name,30).trim()||!OPT.wn)return wfName(r,a);r.ws=r.ws||zufallsId(22);r.wa=a;r.wz=Date.now();r.wo=1;merkeTeile();wfSende(r);wfNeu()}
-function wfName(r,a){frage('Deine Antwort',`<label for="frn">Dein Name</label><input id="frn" value="${esc(OPT.name||'')}" maxlength="30" autocomplete="off" enterkeyhint="done"><p style="margin-top:12px">Alle, die diese Tour haben, sehen deinen Namen und deine Antwort. Beides wird verschlüsselt bei Cloudflare gespeichert und 365 Tage nach der letzten Antwort gelöscht. Du kannst sie jederzeit ändern oder löschen.</p>`,[['Antwort geben',()=>{const v=kurzT($('frn').value.trim(),30);if(!v){$('frn').focus();return}OPT.name=v;OPT.wn=1;sichere();frageZu();wfSetze(r,a)}],['Abbrechen',frageZu]]);if(!OPT.name)$('frn').focus()}
+const wmSoll=r=>!OKANN||r.stumm?'':MELD.L.slice(0,3).map(a=>a.e.slice(-10)).sort().join(' ');
+const wfSende=r=>post.push({art:'antwort',tu:'setz',sid:r.sid,wf:r.wf,ws:r.ws,was:{n:kurzT(OPT.name,30),a:r.wa,z:r.wz,...(r.art==='von'?{o:1}:{}),...(wmSoll(r)?{m:MELD.L.slice(0,3).filter((_,i,L)=>!i||JSON.stringify(L.slice(0,i+1)).length<2300)}:{})},adr:wmSoll(r)});
+function wfSetze(r,a){if(!r)return;if(!kurzT(OPT.name,30).trim()||!OPT.wn)return wfName(r,a);r.ws=r.ws||zufallsId(22);r.wa=a;r.wz=Date.now();r.wo=1;if(!a&&(r.so||eigenP(r)))soEnde(r,true);merkeTeile();wfSende(r);wfNeu()}
+function wfName(r,a){frage('Deine Antwort',`<label for="frn">Dein Name</label><input id="frn" value="${esc(OPT.name||'')}" maxlength="30" autocomplete="off" enterkeyhint="done"><p style="margin-top:12px">Alle, die diese Tour haben, sehen deinen Namen und deine Antwort. Beides wird verschlüsselt bei Cloudflare gespeichert und 365 Tage nach der letzten Antwort gelöscht. Du kannst sie jederzeit ändern oder löschen.${OKANN&&MELD.an?' Die anderen können dich dann auch fragen, wo du bist.':''}</p>`,[['Antwort geben',()=>{const v=kurzT($('frn').value.trim(),30);if(!v){$('frn').focus();return}OPT.name=v;OPT.wn=1;sichere();frageZu();wfSetze(r,a)}],['Abbrechen',frageZu]]);if(!OPT.name)$('frn').focus()}
 const wfListe=r=>{const L=(r.w||[]).filter(x=>!x.ich||!r.wo).map(x=>({...x}));if(r.wo)L.push({n:OPT.name,a:r.wa,z:r.wz,ich:true,o:r.art==='von'});return L.sort((a,b)=>(b.o?1:0)-(a.o?1:0)||[1,0,2][a.a]-[1,0,2][b.a]||a.z-b.z)};
 const wfZaehl=L=>[[1,'dabei'],[0,'nicht'],[2,'offen']].map(([a,t])=>[L.filter(x=>x.a===a).length,t]).filter(([n])=>n).map(([n,t])=>n+' '+t).join(', ');
 const wfHaken=(g=18)=>`<svg width="${g}" height="${g}" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.500L8.500 15L16 5.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,WFW=['fährt nicht mit','fährt mit','weiß es noch nicht'],wfZei=a=>`<i class="ze z${a}" role="img" aria-label="${WFW[a]}">${a===1?wfHaken():a===0?KREUZ(16):'?'}</i>`;
 function wfHtml(r){
   if(!wfDa(r))return'';const L=wfListe(r),ich=L.find(x=>x.ich),z=wfZaehl(L);
-  return`<div class="wf">${ich?'':`<div class="mf"><span>Fährst du mit?</span><button data-tu="wfja">${wfHaken(20)}Ja</button><button data-tu="wfnein">${KREUZ(18)}Nein</button></div>`}${L.length?`<button class="mz" data-tu="wfauf"><span><b>${ich?['Du fährst nicht mit','Du fährst mit','Du weißt es noch nicht'][ich.a]:'Wer fährt mit?'}</b> ${z}</span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3L12 9L6 15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div>`;
+  return`<div class="wf">${ich?'':`<div class="mf"><span>Fährst du mit?</span><button data-tu="wfja">${wfHaken(20)}Ja</button><button data-tu="wfnein">${KREUZ(18)}Nein</button></div>`}${L.length?`<button class="mz" data-tu="wfauf"><span><b>${ich?['Du fährst nicht mit','Du fährst mit','Du weißt es noch nicht'][ich.a]:'Wer fährt mit?'}</b> ${z}</span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3L12 9L6 15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}${aktiv(r)?`<div class="mso"><i class="pkt"></i><span>${soText(r)}<small>noch bis ${hhmm(new Date(r.so.bis))} Uhr${r.so.art==='own'&&!soDa(r)?' <button data-tu="sohilfe">Anleitung</button>':''}</small></span><button class="klein2" data-tu="soende">Beenden</button></div>`:''}</div>`;
 }
-const wfTafel=r=>{const L=wfListe(r),ich=L.find(x=>x.ich);return`<div id="wftab"><table class="mt">${L.map(x=>`<tr><td>${esc(x.n)}${x.ich?' (du)':''}<small>${x.o?'hat die Tour geteilt, ':''}${x.ich&&r.wo?'wird noch gesendet':dbTag(x.z)}</small></td><td>${wfZei(x.a)}</td></tr>`).join('')}</table><div class="mu">${[[1,'wfja',wfHaken(20)+'Ja'],[0,'wfnein',KREUZ(18)+'Nein'],[2,'wfoffen','? Offen']].map(([a,t,h])=>`<button data-tu="${t}" aria-pressed="${ich?.a===a}" class="z${a}">${h}</button>`).join('')}</div>${ich?'<div class="mw"><button data-tu="wfnamen">Name ändern</button><button data-tu="wfweg">Antwort löschen</button></div>':''}</div>`};
+const wfTafel=r=>{const L=wfListe(r),ich=L.find(x=>x.ich),F=r===wfTour()?fahrer():[],ep=eigenP(r),an=aktiv(r);
+  return`<div id="wftab"><table class="mt">${L.map(x=>{const f=F.find(f=>x.ich?f.ich:f.q===x.q),
+    t=x.ich&&r.wo?'wird noch gesendet':f||x.ich&&an?[f?`${f.nah?'km '+Math.round(f.m/1000):strecke(f.ab)+' neben der Strecke'}, ${uhrZ(f.z)} Uhr`:'',x.ich&&an?r.so.art==='app'?'sendest alle 5 Minuten':soDa(r)?'sendest mit OwnTracks':'OwnTracks hat noch nicht gesendet':''].filter(Boolean).join(', '):(x.o?'hat die Tour geteilt, ':'')+dbTag(x.z),n=`${esc(x.n)}${x.ich?' (du)':''}<small>${t}</small>`;
+    return`<tr><td>${f?`<button data-tu="fzeig" data-k="${f.q}" aria-label="${esc(x.n)} auf der Karte zeigen">${n}</button>`:n}</td><td>${wfZei(x.a)}</td></tr>`}).join('')}</table>${OKANN?`<div class="zk"><button class="knopf ${an?'rand':'blau'}" data-tu="${an?'soende':'soauf'}">${an?'Nicht mehr senden':'Bin hier'}</button>${L.some(x=>!x.ich&&x.a)?'<button class="knopf rand" data-tu="wofrag">Wo seid ihr?</button>':''}</div>`:''}<div class="mu">${[[1,'wfja',wfHaken(20)+'Ja'],[0,'wfnein',KREUZ(18)+'Nein'],[2,'wfoffen','? Offen']].map(([a,t,h])=>`<button data-tu="${t}" aria-pressed="${ich?.a===a}" class="z${a}">${h}</button>`).join('')}</div>${ich||ep?`<div class="mw">${ich?'<button data-tu="wfnamen">Name ändern</button>':''}${ep&&!an?'<button data-tu="soloesch">Standort löschen</button>':''}${ich?'<button data-tu="wfweg">Antwort löschen</button>':''}</div>`:''}</div>`};
 const wfAuf=()=>{const r=wfTour();if(!wfDa(r))return;frage('Wer fährt mit?',wfTafel(r),[['Fertig',frageZu]]);wfLade(true)};
-const wfNeu=()=>{const r=wfTour(),t=$('wftab');if(t&&r)t.outerHTML=wfTafel(r);if(S&&A.art==='tour'&&document.activeElement?.tagName!=='INPUT')blatt();if(!$('start').hidden&&$('bereiche'))zeigeBereiche()};
+const wfNeu=()=>{const r=wfTour(),t=$('wftab');if(t&&r)t.outerHTML=wfTafel(r);if(S&&(A.art==='tour'||A.art==='fahrer')&&document.activeElement?.tagName!=='INPUT')blatt();if(!$('start').hidden&&$('bereiche'))zeigeBereiche()};
 Object.assign(tu,{wfja:()=>wfSetze(wfTour(),1),wfnein:()=>wfSetze(wfTour(),0),wfoffen:()=>wfSetze(wfTour(),2),wfauf:wfAuf,wfnamen:()=>{const r=wfTour();if(r)wfName(r,r.wa)},
-  wfweg:()=>{const r=wfTour();if(!r?.ws)return;post.push({art:'antwort',tu:'loesch',sid:r.sid,wf:r.wf,ws:r.ws});r.w=(r.w||[]).filter(x=>!x.ich);delete r.wa;delete r.wz;delete r.wo;merkeTeile();wfNeu()}});
+  wfweg:()=>{const r=wfTour();if(!r?.ws)return;if(r.so||eigenP(r))soEnde(r,true);post.push({art:'antwort',tu:'loesch',sid:r.sid,wf:r.wf,ws:r.ws});r.w=(r.w||[]).filter(x=>!x.ich);delete r.wa;delete r.wz;delete r.wo;merkeTeile();wfNeu()}});
 window.antwortDa=o=>{
-  if(o.aus){WFAUS=true;wfNeu();return}if(o.tu==='lies'){if(!o.L)return;let neu=false;for(const[sid,R]of Object.entries(o.L)){const r=TEILE[sid];if(!r)continue;const w=R.filter(x=>kurzT(x.n,30).trim()&&[0,1,2].includes(x.a)&&zahlOk(x.z)).slice(0,60).map(x=>({n:kurzT(x.n,30).trim(),a:x.a,z:x.z,...(x.o?{o:1}:{}),...(x.ich?{ich:1}:{})})),ich=w.find(x=>x.ich);
+  if(o.tu==='raus'){if(!o.fehler&&OPT.wraus?.[o.k]){const{[o.k]:weg,...rest}=OPT.wraus;OPT.wraus=rest;sichere()}return}
+  if(o.aus){WFAUS=true;wfNeu();return}if(/^ort/.test(o.tu))return ortDa(o);if(o.tu==='lies'){if(!o.L)return;let neu=false,wo=false;OKANN=!!o.O;for(const[sid,R]of Object.entries(o.L)){const r=TEILE[sid];if(!r)continue;const w=R.filter(x=>kurzT(x.n,30).trim()&&[0,1,2].includes(x.a)&&zahlOk(x.z)).slice(0,60).map(x=>({n:kurzT(x.n,30).trim(),a:x.a,z:x.z,...(x.o?{o:1}:{}),...(x.ich?{ich:1}:{}),...(typeof x.q==='string'&&/^[\w-]{22}$/.test(x.q)?{q:x.q}:{}),...(!x.ich&&adrGut(x.m).length?{m:adrGut(x.m).slice(0,3)}:{})})),ich=w.find(x=>x.ich);if(o.O&&ortNimm(sid,(o.O[sid]||[]).filter(p=>!p.ich||!r.ow))&&r===wfTour())wo=true;
       if(JSON.stringify(w)!==JSON.stringify(r.w||[])){r.w=w;neu=true}if(!r.wo&&r.wa!==ich?.a){if(ich){r.wa=ich.a;r.wz=ich.z}else{delete r.wa;delete r.wz}neu=true}}
-    if(neu){merkeTeile();wfNeu()}return}
+    if(neu)merkeTeile();if(wo)ortNeu();else if(neu)wfNeu();return}
   const r=TEILE[o.sid];if(!r)return;if(o.fehler){melde(o.tu==='loesch'?'Das Löschen hat nicht geklappt. Versuch es noch einmal, wenn Internet da ist.':'Deine Antwort geht hinaus, sobald Internet da ist.');return}
-  if(o.voll){delete r.wo;delete r.wa;merkeTeile();melde('Zu dieser Tour gibt es schon 60 Antworten, mehr gehen nicht.');wfNeu();return}
-  if(o.tu==='setz'&&r.wz===o.z)delete r.wo;merkeTeile();WT.delete(r.sid);wfLade(true);
+  if(o.voll||o.weg){delete r.wo;delete r.wa;merkeTeile();melde(o.weg?'Diese Tour wird nicht mehr geteilt.':'Zu dieser Tour gibt es schon 60 Antworten, mehr gehen nicht.');wfNeu();return}
+  if(o.tu==='setz'&&r.wz===o.z){delete r.wo;r.wm=o.adr||''}merkeTeile();WT.delete(r.sid);wfLade(true);
 };
-addEventListener('online',()=>wfLade(true,true));
+addEventListener('online',()=>{wfRausLos();wfLade(true,true)});
+// ---------------------------------------------------------------- Standorte der Mitfahrer. Beim Vermittler liegt je Person ein verschlüsselter Punkt, hier stehen alle nur im Arbeitsspeicher
+// OM: Punkte je Tour, OKANN: der Vermittler kennt Standorte, r.so: dieses Gerät sendet {art: app alle 5 Minuten oder own über OwnTracks, bis, seit},
+// r.ow: eigener Punkt ist noch zu löschen (bei OwnTracks das Ende, bis zu dem es abgewiesen wird)
+let OM={},OKANN=false,FP=[],FMEMO=[],FTAKT=Date.now(),SO=null,WACH=null,SHAND='';const ZALT=9e5,SZT=new Map(),SKAM=new Map(),WOT=new Map();
+const heut=z=>isoTag(new Date(z))===isoTag(new Date()),uhrZ=z=>(heut(z)?'':'gestern ')+hhmm(new Date(z)),umZ=z=>(heut(z)?'um ':'gestern um ')+hhmm(new Date(z)),wannZ=z=>{const m=Math.round((Date.now()-z)/6e4);return m<1?'gerade eben':m===1?'vor 1 Minute':m<60?`vor ${m} Minuten`:m<120?'vor 1 Stunde':`vor ${Math.floor(m/60)} Stunden`};
+const aktiv=r=>!!r?.so&&r.so.bis>Date.now(),eigenP=r=>(OM[r?.sid]||[]).find(p=>p.ich),soDa=r=>!!r.so?.da;
+function ortNimm(sid,P){
+  const alt=OM[sid]||[],j=Date.now(),neu=P.filter(p=>/^[\w-]{22}$/.test(p.q)).slice(0,60).map(p=>{const v=alt.find(a=>a.q===p.q&&a.z>j-864e5);if(!zahlOk(p.la,p.lo,p.z)||Math.abs(p.la)>90||Math.abs(p.lo)>180||v&&v.z>p.z)return v;return p.z>j-864e5&&p.z<j+6e5?{q:p.q,la:p.la,lo:p.lo,z:Math.min(p.z,j),g:zahlOk(p.g)&&p.g>0?Math.min(p.g,5000):0,...(p.own?{own:1}:{}),...(p.ich?{ich:1}:{})}:null}).filter(Boolean);
+  if(JSON.stringify(neu)===JSON.stringify(alt))return false;OM[sid]=neu;const r=TEILE[sid],p=eigenP(r);if(r?.so?.art==='own'&&!r.so.da&&p?.own&&p.z>r.so.seit-6e4){r.so.da=1;merkeTeile()}return true;
+}
+// Mitfahrer der offenen Tour mit Namen und Kilometer. Kommt die Strecke zweimal vorbei, geht es in der bisherigen Richtung weiter
+function fahrer(){
+  const r=wfTour(),L=wfDa(r)?OM[r.sid]:null;if(!S||!L?.length)return[];if(FMEMO[0]===L&&FMEMO[1]===S.points&&FMEMO[2]===r.w)return FMEMO[3];
+  const vor=FMEMO[4]===r.sid?FMEMO[3]:[],R=L.map(p=>{const w=(r.w||[]).find(x=>x.q===p.q);if(!p.ich&&!w)return null;
+    const{list,best}=Core.passes(S.points,{lat:p.la,lon:p.lo},Math.max(150,Math.min(2000,p.g*1.5))),alt=vor.find(a=>a.q===p.q)?.m,o=!list.length?best:alt==null?list[0]:list.find(b=>b.d>=alt-500)||list[list.length-1];
+    return{...p,n:p.ich?'Du':w.n,adr:w?.m||[],m:o.d,ab:o.off,nah:list.length>0,x:Karte.nx(p.lo),y:Karte.ny(p.la)}}).filter(Boolean).sort((a,b)=>b.m-a.m);
+  FMEMO=[L,S.points,r.w,R,r.sid];return R;
+}
+// Schilder auf der Karte: blau ist frisch, weiß älter als eine Viertelstunde. Wer nah beieinander ist, teilt sich eines
+function legeFahrer(fest,bei,ob,un){
+  FP=[];const G=[],j=Date.now();for(const f of fahrer()){if(f.ich&&ORT)continue;const x=X(f.x),y=Y(f.y),alt=j-f.z>=ZALT;if(x<6||x>B-6||y<ob||y>un-6)continue;const g=G.find(g=>g.alt===alt&&Math.hypot(g.px-x,g.py-y)<32);if(g)g.L.push(f);else G.push({px:x,py:y,x:f.x,y:f.y,alt,L:[f]})}
+  const punkt=G.map(g=>[g.px-11,g.py-11,g.px+11,g.py+11]);fest.push(...punkt);
+  G.forEach((g,i)=>{const kn=n=>n.length>18?n.slice(0,16).trim()+'…':n,zwei=g.L.map(f=>kn(f.n)).join(', ');g.t=g.L.length<2||g.L.length===2&&zwei.length<=24?zwei:kn(g.L[0].n)+' +'+(g.L.length-1);const z=Math.max(...g.L.map(f=>f.z));g.u=heut(z)?hhmm(new Date(z)):'gestern';
+    og.font='800 16px Sofia,Arial,sans-serif';g.w1=og.measureText(g.t).width;og.font='600 15px Sofia,Arial,sans-serif';const b=g.b=g.w1+7+og.measureText(g.u).width+22,h=30;let best=null;
+    for(const[dx,dy]of[[0,-34],[0,34],[b/2+18,0],[-b/2-18,0],[b/2+4,-30],[-b/2-4,-30],[b/2+4,30],[-b/2-4,30],[0,-48],[0,48]]){const cx=Math.max(6+b/2,Math.min(B-6-b/2,g.px+dx)),cy=g.py+dy,R=[cx-b/2-3,cy-h/2-3,cx+b/2+3,cy+h/2+3];
+      if(R[1]<ob+2||R[3]>un-8||Math.abs(cy-g.py)<h/2+6&&Math.abs(cx-g.px)<b/2+12||fest.some(f=>f!==punkt[i]&&R[2]>f[0]&&R[0]<f[2]&&R[3]>f[1]&&R[1]<f[3]))continue;const v=bei.reduce((n,q)=>n+(q[0]>R[0]&&q[0]<R[2]&&q[1]>R[1]&&q[1]<R[3]?1:0),0);if(!best||v<best.v)best={v,cx,cy,R};if(!v)break}
+    // Ist nirgends Platz, steht wenigstens der Punkt da
+    if(best){g.cx=best.cx-g.px;g.cy=best.cy-g.py;fest.push(best.R)}FP.push(g)});
+}
+function maleFahrer(){
+  for(const g of FP){const x=X(g.x),y=Y(g.y),h=30,r=g.alt?'#6b665f':'#fff';og.save();og.lineJoin='round';if(A.art==='fahrer'&&g.L.some(f=>A.Q.includes(f.q)))kreis(x,y,16,'#fff','#0a62e0',3.5);
+    if(g.cx!=null){const cx=x+g.cx,cy=y+g.cy,dx=x-cx,dy=y-cy;og.beginPath();
+      if(Math.abs(dy)<h/2+4){const e=Math.sign(dx);og.moveTo(cx+e*(g.b/2-6),cy-7);og.lineTo(x-e*9,y-Math.sign(dy)*4);og.lineTo(cx+e*(g.b/2-6),cy+7)}else{const e=Math.sign(dy),m=Math.max(cx-g.b/2+16,Math.min(cx+g.b/2-16,x));og.moveTo(m-7,cy+e*(h/2-4));og.lineTo(x,y-e*9);og.lineTo(m+7,cy+e*(h/2-4))}og.closePath();
+      const P=new Path2D();P.roundRect(cx-g.b/2,cy-h/2,g.b,h,h/2);og.strokeStyle=r;og.lineWidth=g.alt?4:5;og.stroke();og.stroke(P);og.fillStyle=g.alt?'#fff':'#0a62e0';og.fill();og.fill(P);
+      og.textBaseline='middle';og.textAlign='left';og.fillStyle=g.alt?'#4a453f':'#fff';og.font='800 16px Sofia,Arial,sans-serif';og.fillText(g.t,cx-g.b/2+11,cy+1);og.font='600 15px Sofia,Arial,sans-serif';og.fillText(g.u,cx-g.b/2+18+g.w1,cy+1)}
+    kreis(x,y,9.5,'#fff');kreis(x,y,6.5,g.alt?'#6b665f':'#0a62e0');og.restore()}
+}
+const fahrerBei=(x,y)=>FP.find(g=>{const u=X(g.x),v=Y(g.y);return Math.hypot(u-x,v-y)<16||g.cx!=null&&Math.abs(u+g.cx-x)<g.b/2+4&&Math.abs(v+g.cy-y)<20})?.L.map(f=>f.q);
+function fahrerZeig(Q){
+  const f=fahrer().find(f=>Q.includes(f.q));if(!f)return;melde('');frageZu();for(const k of['start','optionen','zeiten','verlauf'])$(k).hidden=true;if(!WEIT)$('liste').hidden=true;waehle({art:'fahrer',Q});
+  if(Y(f.y)>unten()-60||Y(f.y)<oben()+50||X(f.x)<40||X(f.x)>B-40){FOLGT=false;fliege(mitte(f.x,f.y))}
+}
+const abDir=f=>!f.nah?strecke(f.ab)+' neben der Strecke':!ORT?.nah?'bei km '+Math.round(f.m/1000):Math.abs(f.m-ORT.m)<100?'bei dir':`${strecke(Math.abs(f.m-ORT.m))} ${f.m>ORT.m?'vor':'hinter'} dir`,fNamen=L=>L.length>3?`${L.slice(0,2).join(', ')} +${L.length-2}`:L.join(', ');
+const WEITER2='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 3L12 9L6 15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function soText(r){
+  const p=eigenP(r),j=Date.now();if(!aktiv(r))return p?`Du hast ${umZ(p.z)} gesendet`:'Du sendest deinen Standort nicht';
+  if(r.so.art==='app'){const z=SKAM.get(r.sid);return'Du sendest alle 5 Minuten'+(j-(z||r.so.seit)>(z?66e4:18e4)?z?`, zuletzt ${umZ(z)}`:', noch ist nichts angekommen':'')}
+  return soDa(r)?'OwnTracks sendet deinen Standort'+(p&&j-p.z>ZALT?`, zuletzt ${umZ(p.z)}`:''):'OwnTracks hat noch nicht gesendet';
+}
+// Fahransicht: wer vor oder hinter dir ist. Höchstens drei Zeilen, die Nächsten zuerst ausgewählt, dann von vorn nach hinten
+function fahrerZeile(){
+  const r=wfTour();if(!wfDa(r)||!OKANN)return'';const j=Date.now(),F=fahrer().filter(f=>!f.ich);if(!F.length&&!aktiv(r)&&r.wa!==1&&!(r.w||[]).some(x=>!x.ich&&x.a))return'';
+  const G=[],weit=f=>ORT?.nah&&f.nah?Math.abs(f.m-ORT.m):1e9,jung=F.filter(f=>j-f.z<ZALT);
+  for(const f of jung.filter(f=>f.nah).sort((a,b)=>b.m-a.m)){const g=G[G.length-1];if(g&&g.L[g.L.length-1].m-f.m<300)g.L.push(f);else G.push({L:[f]})}
+  for(const g of G){const f=g.L.reduce((a,b)=>weit(b)<weit(a)?b:a);g.v=weit(f);g.r=-f.m;g.t=abDir(f)}
+  for(const f of jung.filter(f=>!f.nah))G.push({L:[f],v:1e9,r:1,t:abDir(f)});
+  for(const f of F.filter(f=>!jung.includes(f)).sort((a,b)=>b.z-a.z))G.push({L:[f],v:2e9+j-f.z,r:j-f.z,t:`${umZ(f.z)} ${f.nah?'bei km '+Math.round(f.m/1000):'neben der Strecke'}`});
+  const Z=[...G].sort((a,b)=>a.v-b.v).slice(0,3),rest=G.filter(g=>!Z.includes(g)).reduce((n,g)=>n+g.L.length,0);Z.sort((a,b)=>a.r-b.r);
+  return`<button class="mfz" data-tu="wfauf"><i class="pkt"></i><span>${Z.map(g=>`<b>${esc(fNamen(g.L.map(f=>f.n)))}</b> ${g.t}`).join('<br>')||'Noch kein Standort von den anderen'}${rest?`<br>und ${rest} weitere`:''}<small>${soText(r)}</small></span>${WEITER2}</button>`;
+}
+function fahrerHtml(){
+  const F=fahrer().filter(f=>A.Q.includes(f.q)),r=wfTour();
+  if(F.length>1)return titel(esc(fNamen(F.map(f=>f.n))))+`<div class="abl">${F.map(f=>`<button class="mfl" data-tu="fzeig" data-k="${f.q}"><span><b>${esc(f.n)}</b><small>${abDir(f)}, ${uhrZ(f.z)} Uhr</small></span>${WEITER2}</button>`).join('')}</div>`;
+  const f=F[0],i=S.cps.findIndex(c=>c.d>f.m+15),c=S.cps[i],rest=(c?c.d:T())-f.m,nm=f.n.length<=12?esc(f.n):'',feld=(m,t,n)=>`<div><strong>${km(m)}<small> km</small></strong><p>${t}<b>${esc(n)||'&nbsp;'}</b></p></div>`;
+  return titel(esc(f.n),`${uhrZ(f.z)} Uhr, ${wannZ(f.z)}${ORT?.nah&&f.nah&&!f.ich?'<br>'+abDir(f):''}`)+(f.nah?`<div class="zwei fz${f.m>=99950?' lang':''}">${feld(f.m,'ab Start','')}${feld(Math.max(0,rest),c?`bis Checkpoint ${i+1}`:'bis zum Ziel',c?c.name:S.finish==='Ziel'?'':S.finish)}</div>`:`<p class="klein">${strecke(f.ab)} neben der Strecke, auf Höhe von km ${km(f.m)}</p>`)+
+    (f.ich?`<div class="reihe"><button class="knopf" data-tu="${aktiv(r)?'soende':'soloesch'}">${aktiv(r)?'Nicht mehr senden':'Standort löschen'}</button></div>`:(f.adr.length&&Date.now()-f.z>3e5?`<div class="reihe"><button class="knopf" data-tu="wofrag" data-k="${f.q}">${nm?nm+' nach':'Nach'} dem Standort fragen</button></div>`:''));
+}
+const ortNeu=()=>{if(S&&!geste)ordne();if(S)neuMalen();wfNeu()};
+// ---- Eigenen Standort senden
+const ownApp=()=>GERAET==='Gerät'?'':/^iP/.test(GERAET)?'https://apps.apple.com/app/id692424691':'https://play.google.com/store/apps/details?id=org.owntracks.android';let zuOwn=u=>{location.href=u};
+const SOW=()=>[...(ownApp()?[['own','Mit gesperrtem Handy','Etwa alle 5 Minuten, ca. 1 % Akku je Std']]:[]),['app','Solange die App offen ist','Alle 5 Minuten, der Bildschirm bleibt an'],['ein','Nur einmal','Dein Punkt von jetzt']];
+function soHtml(){
+  const r=TEILE[SO.sid],chip=(tu,an,k,t,s='')=>`<button data-tu="${tu}" data-k="${k}" aria-pressed="${an}">${t}${s?`<small>${s}</small>`:''}</button>`;
+  return`<div id="sof">${r===wfTour()?'':`<p>Für die Tour „${esc(r.name)}“</p>`}<div role="radiogroup" aria-label="Wie senden?">${SOW().map(([k,t,s])=>`<button class="wah" data-tu="sowahl" data-k="${k}" role="radio" aria-checked="${SO.art===k}"><i></i><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>${/own|app/.test(SO.art)?`<div class="dau">${[2,4,8].map(h=>chip('sostd',SO.std===h,h,h+' Std')).join('')}</div>`:''}${SO.feld?`<label for="son">Dein Name</label><input id="son" value="${esc(SO.n)}" maxlength="30" autocomplete="off" enterkeyhint="done">`:''}<p class="hin">Alle, die diese Tour haben, sehen deinen Namen, den Ort und die Uhrzeit. Gespeichert wird nur dein letzter Punkt, verschlüsselt und höchstens 24 Stunden.</p><button class="knopf" data-tu="sostart">${SO.art==='ein'?'Senden':'Starten'}</button></div>`;
+}
+const soLies=()=>{if($('son'))SO.n=$('son').value},soZeig=()=>{const e=$('sof');if(!e||!SO)return;const y=e.parentElement.scrollTop;e.outerHTML=soHtml();$('sof').parentElement.scrollTop=y;soLink()};
+function soAuf(r=wfTour(),art=''){
+  if(!wfDa(r))return;const o=OPT.so||{},alt=SOW().some(([k])=>k===o.art)?o.art:SOW()[0][0];
+  SO={sid:r.sid,art:art||alt,std:[2,4,8].includes(o.std)?o.std:4,n:OPT.name||'',feld:!kurzT(OPT.name,30).trim(),link:''};frage('Standort senden',soHtml(),[['Abbrechen',frageZu,1]]);soLink();
+}
+// Der Link für OwnTracks muss beim Antippen schon fertig sein, sonst öffnet das Handy die App nicht
+async function soLink(){const s=SO,r=TEILE[s?.sid];if(s?.art!=='own'||!r)return;r.ws=r.ws||zufallsId(22);const bis=Date.now()+s.std*36e5,k=s.std;s.link='';try{const l=await window.ownLink({wf:r.wf,ws:r.ws,bis,kurz:kurzT(s.n,2),ip:/^iP/.test(GERAET)});if(k===s.std){s.link=l;s.bis=bis}}catch(e){}}
+function soHilfe(){
+  const r=wfTour();if(!SO||SO.art!=='own'){if(!r)return;SO={sid:r.sid,art:'own',std:OPT.so?.std||4,n:OPT.name||'',link:''}}
+  frage('Mit gesperrtem Handy senden',`<p>Dafür brauchst du einmal die kostenlose App OwnTracks.</p>${[['OwnTracks laden','Erlaube den Standort „Immer“.',`<a class="knopf" href="${ownApp()}" target="_blank" rel="noopener noreferrer">${/^iP/.test(GERAET)?'Zum App Store':'Zu Google Play'}</a>`],['Einrichten erlauben','Schalte in den Einstellungen von OwnTracks „Allow external configuration“ ein.',''],['Verbinden','OwnTracks öffnet sich. Bestätige dort die Änderungen. Nutzt du OwnTracks schon, ersetzt das deine Einstellungen.','<button class="knopf" data-tu="sover">Verbinden</button>']].map(([t,p,k],i)=>`<div class="sch"><i>${i+1}</i><div><b>${t}</b><p>${p}</p>${k}</div></div>`).join('')}`,[['Schließen',frageZu,1]]);soLink();
+}
+function soStart(){
+  soLies();const r=TEILE[SO?.sid];if(!r)return frageZu();const n=kurzT(SO.n.trim(),30);if(!n){$('son')?.focus();return}
+  OPT.name=n;OPT.wn=1;OPT.so={art:SO.art,std:SO.std};sichere();if(SO.art==='own'&&!OPT.ot)soHilfe();else soLos(r);
+}
+// Name und Uhrzeit hängen an der Antwort. Wer länger sendet, fährt mit
+const soDabei=(r,fest)=>{r.ws=r.ws||zufallsId(22);if(r.wa===undefined||fest&&r.wa!==1){r.wa=1;r.wz=Date.now();r.wo=1}};
+function soLos(r){
+  const{art,std,link,bis}=SO,j=Date.now();if(art==='own'&&!link){soLink();melde('Einen Moment, dann tippe noch einmal.');return}
+  if(art!=='ein'){for(const x of Object.values(TEILE))if(x!==r&&x.so)soEnde(x,true);if(art==='app'&&r.so?.art==='own'&&aktiv(r))r.ow=r.so.bis;r.so={art,bis:art==='own'?bis:j+std*36e5,seit:j};SKAM.delete(r.sid)}
+  if(r.ow)ortWeg(r);soDabei(r,art!=='ein');merkeTeile();frageZu();if(r.wo)wfSende(r);wach();if(art==='own'){OPT.ot=1;sichere();if(ORT&&!ORT.fehlt&&j-ORT.z<6e4)sende(r);zuOwn(link)}else sende(r,true);wfNeu();
+}
+function sende(r,hand){
+  if(hand)SHAND=r.sid;SZT.set(r.sid,Date.now());const los=(la,lo,g)=>post.push({art:'antwort',tu:'ort',sid:r.sid,wf:r.wf,ws:r.ws,was:{la:+la.toFixed(5),lo:+lo.toFixed(5),z:Date.now(),g:Math.round(g||0)}});
+  if(ORT&&!ORT.fehlt&&Date.now()-ORT.z<6e4)return los(ORT.la,ORT.lo,ORT.genau);
+  // Ohne Erlaubnis hört das Senden auf, ein kurzer Aussetzer schadet nicht
+  const nein=e=>{const zu=!e||e.code===1;if(zu&&r.so?.art==='app'){delete r.so;merkeTeile();wach();wfNeu()}if(hand)SHAND='';if(hand||zu)melde(zu?`Erlaube GPX-Finish den Standort in den Einstellungen und schalte die Ortung am ${GERAET} ein.`:'Dein Standort ließ sich gerade nicht finden. Versuch es draußen noch einmal.')};
+  if(!navigator.geolocation)return nein();navigator.geolocation.getCurrentPosition(p=>los(p.coords.latitude,p.coords.longitude,p.coords.accuracy),nein,{enableHighAccuracy:true,maximumAge:2e4,timeout:3e4});
+}
+const ortEnde=r=>r.so?.art==='own'&&aktiv(r)?r.so.bis:1,ortWeg=r=>post.push({art:'antwort',tu:'ortweg',sid:r.sid,wf:r.wf,ws:r.ws,e:r.ow>1?r.ow:0});
+function soEnde(r,still){
+  const own=r.so?.art==='own',an=aktiv(r);r.ow=ortEnde(r);delete r.so;if(OM[r.sid])OM[r.sid]=OM[r.sid].filter(p=>!p.ich);merkeTeile();ortWeg(r);wach();if(still)return;
+  melde(own?'Beendet. OwnTracks schaltet sich beim nächsten Mal selbst ab.':an?'Du sendest nicht mehr, dein Punkt ist weg.':'Dein Standort ist gelöscht.');ortNeu();
+}
+function ortDa(o){
+  const r=TEILE[o.sid];if(!r)return;if(o.tu==='ortweg'){if(!o.fehler&&(r.ow>1?r.ow:0)===(o.e||0)){delete r.ow;merkeTeile()}return}
+  const hand=SHAND===o.sid;if(hand)SHAND='';if(o.fehler){if(hand)melde(r.so?'Gerade kein Internet. Dein Standort geht hinaus, sobald es wieder da ist.':'Das hat nicht geklappt. Versuch es noch einmal, wenn Internet da ist.');return}
+  if(o.weg||o.voll){delete r.so;merkeTeile();wach();melde(o.weg?'Diese Tour wird nicht mehr geteilt.':'Zu dieser Tour senden schon 60 Personen, mehr gehen nicht.');wfNeu();return}
+  if(o.pause){if(hand)melde('Heute senden sehr viele. Standorte pausieren bis in die Nacht, alles andere geht weiter.');return}
+  SKAM.set(r.sid,o.z);ortNimm(r.sid,[...(OM[r.sid]||[]).filter(p=>!p.ich),{q:o.q,...o.was,ich:true}]);if(hand)melde('Die anderen sehen jetzt deinen Standort.');ortNeu();
+}
+// Solange die App sendet, bleibt der Bildschirm an
+async function wach(){
+  if(document.hidden||!Object.values(TEILE).some(r=>r.so?.art==='app'&&aktiv(r))){const w=WACH;WACH=null;try{await w?.release()}catch(e){}return}
+  if(WACH&&!WACH.released||!navigator.wakeLock)return;try{WACH=await navigator.wakeLock.request('screen')}catch(e){WACH=null}
+}
+function takt(){
+  const j=Date.now();if(document.hidden||!imWeb())return;
+  for(const r of Object.values(TEILE))if(r.so){if(!aktiv(r)){delete r.so;merkeTeile();wach();melde('Die Zeit ist um. Dein Standort wird nicht mehr gesendet.');wfNeu()}else if(r.so.art==='app'&&navigator.onLine!==false&&j-(SZT.get(r.sid)||0)>=298e3)sende(r)}
+  const r=wfTour();if(wfDa(r)&&OKANN&&$('start').hidden&&j-(WT.get(r.sid)||0)>=3e5)wfLade(true);
+  if(j-FTAKT>=6e4){FTAKT=j;if(S&&!geste&&fahrer().length){ordne();neuMalen();if(A.art==='fahrer')blatt()}}
+}
+setInterval(takt,5000);document.addEventListener('visibilitychange',()=>{wach();if(!document.hidden){takt();wfLade(true)}});addEventListener('click',()=>{if(!WACH)wach()},true);
+// ---- Die anderen fragen, wo sie sind. Das geht bei allen, die Benachrichtigungen an haben
+const viele=(L,e,m)=>`${undListe(L).replace(/weiteren$/,'weitere')} ${L.length>1?m:e}`;
+function woFrag(q){
+  const r=wfTour(),j=Date.now();if(!wfDa(r))return;const mein=new Set(MELD.L.map(a=>a.e)),P=fahrer(),L=(r.w||[]).filter(x=>!x.ich&&(q?x.q===q:x.a)),jung=q?[]:L.filter(x=>P.some(p=>p.q===x.q&&j-p.z<6e5)),W=L.filter(x=>!jung.includes(x)).map(x=>({n:x.n,an:(x.m||[]).filter(a=>!mein.has(a.e))})),da=W.filter(w=>w.an.length),J=jung.map(x=>x.n),N=W.filter(w=>!w.an.length).map(w=>w.n);
+  if(!da.length)return melde([J.length?viele(J,'hat','haben')+' gerade erst gesendet.':'',N.length?viele(N,'hat','haben')+' keine Benachrichtigungen an.':''].filter(Boolean).join(' '));
+  const k=r.sid+(q||'');if(j-(WOT.get(k)||0)<12e4)return melde('Du hast gerade erst gefragt.');WOT.set(k,j);
+  post.push({art:'melden',tu:'wo',sid:r.sid,k,J,N,W:da.map(w=>[w.n,w.an.length]),an:da.flatMap(w=>w.an),was:{v:1,art:'wo',sid:r.sid,name:kurzT(OPT.name,30).trim()||'Jemand',tour:kurzT(r.name,60)}});
+}
+window.woRaus=({k,codes,W,J,N})=>{
+  if(!codes.length){WOT.delete(k);melde('Die Frage ging nicht hinaus. Prüfe das Internet.');return}let i=0;const gut=[],nicht=[...N];for(const[n,z]of W){(codes.slice(i,i+z).some(c=>c>=200&&c<300)?gut:nicht).push(n);i+=z}
+  melde([gut.length?viele(gut,'bekommt','bekommen')+' eine Meldung.':'',nicht.length?viele(nicht,'bekommt','bekommen')+(gut.length?' keine.':' keine Meldung.'):'',J.length?viele(J,'hat','haben')+' gerade erst gesendet.':''].filter(Boolean).join(' '));
+};
+// Auf die Meldung „Wo bist du?“ getippt: Tour öffnen und einmal senden. Beim ersten Mal kommt vorher das Fenster
+window.woAuf=sid=>{
+  const r=TEILE[sid];window.meldungAuf(sid);if(!r)return;if(!r.wf)return;if(!OPT.wn||!OPT.so||!kurzT(OPT.name,30).trim()){OKANN=true;return soAuf(r,'ein')}
+  SO={...SO,sid,art:'ein'};soLos(r);
+};
+Object.assign(tu,{soauf:()=>soAuf(),sostart:soStart,sover:()=>{const r=TEILE[SO?.sid];if(r)soLos(r)},sohilfe:()=>{SO=null;soHilfe()},sowahl:(i,b)=>{soLies();SO.art=b.dataset.k;soZeig();$('sof')?.querySelector('.wah[aria-checked=true]')?.focus({preventScroll:true})},sostd:(i,b)=>{soLies();SO.std=+b.dataset.k;soZeig()},
+  soende:()=>{const r=wfTour();if(r)soEnde(r)},soloesch:()=>{const r=wfTour();if(r)soEnde(r)},wofrag:(i,b)=>woFrag(b.dataset.k),fzeig:(i,b)=>fahrerZeig([b.dataset.k])});
 // ---- Beim anderen: mit dir geteilt
 const wfAus=m=>({von:m.von,...(m.wf?{wf:m.wf}:{})});
 window.teilOffen=(text,link)=>{const m=metaAus(text);if(!m)return'';const r=TEILE[m.sid];if(r?.art==='von')return'von';TEILE[m.sid]={ops:[],...r,art:'mit',sid:m.sid,name:m.name,link,t:Date.now(),...wfAus(m)};merkeTeile();return m.sid};
@@ -1309,7 +1468,7 @@ window.teilNeu=o=>{const r=TEILE[o.sid];if(!r)return;let neu=false;if(o.pid){let
 let FRISCH=null;
 function frische(){
   if(FRISCH)return FRISCH;const L=[];TEILT=Date.now();for(const r of Object.values(TEILE)){if(r.art==='von')for(const p of r.partner||[])if(p.kanal)L.push({sid:r.sid,pid:p.pid,ort:p.kanal});if(r.art==='mit'&&r.link)L.push({sid:r.sid,ort:r.link})}
-  const W=[];if(imWeb()&&navigator.onLine!==false)W.push(new Promise(ok=>{window.frisch=ok;post.push({art:'frisch',L:L.slice(0,60),coros:KST.an&&!KST.laedt})}));
+  const W=[];wfLade(true);if(imWeb()&&navigator.onLine!==false)W.push(new Promise(ok=>{window.frisch=ok;post.push({art:'frisch',L:L.slice(0,60),coros:KST.an&&!KST.laedt})}));
   if(S&&brauchtWetter()&&!WL&&navigator.onLine!==false&&(!WIND||Date.now()-WIND.t>6e5)){WF='';W.push(Promise.resolve(holeWind()).catch(()=>{}))}
   return FRISCH=Promise.all([new Promise(ok=>setTimeout(ok,800)),Promise.race([Promise.all(W),new Promise(ok=>setTimeout(ok,12000))])]).finally(()=>{FRISCH=null});
 }
@@ -1334,7 +1493,7 @@ function teilGruppen(L){
   for(const r of L.filter(r=>r.art==='von').sort((a,b)=>(b.t||0)-(a.t||0))){const g=G.find(g=>passt(g.r,r));if(g)g.U.push(r);else G.push({r,U:[]})}
   const wo2=r=>L.indexOf(r);return G.sort((a,b)=>Math.min(...[a.r,...a.U].map(wo2))-Math.min(...[b.r,...b.U].map(wo2)));
 }
-const teilZeile=(r,unter,an)=>{const n=teilNeues(r),name=cpName(r.name||'')[0],o=r.art==='mit'?(r.ops||[]).length:0,a=r.art==='mit'?(r.ab||[]).length:0;return`<div class="zeile offz${unter?' unter':''}"><button data-tu="teilauf" data-id="${r.sid}"><span><b>${esc(name)}</b><small>${KST.holt===r.sid?'wird geladen …':n.length&&r.art==='von'?`Neues von ${esc(n.join(', '))}`:n.length?'neuer Stand vom Absender':`${nf.format(r.km)} km, ${unter?'geteilt '+datum(r.tag):r.art==='von'?'von dir geteilt'+wfMit(r):r.von?'geteilt von '+esc(r.von):'mit dir geteilt'}`}${r.vs&&r.bis?`<br>${r.bis>Date.now()?'Link gilt bis '+new Date(r.bis).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'Link ist abgelaufen'}`:''}</small>${o||a?`<span class="vst">${o?`<em class="vof">${o===1?'1 Vorschlag':o+' Vorschläge'} offen</em>`:''}${a?`<em class="vab">${a} abgelehnt</em>`:''}</span>`:''}</span></button>${n.length?'<em class="neu">neu</em>':''}${unter?'':pinX('teil',r.sid,name,!!an)}<button class="zu" data-tu="teilweg" data-id="${r.sid}" aria-label="${esc(name)}${unter?', deinen Link vom '+datum(r.tag):''} entfernen">${KREUZ(17)}</button></div>`};
+const teilZeile=(r,unter,an)=>{const n=teilNeues(r),name=cpName(r.name||'')[0],o=r.art==='mit'?(r.ops||[]).length:0,a=r.art==='mit'?(r.ab||[]).length:0;return`<div class="zeile offz${unter?' unter':''}"><button data-tu="teilauf" data-id="${r.sid}"><span><b>${esc(name)}</b><small>${KST.holt===r.sid?'wird geladen …':n.length&&r.art==='von'?`Neues von ${esc(n.join(', '))}`:n.length?'neuer Stand vom Absender':`${nf.format(r.km)} km, ${unter?'geteilt '+datum(r.tag):r.art==='von'?'von dir geteilt'+wfMit(r):r.von?'geteilt von '+esc(r.von):'mit dir geteilt'}`}${r.vs&&r.bis?`<br>${r.bis>Date.now()?'Link gilt bis '+new Date(r.bis).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'Link ist abgelaufen'}`:''}</small>${o||a||aktiv(r)?`<span class="vst">${aktiv(r)?'<em class="vof">sendet deinen Standort</em>':''}${o?`<em class="vof">${o===1?'1 Vorschlag':o+' Vorschläge'} offen</em>`:''}${a?`<em class="vab">${a} abgelehnt</em>`:''}</span>`:''}</span></button>${n.length?'<em class="neu">neu</em>':''}${unter?'':pinX('teil',r.sid,name,!!an)}<button class="zu" data-tu="teilweg" data-id="${r.sid}" aria-label="${esc(name)}${unter?', deinen Link vom '+datum(r.tag):''} entfernen">${KREUZ(17)}</button></div>`};
 // Gibt es bei einem eigenen Link etwas Neues, steht er offen da
 const teilGruppe=({r,U,an})=>{const neu=U.some(u=>teilNeues(u).length),auf=neu||TAUF.has(r.sid)||U.some(u=>u.sid===KST.holt),n=U.length;return teilZeile(r,false,an)+(n?`<button class="ugr" data-tu="teilgr" data-id="${r.sid}" aria-expanded="${auf}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${auf?'M3 6L9 12L15 6':'M6 3L12 9L6 15'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>${r.art==='mit'?`Von dir geteilt: ${n===1?'1 Link':n+' Links'}`:n===1?'1 älterer Link von dir':n+' ältere Links von dir'}</button>${auf?U.map(u=>teilZeile(u,true)).join(''):''}`:'')};
 // Eine Gruppe ist angepinnt, wenn eine ihrer Touren es ist. an: steht oben, sids: alle Touren darin
@@ -1344,7 +1503,7 @@ function teilListe(L){
   return`<button class="klapp" data-tu="klapp" data-k="teil" aria-expanded="${!zu}">Geteilte Touren <em>${L.length}</em><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${zu?'M6 3L12 9L6 15':'M3 6L9 12L15 6'}" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${zu?'':`<div id="teill">${L.map(teilGruppe).join('')||'<p class="leise">Keine Route gefunden.</p>'}</div>`}`;
 }
 window.teilFehler=t=>{KST.holt=null;if(!$('start').hidden)zeigeStart();melde(t)};
-const teilRaus=sid=>{pinWeg('teil',[sid]);OPT.tweg=Object.fromEntries([...Object.entries(OPT.tweg||{}),[sid,Date.now()]].slice(-100));sichere();delete TEILE[sid];merkeTeile();post.push({art:'teil',tu:'weg',sid});if(S?.mit?.sid===sid)S=null};
+const teilRaus=sid=>{{const r=TEILE[sid];if(r?.art==='mit'&&r.wf&&r.ws)wfRaus('m'+sid,{wf:r.wf,ws:r.ws,e:r.so?ortEnde(r):r.ow})}pinWeg('teil',[sid]);OPT.tweg=Object.fromEntries([...Object.entries(OPT.tweg||{}),[sid,Date.now()]].slice(-100));sichere();delete TEILE[sid];merkeTeile();post.push({art:'teil',tu:'weg',sid});if(S?.mit?.sid===sid)S=null};
 // ---- QR-Code, auf dem Gerät erzeugt: Bytes, Fehlerstufe M, Größe 1 bis 25 (bis 997 Zeichen). Gibt die Zeilen als Listen aus 0 und 1 zurück, null wenn der Text zu lang ist
 const QRK=[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28],QRB=[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21];
 function qrCode(text){
@@ -1376,8 +1535,8 @@ function linkFenster(titel,text,link,name,mitQr){
 Object.assign(tu,{mitgib:()=>frageZurueck(),mitlink:()=>{const r=meinTeil();if(r)zeigeRueckLink({...gibPaket(r),t:r.gesendet?.t||Date.now()},r.kanal||'')},mitneu:()=>{if(S?.mit)post.push({art:'teil',tu:'oeffne',sid:S.mit.sid,link:meinTeil().link})},teilzeig:i=>zeigeRueck(i),teilhak:(i,b)=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'),
   teilgr:(i,b)=>{const k=b.dataset.id;if(!TAUF.delete(k))TAUF.add(k);zeigeBereiche()},
   teilauf:(i,b)=>{if(KST.holt)return;const r=TEILE[b.dataset.id];KST.holt=r.sid;zeigeStart();post.push({art:'teil',tu:'oeffne',sid:r.sid,link:r.art==='mit'?r.link:''})},
-  teilweg:(i,b)=>{const r=TEILE[b.dataset.id];if(!r)return;if(r.art==='mit')frage(`„${esc(r.name)}“ entfernen?`,'<p>Entfernt die geteilte Tour und deine Änderungen aus dieser App. Beim Absender bleibt alles, wie es ist.</p>',[['Entfernen',()=>{frageZu();if(r.dabei&&eigAdr())meldeAb(r,'raus');teilRaus(r.sid);zeigeStart()}],['Behalten',frageZu]]);
-    else frage(`„${esc(r.name)}“ nicht mehr teilen?`,'<p>Der Link öffnet dann nichts mehr, und verschickte Dateien melden keine Änderungen mehr. Deine Route und deine Checkpoints bleiben.</p>',[['Teilen beenden',()=>{frageZu();if(!teilGeht(r)){melde('Dafür muss Dropbox verbunden sein.');return}dbPost('ende',{url:r.url,pfad:r.pfad})}],['Weiter teilen',frageZu]])}});
+  teilweg:(i,b)=>{const r=TEILE[b.dataset.id];if(!r)return;if(r.art==='mit')frage(`„${esc(r.name)}“ entfernen?`,`<p>Entfernt die geteilte Tour und deine Änderungen aus dieser App.${r.wf&&r.ws?' Deine Antwort und dein Standort werden gelöscht.':''} Beim Absender bleibt die Tour, wie sie ist.</p>`,[['Entfernen',()=>{frageZu();if(r.dabei&&eigAdr())meldeAb(r,'raus');teilRaus(r.sid);zeigeStart()}],['Behalten',frageZu]]);
+    else frage(`„${esc(r.name)}“ nicht mehr teilen?`,`<p>Der Link öffnet dann nichts mehr, und verschickte Dateien melden keine Änderungen mehr.${r.os?' Alle Antworten und Standorte werden gelöscht.':''} Deine Route und deine Checkpoints bleiben.</p>`,[['Teilen beenden',()=>{frageZu();if(!teilGeht(r)){melde('Dafür muss Dropbox verbunden sein.');return}dbPost('ende',{url:r.url,pfad:r.pfad})}],['Weiter teilen',frageZu]])}});
 function dbHtml(){
   if(!imWeb())return'';const f=DB.fehler?`<p class="fehler" role="alert">${esc(DB.fehler)}</p>`:'';
   if(!DB.an)return`<div class="block cloud" id="dropbox"><h2>Dropbox <em>nicht verbunden</em></h2>${f}<p>Einmal anmelden, danach sichert die App von selbst: Optionen, Räder, Gepäck, Checkpoints, geteilte Touren und dein Tempo.</p><p style="margin-top:10px">Geteilte Touren bleiben mit Dropbox, bis du das Teilen beendest. Ohne Dropbox gilt ein Link 365 Tage.</p><button class="knopf" data-tu="dbverbinden" ${DB.wartet?'disabled':''}>${DB.wartet?'Anmeldung wird geöffnet …':'Mit Dropbox verbinden'}</button><p class="hin">Du meldest dich auf der Seite von Dropbox an, dein Passwort bekommt die App nicht. Sie sieht nur ihren eigenen Ordner.</p></div>`;
@@ -1390,7 +1549,7 @@ const ohneTouren=()=>{if(OPT.rad==='touren')OPT.rad='mtb';OPT.raeder=OPT.raeder.
   const H={oben:'mittel-hoch',brems:'mittel-mittel',unten:'mittel-tief',aero:'mittel-mittel'},neu=g=>H[g]||g;OPT.raeder=OPT.raeder.map(r=>r.a!=='mtb'||!(r.g in H)&&!Object.keys(r.cw||{}).some(k=>k in H)?r:{...r,...(r.g?{g:neu(r.g)}:{}),...(r.cw?{cw:Object.fromEntries(Object.entries(r.cw).map(([k,v])=>[neu(k),v]))}:{})})};
 // Bis 0.1.0 galt das Gepäck für alle Räder: Jedes Rad bekommt eine eigene Kopie davon
 const gepaeckJeRad=()=>{for(const r of OPT.raeder)if(!Array.isArray(r.gep))r.gep=(OPT.gep||[]).map(g=>({...g}))};gepaeckJeRad();
-window.beginne=j=>{Object.assign(MELD,j.meldung||{});MELD.L=adrGut(MELD.L);Object.assign(DB,j.dropbox||{});if(j.teile)TEILE=j.teile;VER=j.version||'';Object.assign(OPT,j.opt||{});ohneTouren();gehHol();gepaeckJeRad();Fahrzeit.grenzen(OPT.vmax);KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart();neuesPruefe(j)};
+window.beginne=j=>{Object.assign(MELD,j.meldung||{});MELD.L=adrGut(MELD.L);Object.assign(DB,j.dropbox||{});if(j.teile)TEILE=j.teile;VER=j.version||'';Object.assign(OPT,j.opt||{});ohneTouren();gehHol();gepaeckJeRad();Fahrzeit.grenzen(OPT.vmax);KST.an=!!j.coros;KST.safari=!!j.safari;OLISTE=j.offline||[];OGR=j.offGr||0;if(!S&&!j.datei)zeigeStart();neuesPruefe(j);wfRausLos()};
 window.coros=j=>{
   if('an'in j)KST.an=j.an;if(j.safari!=null)KST.safari=j.safari;KST.weg2=j.weg2||'';KST.adresse=!!j.adresse;
   if('verbunden'in j){KST.wartet=false;KST.fehler=j.fehler||'';VON=j.von||VON;if(!j.verbunden){if(VON==='senden')A={art:'senden'};zeigeOptionen(VON)}else if(VON==='senden'&&S){$('start').hidden=$('optionen').hidden=true;A={art:'senden'};alles()}else if(VON==='start'||!S)zeigeStart();else zeigeOptionen(VON);return}
@@ -1722,10 +1881,15 @@ const NEU11=[
   [`<rect x="112" y="62" width="102" height="66" rx="10" fill="#ff7a00" stroke="#1a1108" stroke-width="3"/><path d="M134 62V44a29 29 0 0 1 58 0v18" fill="none" stroke="#1a1108" stroke-width="6"/><circle cx="163" cy="90" r="7" fill="#1a1108"/><path d="M163 92v16" stroke="#1a1108" stroke-width="5" stroke-linecap="round"/>`,'Sicherung mit Kennwort','Schütze die Sicherung in deiner Dropbox mit einem Kennwort. Dann können auch deine Zugänge zu COROS und Dropbox dabei sein. Geteilte Touren und dein Tempo sind jetzt immer dabei. Du findest es unter Optionen, Allgemein.']];
 const NEU12=[
   [`<g stroke="#1a1108" stroke-width="2"><rect x="34" y="26" width="18" height="18" rx="4" fill="#e3b341"/><rect x="34" y="76" width="18" height="18" rx="4" fill="#8a5527"/></g><text x="62" y="41" font-size="16" font-weight="600">Schotter</text><text x="62" y="91" font-size="16" font-weight="600">Feld-, Waldweg</text>${[[52,'25','30'],[102,'23','27']].map(([y,b,c])=>`<text x="62" y="${y+13}" font-size="14">150 W: ${b} km/h</text><text x="296" y="${y+13}" font-size="14" font-weight="700" text-anchor="end">200 W: ${c} km/h</text>`).join('')}`,'Mehr Watt, mehr Tempo','Auf Schotter, Feld- und Waldwegen und Pfaden rechnet die App jetzt auch bei viel Leistung realistisch. Fahrten aus COROS wertet sie dafür einmal neu aus, lass sie dazu kurz offen. Das Höchsttempo stellst du unter Optionen, Räder selbst ein.']];
-const NEUES={v:'0.1.13',S:[
+const NEU13=[
   [`${[['Max',1,24],['Eva',1,58],['Jens',0,92]].map(([n,a,y])=>`<rect x="34" y="${y}" width="262" height="30" rx="7" fill="#fff" stroke="#dcd8d1" stroke-width="1.500"/><text x="46" y="${y+21}" font-size="16" font-weight="700">${n}</text><circle cx="278" cy="${y+15}" r="10.500" fill="${a?'#1a7a35':'#c0271d'}"/><path d="${a?`M273 ${y+15.5}l3.500 3.500 6.500-7.500`:`M274 ${y+11}l8 8M282 ${y+11}l-8 8`}" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`,'Wer fährt mit?','Bei geteilten Touren steht jetzt, von wem sie kommen. Mit Haken oder Kreuz sagst du zu oder ab, und alle sehen in einer Tabelle, wer dabei ist. Deine Antwort kannst du jederzeit ändern oder löschen.'],
-  [`<rect x="34" y="40" width="96" height="70" rx="10" fill="#fff" stroke="#1a1108" stroke-width="2.500"/><path d="M48 96q8-34 26-28t40-18" fill="none" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/>${nPfeil('M146 75H184M176 67L184 75L176 83')}<rect x="200" y="52" width="100" height="46" rx="23" fill="#1a1108"/><text x="250" y="81" font-size="18" font-weight="750" fill="#fff" text-anchor="middle">Link</text>`,'Teilen ohne Dropbox','Einen Link zu deiner Tour erstellst du jetzt auch ohne Dropbox, bis 350 km und fünfmal am Tag. Die Tour liegt verschlüsselt bei Cloudflare und wird nach 365 Tagen gelöscht. Mit Dropbox bleibt sie.']]};
-const NALLE=[['0.1.7',NEU7],['0.1.8',NEU8],['0.1.9',NEU9],['0.1.10',NEU10],['0.1.11',NEU11],['0.1.12',NEU12],[NEUES.v,NEUES.S]];
+  [`<rect x="34" y="40" width="96" height="70" rx="10" fill="#fff" stroke="#1a1108" stroke-width="2.500"/><path d="M48 96q8-34 26-28t40-18" fill="none" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/>${nPfeil('M146 75H184M176 67L184 75L176 83')}<rect x="200" y="52" width="100" height="46" rx="23" fill="#1a1108"/><text x="250" y="81" font-size="18" font-weight="750" fill="#fff" text-anchor="middle">Link</text>`,'Teilen ohne Dropbox','Einen Link zu deiner Tour erstellst du jetzt auch ohne Dropbox, bis 350 km und fünfmal am Tag. Die Tour liegt verschlüsselt bei Cloudflare und wird nach 365 Tagen gelöscht. Mit Dropbox bleibt sie.']];
+const nSchild=(x,y,b,n,z,f)=>`<rect x="${x}" y="${y}" width="${b}" height="32" rx="16" fill="${f?'#0a62e0':'#fff'}" stroke="${f?'#fff':'#6b665f'}" stroke-width="2.500"/><text x="${x+13}" y="${y+22}" font-size="17" font-weight="800" fill="${f?'#fff':'#4a453f'}">${n}</text><text x="${x+b-13}" y="${y+22}" font-size="15" font-weight="600" fill="${f?'#fff':'#4a453f'}" text-anchor="end">${z}</text>`,nPunkt=(x,y,f)=>`<circle cx="${x}" cy="${y}" r="9.500" fill="#fff"/><circle cx="${x}" cy="${y}" r="6.500" fill="${f?'#0a62e0':'#6b665f'}"/>`;
+const NEUES={v:'0.1.14',S:[
+  [`<path d="M14 118Q70 122 104 88T196 74T316 30" fill="none" stroke="#1a1108" stroke-width="10" stroke-linecap="round"/><path d="M14 118Q70 122 104 88T196 74T316 30" fill="none" stroke="#ff7a00" stroke-width="6.500" stroke-linecap="round"/><circle cx="153" cy="67" r="24" fill="#0a62e0" opacity=".18"/>${nPunkt(153,67,1)}<path d="M246 104l9-26 11 26Z" fill="#0a62e0" stroke="#fff" stroke-width="2.500"/>${nPunkt(255,73,1)}${nSchild(204,100,110,'Eva','14:04',1)}<path d="M58 68l6.500 38 11-38Z" fill="#fff" stroke="#6b665f" stroke-width="2.500"/>${nPunkt(64.5,112.5,0)}${nSchild(14,40,118,'Petra','13:10',0)}`,'Mitfahrer auf der Karte','Bei geteilten Touren siehst du, wo die anderen sind, mit Namen und Uhrzeit. Unterwegs steht da, wie weit sie vor oder hinter dir sind.'],
+  [`${nTel(40,'<path d="M36 78v-9a13 13 0 0 1 26 0v9" fill="none" stroke="#1a1108" stroke-width="4"/><rect x="30" y="77" width="38" height="30" rx="6" fill="#1a1108"/><circle cx="49" cy="90" r="4" fill="#fff"/><path d="M49 92v7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>')}${nPfeil('M156 70H194M186 62L194 70L186 78')}<rect x="212" y="30" width="92" height="92" rx="14" fill="#fff" stroke="#1a1108" stroke-width="3"/><path d="M222 104q10-38 32-32t40-26" fill="none" stroke="#ff7a00" stroke-width="6" stroke-linecap="round"/>${nPunkt(258,71,1)}`,'Auch mit gesperrtem Handy','Tippe bei „Wer fährt mit?“ auf „Bin hier“. Die App sendet einmal oder alle 5 Minuten, solange sie offen ist. Mit der kostenlosen App OwnTracks geht es auch aus der Tasche.'],
+  [`${nZeile(30,46,'<rect x="32" y="36" width="34" height="34" rx="8" fill="#ff7a00"/><path d="M43 57v-7a6 6 0 0 1 12 0v7l2 2H41ZM47 63h4" fill="none" stroke="#1a1108" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><text x="78" y="59" font-size="16" font-weight="750">Max fragt: Wo bist du?</text>')}<rect x="20" y="92" width="140" height="42" rx="10" fill="#0a62e0"/><text x="90" y="119" font-size="17" font-weight="750" fill="#fff" text-anchor="middle">Bin hier</text><rect x="171" y="93" width="138" height="40" rx="10" fill="#fff" stroke="#1a1108" stroke-width="2"/><text x="240" y="119" font-size="17" font-weight="750" text-anchor="middle">Wo seid ihr?</text>`,'Wo seid ihr?','Mit einem Tipp fragst du die anderen. Sie bekommen eine Meldung und senden mit einem Tipp darauf ihren Standort. Dafür müssen ihre Benachrichtigungen an sein.']]};
+const NALLE=[['0.1.7',NEU7],['0.1.8',NEU8],['0.1.9',NEU9],['0.1.10',NEU10],['0.1.11',NEU11],['0.1.12',NEU12],['0.1.13',NEU13],[NEUES.v,NEUES.S]];
 let NSCH=null,NAB=0;const nSchritte=()=>NALLE.flatMap(([v,L])=>nrV(v)>NAB?L.map(s=>({v,s})):[]).filter(({s})=>!s[3]||s[3]()),nrV=v=>String(v||'0').split('.').reduce((s,n)=>s*1000+(+n||0),0);
 // Nur einmal, nur nach einem Update und nur, wenn gerade nichts anderes aufgeht. Wer neu anfängt, sieht sie nicht
 function neuesPruefe(j){
@@ -1793,11 +1957,11 @@ function zeigeRecht(){
     H('Was auf deinem Gerät liegt')+P('Routen, Checkpoints, Optionen, Offline-Karten, geteilte Touren, die Anmeldung bei COROS und Dropbox und Auswertungen deiner Fahrten. Der Speicher des Browsers ist dafür nötig, Cookies setzt die App nicht. Löschst du die App oder die Websitedaten im Browser, ist alles weg.')+
     H('Beim Öffnen der App')+P('Die App und ihre Updates liegen bei GitHub (GitHub Pages). GitHub verarbeitet dabei deine IP-Adresse und technische Angaben zum Abruf. Mehr dazu in der <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.')+
     H('Dienste, die die App von selbst abfragt')+LI('<b>Karte und Punkte:</b> OpenFreeMap','<b>Untergrund:</b> VersaTiles','<b>Satellit und Höhen</b>, nur in dieser Ansicht: Mapterhorn, VersaTiles und die Dienste der Landesämter und Behörden, zu deren Gebiet der Ausschnitt gehört','<b>Öffnungszeiten:</b> OpenStreetMap über Nominatim und Overpass, beim Antippen eines Punkts','<b>Umwege und Höhen dazu:</b> BRouter, dorthin gehen die Koordinaten des Umwegs','<b>Wind und Wetter:</b> Bright Sky mit Daten des Deutschen Wetterdienstes, dorthin gehen Orte entlang der Strecke')+
-    H('Dein Standort')+P('Die App fragt dich vorher um Erlaubnis. Der Standort wird auf dem Gerät benutzt und nicht gespeichert. Folgt die Karte dir, werden Ausschnitte rund um dich geladen.')+
-    H('Nur wenn du es einrichtest')+LI('<b>COROS:</b> Routen laden und anlegen. Schaltest du es ein, auch dein Gewicht und Aufzeichnungen deiner Radfahrten. Ausgewertet werden sie auf dem Gerät, gespeichert nur Summen je Untergrund. Für den Untergrund lädt die App Kartenteile entlang der Fahrten.','<b>Dropbox:</b> Sicherungen und geteilte Touren in deiner eigenen Dropbox. Mit einem Kennwort ist die Sicherung verschlüsselt und kann auch deine Zugänge zu COROS und Dropbox enthalten. Es gilt die <a href="https://www.dropbox.com/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Dropbox</a>.','<b>Geteilte Touren:</b> Wer den Link, den QR-Code oder die Datei hat, sieht die Tour. Öffnet er sie in der App, erfährt der andere das und den Namen, den er sich gegeben hat. Gibst du beim Teilen deinen Namen an, sehen ihn alle, die die Tour haben.','<b>Teilen ohne Dropbox:</b> Dann speichert der Vermittler bei Cloudflare die Tour mit Namen, Strecke und Checkpoints. Dein Gerät verschlüsselt sie vorher, der Schlüssel steckt nur im Link. Gelöscht wird sie 365 Tage nach deiner letzten Änderung oder sofort, wenn du das Teilen beendest. Damit niemand die Ablage füllt, zählt der Vermittler neue Touren je Anschluss und Tag. Dafür speichert er eine Kennung, die am nächsten Tag gelöscht wird, nicht deine IP-Adresse.','<b>Wer fährt mit:</b> Antwortest du, speichert der Vermittler bei Cloudflare deinen Namen, deine Antwort und ihre Uhrzeit, damit alle mit dieser Tour sie sehen. Dein Gerät verschlüsselt das vorher. Der Schlüssel steckt nur in der geteilten Tour, Cloudflare und der Betreiber der App können es ohne sie nicht lesen. Gelöscht wird es 365 Tage nach der letzten Antwort zu der Tour, sofort, wenn der Absender das Teilen beendet, oder wenn du deine Antwort selbst löschst. In den Sicherungen von Cloudflare kann es danach noch bis zu 7 Tage liegen.','<b>Benachrichtigungen:</b> Sie gehen verschlüsselt über einen Vermittler bei Cloudflare an den Push-Dienst deines Geräts, zum Beispiel von Apple, Google, Mozilla oder Microsoft. Die Meldungen speichert der Vermittler nicht.')+
+    H('Dein Standort')+P('Die App fragt dich vorher um Erlaubnis. Der Standort wird auf dem Gerät benutzt und nicht gespeichert, außer du sendest ihn an deine Mitfahrer. Folgt die Karte dir, werden Ausschnitte rund um dich geladen.')+
+    H('Nur wenn du es einrichtest')+LI('<b>COROS:</b> Routen laden und anlegen. Schaltest du es ein, auch dein Gewicht und Aufzeichnungen deiner Radfahrten. Ausgewertet werden sie auf dem Gerät, gespeichert nur Summen je Untergrund. Für den Untergrund lädt die App Kartenteile entlang der Fahrten.','<b>Dropbox:</b> Sicherungen und geteilte Touren in deiner eigenen Dropbox. Mit einem Kennwort ist die Sicherung verschlüsselt und kann auch deine Zugänge zu COROS und Dropbox enthalten. Es gilt die <a href="https://www.dropbox.com/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Dropbox</a>.','<b>Geteilte Touren:</b> Wer den Link, den QR-Code oder die Datei hat, sieht die Tour. Öffnet er sie in der App, erfährt der andere das und den Namen, den er sich gegeben hat. Gibst du beim Teilen deinen Namen an, sehen ihn alle, die die Tour haben.','<b>Teilen ohne Dropbox:</b> Dann speichert der Vermittler bei Cloudflare die Tour mit Namen, Strecke und Checkpoints. Dein Gerät verschlüsselt sie vorher, der Schlüssel steckt nur im Link. Gelöscht wird sie 365 Tage nach deiner letzten Änderung oder sofort, wenn du das Teilen beendest. Damit niemand die Ablage füllt, zählt der Vermittler neue Touren je Anschluss und Tag. Dafür speichert er eine Kennung, die am nächsten Tag gelöscht wird, nicht deine IP-Adresse.','<b>Wer fährt mit:</b> Antwortest du, speichert der Vermittler bei Cloudflare deinen Namen, deine Antwort und ihre Uhrzeit, damit alle mit dieser Tour sie sehen. Sind deine Benachrichtigungen an, steht auch die Adresse für Meldungen an deine Geräte dabei. Damit können die anderen dich fragen, wo du bist. Dein Gerät verschlüsselt das vorher. Der Schlüssel steckt nur in der geteilten Tour, Cloudflare und der Betreiber der App können es ohne sie nicht lesen. Gelöscht wird es sofort, wenn der Absender das Teilen beendet, wenn du deine Antwort löschst oder die Tour aus deiner App entfernst, sonst 365 Tage nach der letzten Antwort zu der Tour. Von einer beendeten Tour bleibt so lange nur eine Kennung ohne Namen, damit niemand mehr etwas zu ihr ablegt. In den Sicherungen von Cloudflare kann es danach noch bis zu 7 Tage liegen.','<b>Standort für Mitfahrer:</b> Sendest du deinen Standort, speichert der Vermittler bei Cloudflare den Ort, die Uhrzeit und die Genauigkeit. Alle mit dieser Tour sehen ihn mit deinem Namen. Dein Handy verschlüsselt ihn vorher, Cloudflare und der Betreiber der App können ihn ohne die Tour nicht lesen. Es gibt immer nur deinen letzten Punkt, jeder neue ersetzt ihn. Gelöscht wird er, sobald du das Senden beendest, ihn löschst oder die Tour aus deiner App entfernst und wenn der Absender das Teilen beendet, sonst nach höchstens 24 Stunden. In den Sicherungen von Cloudflare kann er danach noch bis zu 7 Tage liegen, ebenfalls verschlüsselt.','<b>OwnTracks:</b> Mit dieser App sendest du auch bei gesperrtem Handy. GPX-Finish richtet sie nur ein, wenn du es startest. Sie schickt deinen Standort verschlüsselt an denselben Vermittler, je nach Handy auch Akkustand, Höhe und Tempo, die GPX-Finish nicht anzeigt. Nach der gewählten Zeit nimmt der Vermittler nichts mehr an und schaltet das Senden ab. Für OwnTracks selbst gilt dessen <a href="https://owntracks.org/booklet/privacy/" target="_blank" rel="noopener">Datenschutzerklärung</a>.','<b>Benachrichtigungen:</b> Sie gehen verschlüsselt über einen Vermittler bei Cloudflare an den Push-Dienst deines Geräts, zum Beispiel von Apple, Google, Mozilla oder Microsoft. Die Meldungen speichert der Vermittler nicht.')+
     H('Rechtsgrundlagen')+P('Was für die gewünschte Funktion nötig ist: Art. 6 Abs. 1 Buchst. b DSGVO. Die sichere Bereitstellung der App: Art. 6 Abs. 1 Buchst. f DSGVO. Standort, Benachrichtigungen und das Verbinden mit COROS oder Dropbox: deine Einwilligung, Art. 6 Abs. 1 Buchst. a DSGVO. Du kannst sie jederzeit für die Zukunft zurücknehmen, in den Optionen oder in den Einstellungen des Geräts.')+
     H('Daten außerhalb der EU')+P('GitHub, Dropbox, Cloudflare und die Push-Dienste können Daten auch in den USA verarbeiten.')+
-    H('Wie lange')+P('Auf deinem Gerät, bis du sie löschst. Beim Vermittler des Betreibers liegen nur die verschlüsselten Antworten zu „Wer fährt mit?“ und die ohne Dropbox geteilten Touren, höchstens bis 365 Tage nach der letzten Antwort oder Änderung. Wie lange die genannten Dienste Zugriffe speichern, legen sie selbst fest.')+
+    H('Wie lange')+P('Auf deinem Gerät, bis du sie löschst. Beim Vermittler des Betreibers liegen nur die verschlüsselten Antworten zu „Wer fährt mit?“ und die ohne Dropbox geteilten Touren, höchstens bis 365 Tage nach der letzten Antwort oder Änderung, und dein letzter Standort, höchstens 24 Stunden. Wie lange die genannten Dienste Zugriffe speichern, legen sie selbst fest.')+
     H('Deine Rechte')+P('Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Übertragbarkeit und Widerspruch. Schreib dafür an die E-Mail-Adresse oben. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren.')+P('Stand: Version '+esc(VER))]};
   e.innerHTML=`<header><h1>Rechtliches</h1><button data-tu="rechtzu">Fertig</button></header><main class="recht">${[impDa()&&T.impressum,dsDa()&&T.datenschutz].filter(Boolean).map(([t,x])=>`<h2 class="rk">${t}</h2>${x}`).join('<hr>')}</main>`;e.hidden=false;e.querySelector('main').scrollTop=0;
 }
