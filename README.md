@@ -62,7 +62,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 - Jede geteilte Tour nur einmal auf der Startseite, eigene Vorschläge mit „offen“ oder „abgelehnt“
 - Aktualisieren durch Ziehen nach unten auf jeder Seite
 - Links aus WhatsApp und Mail auf dem iPhone per Meldung in der abgelegten App öffnen
-- Drei Darstellungen: Standard, wie das System (dunkel mit heller Karte) und Nacht (auch die Karte dunkel)
+- Drei Darstellungen: wie das System (Voreinstellung, dunkel mit heller Karte), immer hell und Nacht (auch die Karte dunkel)
 - Übersicht mit Zu- und Absagen, Vorschlägen und dem Link jeder geteilten Tour
 - Kurze Führung durch die Neuerungen nach einem Update
 - Senden an COROS oder Teilen als GPX. Es entsteht immer eine neue Route.

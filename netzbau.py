@@ -5,6 +5,7 @@ def netz(h,r,ziel,symbole,dazu=''):
     V=r('version.txt').strip();NEU=r('neu.txt').strip()
     kopf=f"""<title>GPX-Finish</title>
 <meta name="version" content="{V}">
+<meta name="stand" content="%%STAND%%">
 <meta http-equiv="Content-Security-Policy" content="%%REGELN%%">
 <meta name="description" content="Checkpoints in GPX-Routen setzen und an COROS senden">
 <meta name="robots" content="noindex">
@@ -24,11 +25,13 @@ def netz(h,r,ziel,symbole,dazu=''):
     h=h.replace('%%REGELN%%',f"default-src 'none'; script-src {summen}{' '+dazu if dazu else ''}; style-src 'unsafe-inline'; img-src 'self' data: blob: %%BILDER%%; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'")
     # Bilder dürfen nur von Mapterhorn und den Landesämtern kommen, die in kachel.js stehen
     h=h.replace('%%BILDER%%',' '.join(sorted({'https://tiles.mapterhorn.com','https://tiles.versatiles.org',*re.findall(r"\['(https://[^/']+)/",r('kachel.js'))})))
+    # Kennung des Inhalts: Damit kommt auch eine geänderte Fassung mit gleicher Nummer an
+    stand=hashlib.sha256((h+r('sw.js')+NEU).encode()).hexdigest()[:12];h=h.replace('%%STAND%%',stand)
     assert '%%' not in h
     os.makedirs(ziel+'/logo',exist_ok=True);schreib=lambda f,t:open(os.path.join(ziel,f),'w',encoding='utf-8').write(t)
     schreib('index.html',h);schreib('manifest.webmanifest',r('manifest.webmanifest'))
     bilder=['logo/'+f for f in sorted(os.listdir(symbole)) if f.startswith('app-')]
     for f in bilder:
         if os.path.abspath(symbole)!=os.path.abspath(ziel+'/logo'):shutil.copy(os.path.join(symbole,os.path.basename(f)),os.path.join(ziel,f))
-    schreib('sw.js',r('sw.js').replace('%%VERSION%%',V).replace('%%NEU%%',json.dumps(NEU,ensure_ascii=False)).replace('%%TEILE%%',json.dumps(['manifest.webmanifest']+bilder)))
+    schreib('sw.js',r('sw.js').replace('%%VERSION%%',V).replace('%%STAND%%',stand).replace('%%NEU%%',json.dumps(NEU,ensure_ascii=False)).replace('%%TEILE%%',json.dumps(['manifest.webmanifest']+bilder)))
     schreib('.nojekyll','');print('Web-App',len(h.encode())//1024,'KB, Version',V)

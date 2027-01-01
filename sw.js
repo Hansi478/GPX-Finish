@@ -1,9 +1,9 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.17", NEU = "Dunkle Ansicht, Rückmeldungen in der Übersicht, „Route senden“ neu geordnet und mehr Karte auf kleinen Handys.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.17", STAND = "0bc2a37abfd3", NEU = "Dunkle Ansicht, Rückmeldungen in der Übersicht, „Route senden“ neu geordnet und mehr Karte auf kleinen Handys.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
-  const seite = await (await hole("./?v=" + V)).text();
-  if (!seite.includes('<meta name="version" content="' + V + '">')) throw Error("GitHub liefert noch die alte Fassung");
+  const seite = await (await hole("./?v=" + V + "-" + STAND)).text();
+  if (!seite.includes('<meta name="version" content="' + V + '">') || !seite.includes('<meta name="stand" content="' + STAND + '">')) throw Error("GitHub liefert noch die alte Fassung");
   await Promise.all(TEILE.map(async p => c.put(p, await hole(p))));
   await c.put("./", new Response(seite, { headers: { "content-type": "text/html; charset=utf-8" } }));
   await self.skipWaiting();
