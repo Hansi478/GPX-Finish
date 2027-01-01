@@ -1,5 +1,5 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.15", NEU = "QR-Code scannen: Auf der Startseite gibt es oben eine Kamera. Sie liest den QR-Code einer geteilten Tour oder zurückgegebener Änderungen und öffnet die Tour direkt in der App. Ein Bild mit dem Code geht auch. Ausgewertet wird es nur auf dem Gerät.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.16", NEU = "Standort teilen: Ein Tipp auf den Pfeil zeigt, wo du bist, und fragt bei geteilten Touren, ob die anderen es auch sehen sollen. Die Anleitung für OwnTracks ist genauer.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
   const seite = await (await hole("./?v=" + V)).text();
