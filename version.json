@@ -1,6 +1,6 @@
 {
-  "version": "0.1.13",
-  "neu": "Bei geteilten Touren steht jetzt, von wem sie kommen. „Wer fährt mit?“: Alle, die eine Tour haben, können mit Haken oder Kreuz zusagen oder absagen und sehen in einer Tabelle, wer dabei ist. Die Antwort lässt sich jederzeit ändern oder löschen. Name und Antwort liegen verschlüsselt beim Vermittler und werden 365 Tage nach der letzten Antwort gelöscht. Deinen Namen änderst du unter Optionen, Allgemein. Touren lassen sich jetzt auch ohne Dropbox als Link teilen, bis 350 km und fünf neue am Tag. Sie liegen dann verschlüsselt beim Vermittler und werden 365 Tage nach der letzten Änderung gelöscht.",
-  "stand": "eaf7360c0132c6f70a3abcca816b8b3479947bce",
-  "sha256": "X6bqIXB_K9knSLaQipGhcf9hUi6dakcNEVXr2IJrQSo"
+  "version": "0.1.14",
+  "neu": "Mitfahrer auf der Karte: Bei geteilten Touren kannst du deinen Standort senden. Alle, die diese Tour haben, sehen dich mit Namen und Uhrzeit auf der Karte und unterwegs, wie weit du vor oder hinter ihnen bist. Die App sendet einmal oder alle 5 Minuten, solange sie offen ist. Mit der kostenlosen App OwnTracks geht es auch mit gesperrtem Handy. „Wo seid ihr?“ fragt die anderen nach ihrem Standort. Gespeichert wird nur der letzte Punkt, verschlüsselt und höchstens 24 Stunden.",
+  "stand": "631938adc8f1d2d54da30a69d3b3e477b249b46a",
+  "sha256": "CPaUujfHDE9VmXS5WLNMyORFgtry1Ukex10jUcR8GQw"
 }
