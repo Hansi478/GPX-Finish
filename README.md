@@ -21,6 +21,8 @@ Teilen geht auch ohne Dropbox: Dann liegt die Tour verschlüsselt bei Cloudflare
 
 Bei geteilten Touren kann jeder seinen Standort senden: einmal, alle 5 Minuten, solange die App offen ist, oder mit der kostenlosen App OwnTracks auch bei gesperrtem Handy. Bei Cloudflare liegt je Person nur der letzte Punkt, verschlüsselt und höchstens 24 Stunden.
 
+Auf der Startseite liest eine Kamera den QR-Code einer geteilten Tour und öffnet sie direkt in der App. Ausgewertet wird das Bild nur auf dem Gerät.
+
 **[Handbuch als PDF](Handbuch.pdf)** mit allen Funktionen und Bildern. In der App steht es unter Optionen, Allgemein.
 
 ## Auf dem iPhone mit Scriptable installieren
@@ -77,6 +79,7 @@ Danach aktualisiert sich die App selbst: Sie prüft bei jedem Start, ob hier ein
 | `quelle/web.js`, `quelle/sw.js`, `quelle/manifest.webmanifest` | Web-App: Speicher, COROS-Anmeldung, Offline-Start, Updates |
 | `quelle/bote/vermittler.js`, `quelle/bote.txt` | Cloudflare Worker, der verschlüsselte Benachrichtigungen an Apple, Google, Microsoft und Mozilla weitergibt, und seine Adresse |
 | `quelle/sha.js`, `quelle/mvt.min.js` | Prüfsummen und Lesen der Kartenkacheln |
+| `quelle/qr.min.js` | QR-Codes lesen, nur in der Web-App |
 
 Neu bauen:
 
@@ -105,4 +108,5 @@ Im Projekt stehen keine. Der Zugangsschlüssel für COROS liegt nur auf deinem G
 - Umwege als Rückfall und Höhen: BRouter
 - Wetter: Deutscher Wetterdienst über Bright Sky
 - `mvt.min.js`: pbf und vector-tile, Copyright Mapbox, BSD-3-Clause, siehe `quelle/lizenzen`
+- `qr.min.js`: jsQR 1.4.0 von Cosmo Wolfe, Apache-2.0, verkleinert, sonst unverändert, siehe `quelle/lizenzen`
 - Schrift Sofia Sans: SIL Open Font License, siehe `quelle/schrift/LICENSE`

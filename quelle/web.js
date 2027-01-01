@@ -864,6 +864,7 @@ post.push = (...L) => {
     else if (o.art === "dropbox") dropbox(o);
     else if (o.art === "teil" && o.tu !== "weg") teil(o);
     else if (o.art === "linkhier") linkOffen(linkh);
+    else if (o.art === "scan") { let f = 0; geteilteTour(o.h).catch(e => { f = 1; meldeAblage(e); }).finally(() => { if (!f) window.ablage({}); }); }
     else if (o.art === "melden") melden(o).catch(() => {});
     else if (o.art === "frisch") frisch(o);
     else if (o.art === "antwort") { if (/^ort/.test(o.tu)) ortKette = ortKette.then(() => antwort(o)); else antwort(o); }
@@ -877,7 +878,7 @@ post.push = (...L) => {
 // ---------------------------------------------------------------- Android: Die Zurück-Geste schließt erst die offene Seite und verlässt die App erst von der Startseite aus
 if (/Android/.test(navigator.userAgent)) {
   const da = i => !$(i).hidden, tipp = q => { const b = document.querySelector(q); if (b) b.click(); return !!b; };
-  const zurueck = () => da("frage") ? tipp("#frage .knopf:last-child") : !$("wmenu").hidden ? tipp("#wetter") : da("recht") ? tipp("#recht [data-tu=rechtzu]") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("verlauf") ? tipp("#verlauf [data-tu=verlaufzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
+  const zurueck = () => da("scan") ? tipp("#scan [data-tu=scanzu]") : da("frage") ? tipp("#frage .knopf:last-child") : !$("wmenu").hidden ? tipp("#wetter") : da("recht") ? tipp("#recht [data-tu=rechtzu]") : da("optionen") ? tipp("#optionen [data-tu=optzu]") : da("verlauf") ? tipp("#verlauf [data-tu=verlaufzu]") : da("zeiten") ? tipp("#zeiten [data-tu=zeitzu]") : da("start") ? tipp("#start [data-tu=karte]") : da("liste") && !document.documentElement.classList.contains("weit") ? tipp("#liste [data-tu=karte]") : tipp("#blatt [data-tu=zu]") || tipp("#blatt [data-tu=start]");
   addEventListener("click", () => { if (!history.state || !history.state.app) history.pushState({ app: 1 }, ""); });
   addEventListener("popstate", () => { if (zurueck()) history.pushState({ app: 1 }, ""); });
 }
