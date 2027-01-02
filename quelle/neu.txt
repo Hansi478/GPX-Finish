@@ -1,1 +1,1 @@
-Checkpoints haben jetzt Zeichen und Infos. Was es dort nicht gibt, streichst du durch. Unterwegs siehst du den Untergrund, wählst dein Rad und öffnest „Details“.
+Die Fahrzeiten zeigen jetzt auch Zeichen, Infos und was an einem Checkpoint fehlt.

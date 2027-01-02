@@ -1,5 +1,5 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.20", STAND = "bee0d2dd6619", NEU = "Checkpoints haben jetzt Zeichen und Infos. Was es dort nicht gibt, streichst du durch. Unterwegs siehst du den Untergrund, wählst dein Rad und öffnest „Details“.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.21", STAND = "709642df4bac", NEU = "Die Fahrzeiten zeigen jetzt auch Zeichen, Infos und was an einem Checkpoint fehlt.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
   const seite = await (await hole("./?v=" + V + "-" + STAND)).text();

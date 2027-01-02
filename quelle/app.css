@@ -287,3 +287,5 @@ div.bstr{display:flex;align-items:center;min-height:38px;font-size:16px}div.bstr
 .cinfo.nw>svg{flex:none;width:28px;height:28px}.cinfo.nw>span{flex:1;min-width:0}.cpt>.marke:not(.mz){background:#fff}.cpt>.marke.mw{background:#d6d2ca;color:#1a1108}.cpt .mz>.zb{border-radius:50%;background:#fff;box-shadow:0 0 0 2px #fff}
 #blatt.cpb::after{display:none}
 @media (max-height:700px){.inff textarea{height:54px}.gibt i{height:40px}.cpt{margin-bottom:6px}}
+.marke.mw{display:grid;place-items:center;color:#1a1108}.marke.mw>span{position:relative;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.marke.mw,.marke.mz{place-content:center}
