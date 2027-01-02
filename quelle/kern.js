@@ -45,7 +45,7 @@ function place(p,wpts){
     if(!hit){if(best.off<=1000)hit=best;else{far.push(w.name||'ohne Namen');continue}}
     if(hit.d<300)continue;
     if(len-hit.d<300){finish=rein(w.name)||finish;continue}
-    cps.push({name:rein(w.name),roh:w.name,d:hit.d,lat:w.lat,lon:w.lon,sym:w.sym});last=hit.d;
+    cps.push({name:rein(w.name),roh:w.name,d:hit.d,lat:w.lat,lon:w.lon,sym:w.sym,...(w.inf?{inf:w.inf}:{})});last=hit.d;
   }
   return{cps:tidy(cps),finish,far};
 }
@@ -53,7 +53,7 @@ function tidy(cps,gap=200){
   const out=[];
   for(const c of [...cps].sort((a,b)=>a.d-b.d)){
     const l=out[out.length-1];
-    if(l&&c.d-l.d<gap){for(const f of['name','roh'])if(c[f]&&!(l[f]||'').split(' / ').includes(c[f]))l[f]=l[f]?l[f]+' / '+c[f]:c[f]}
+    if(l&&c.d-l.d<gap){for(const f of['name','roh'])if(c[f]&&!(l[f]||'').split(' / ').includes(c[f]))l[f]=l[f]?l[f]+' / '+c[f]:c[f];if(c.inf&&c.inf!==l.inf)l.inf=(l.inf?l.inf+'\n':'')+c.inf;if(c.g)l.g={...c.g,...l.g}}
     else out.push({...c});
   }
   return out;
@@ -64,6 +64,7 @@ function legs(p,cps,finish){
   return[...cps.map((c,i)=>({name:c.name||`Cp${i+1}`,e:c.d})),{name:finish||'Ziel',e:total(p)}].map(c=>{const l={name:c.name,s,e:c.e,n:c.e-s};s=c.e;return l});
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const infText=(t,n)=>{t=String(t||'').replace(/<br\s*\/?>|<\/p>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();return t===n?'':t.slice(0,500)};
 function parse(text){
   const x=new DOMParser().parseFromString(text,'application/xml');
   if(x.getElementsByTagName('parsererror').length||x.documentElement.localName!=='gpx')throw Error('Das ist keine GPX-Datei. Exportiere deine Route als GPX und wähle sie noch einmal.');
@@ -73,7 +74,7 @@ function parse(text){
   const p=measure(raw);
   if(p.length<2)throw Error('In dieser Datei steckt keine Strecke. Nimm den GPX-Export der Route, nicht nur den der Wegpunkte.');
   if(total(p)<1000)throw Error('Die Strecke ist kürzer als 1 km. Für Abschnitte ist das zu wenig.');
-  const w=all('wpt').map(e=>({...pt(e),name:kid(e,'name')||kid(e,'desc')||kid(e,'sym'),sym:kid(e,'sym')})).filter(w=>Number.isFinite(w.lat)&&Number.isFinite(w.lon));
+  const w=all('wpt').map(e=>({...pt(e),name:kid(e,'name')||kid(e,'desc')||kid(e,'sym'),sym:kid(e,'sym'),inf:kid(e,'name')?infText(kid(e,'desc'),kid(e,'name')):''})).filter(w=>Number.isFinite(w.lat)&&Number.isFinite(w.lon));
   const wp=w.filter(w=>!CUE.test(w.name));
   return{name:kid(all('trk')[0],'name')||kid(all('rte')[0],'name')||kid(all('metadata')[0],'name'),points:p,src:text,type:kid(all('trk')[0],'type'),cues:w.length-wp.length,...place(p,wp)};
 }
@@ -105,13 +106,28 @@ const KLEIN=/(?:^|\s+)(?:der|die|das|des|dem|den|am|an|im|in|bei|beim|zur|zum|zu
 const kurzName=(n,z=24)=>{if(n.length<=z)return n;const g=n.slice(0,z),w=/\s/.test(n[z])?g:g.replace(/\s+\S*$/,''),o=ohneRest(w.trim());return(o.length>3?o:g).trim()};
 // Name auf dem DURA: Cp1+20Km Name, die Zahl ist die Strecke von dort bis zum Ziel (bis 0.1.2: Cp1 +20Km Name)
 // Ohne Kilometer steht nur der Name da
-const label=(p,c,i,km=true)=>kuerze(km?`Cp${i+1}+${Math.round((total(p)-c.d)/1000)}Km${c.name?' '+c.name:''}`:c.name||`Cp${i+1}`);
+const label=(p,c,i,km=true)=>{const t=n=>km?`Cp${i+1}+${Math.round((total(p)-c.d)/1000)}Km${n?' '+n:''}`:n||`Cp${i+1}`,n=durName(c);return kuerze(fehlt(c)&&art(c)&&breit(t(n))>PLATZ?t(n.replace(/^keine? /,'k. ')):t(n))};
+// ---- Was ein Checkpoint ist. k: gewähltes Zeichen, sonst aus dem Namen. g: 1 da, 0 fehlt (z: der ganze Ort). inf: Text dazu
+const WARTS=[['c',/camping|zeltplatz|campsite/],['s',/shelter|schutzhütte|schutzhuette/],['h',/übernacht|hotel|pension(?!är)|hostel|herberge|schlafplatz|schlafen/],['t',/(?<!\p{L})wc(?!\p{L})|toilette/],['w',/(?<!\p{L})(trink)?wasser(stelle|hahn|spender)?(?!\p{L})|nachfüll|brunnen(?!\p{L})/],['b',/bäcker|backhaus|backshop/],['r',/fahrradladen|radladen|fahrradwerkstatt|bike ?shop/],['a',/apotheke/],['k',/tankstelle|tank ?treff|tankhof|autohof|tanken(?!\p{L})|(?<!\p{L})(tanke|aral|shell|esso|jet|total|star)(?!\p{L})/],['l',/(?<!\p{L})(rewe|edeka|aldi|lide?l|e-center|netto|penny|kaufland|nahkauf|supermarkt|hofladen|dorfladen|kiosk|laden)(?!\p{L}{3})/],['e',/café|(?<!\p{L})(cafe|imbiss|bistro|pizzeria|eisdiele|verpflegung|gasthof|gasthaus)(?!\p{L}{3})|restaurant/],['d',/(?<!\p{L})(bahnhof|hbf)(?!\p{L})/]].map(([a,m])=>[a,new RegExp(m.source,'iu')]),ARTM=new Map();
+const ausNamen=n=>{if(!n)return'';if(ARTM.has(n))return ARTM.get(n);let b='',v=1e9;if(!/check\s?poi/i.test(n))for(const[a,m]of WARTS){const i=n.search(m);if(i>=0&&i<v){v=i;b=a}}if(ARTM.size>3000)ARTM.clear();ARTM.set(n,b);return b};
+const art=c=>c.k??ausNamen(c.name);
+const fehlt=c=>{const a=art(c);return c.g?.z===0||!!a&&(c.g?.[a]===0||c.g?.[a]!==1&&/^kein(e|en)?\s/i.test(c.name||''))};
+const hat=(c,a)=>c.g?.z!==0&&(c.g?.[a]!=null?c.g[a]===1:!fehlt(c)&&(art(c)===a||a==='e'&&art(c)==='b'));
+const KEIN={w:'kein Wasser',t:'kein WC',e:'kein Essen',b:'kein Bäcker',l:'kein Laden',h:'kein Hotel',k:'keine Tanke',s:'kein Shelter',c:'kein Camping',r:'kein Radladen',a:'keine Apotheke',d:'kein Bahnhof',v:'kein Rastplatz',m:'keine Haltestelle'};
+const kein=c=>KEIN[art(c)]||'nicht nutzbar';
+// „Toiletten: NICHT vorhanden“ ist eindeutig, „Eigentlich NICHT vorhanden“ oder „eventuell“ nicht
+const SAGT=[['t','toiletten?|wc'],['w','(?:trink)?wasser'],['e','verpflegung|essen'],['l','laden|supermarkt'],['h','übernachtung|schlafplatz']].map(([a,w])=>[a,new RegExp(`(?<!\\p{L})(kein(?:e|en)?\\s+)?(?:${w})(?!\\p{L})\\s*(:?)\\s*([^\\n.;,]{0,40})`,'iu')]);
+function ausText(t){const g={};for(const[a,m]of SAGT){const x=String(t||'').match(m);if(!x||/eigentlich|eventuell|evtl|vielleicht|ggf/i.test(x[3])||/(eigentlich|eventuell|evtl\.?|vielleicht|ggf\.?)\s*$/i.test(t.slice(0,x.index)))continue;if(x[1]&&!x[2]||/^(leider\s+)?(nicht|kein(e|en)?|nein)(?!\p{L})/iu.test(x[3]))g[a]=0;else if(x[2]&&/^(ja|vorhanden|gibt es)(?!\p{L})/iu.test(x[3]))g[a]=1}return g}
+// Name für die kurze Zeile auf dem DURA
+const DK=[[/Übernachtung(?!\p{L})/giu,'Nacht'],[/Check\s?poi(?:n?t|n)(?!\p{L})/giu,'Check'],[/Tankstelle(?!\p{L})/giu,'Tanke'],[/Bäckerei(?!\p{L})/giu,'Bäcker'],[/Toiletten?(?!\p{L})/giu,'WC']];
+const dur=n=>{n=String(n||'');for(const[a,b]of DK)n=n.replace(a,b);return n};
+const durName=c=>fehlt(c)?art(c)?kein(c):'zu: '+dur(c.name||''):dur(c.name);
 // Kopie der GPX-Datei: Wegpunkte und Routenname neu, alles andere bleibt Zeichen für Zeichen.
 // km: Kilometer im Namen. neu: Strecke wurde durch Umwege geändert und wird neu geschrieben. typ: fehlender Radtyp
 function edit(src,p,cps,title,{km=true,neu=false,typ=''}={}){
   const q=(src.match(/<([\w-]+:)?gpx[\s>]/)||[])[1]||'',t=n=>q+n;
   let s=src.replace(new RegExp(`[ \\t]*<${t('wpt')}\\b[^>]*?(/>|>[\\s\\S]*?</${t('wpt')}>)\\r?\\n?`,'g'),'');
-  const w=cps.map((c,i)=>{const a=c.lat!=null&&hav(c,at(p,c.d))<150?c:at(p,c.d);return`  <${t('wpt')} lat="${a.lat.toFixed(6)}" lon="${a.lon.toFixed(6)}">\n    <${t('name')}>${esc(label(p,c,i,km))}</${t('name')}>\n    <${t('sym')}>${esc(c.sym||'Flag, Blue')}</${t('sym')}>\n  </${t('wpt')}>\n`}).join('');
+  const w=cps.map((c,i)=>{const a=c.lat!=null&&hav(c,at(p,c.d))<150?c:at(p,c.d);return`  <${t('wpt')} lat="${a.lat.toFixed(6)}" lon="${a.lon.toFixed(6)}">\n    <${t('name')}>${esc(label(p,c,i,km))}</${t('name')}>\n${c.inf?`    <${t('desc')}>${esc(c.inf)}</${t('desc')}>\n`:''}    <${t('sym')}>${esc(c.sym||'Flag, Blue')}</${t('sym')}>\n  </${t('wpt')}>\n`}).join('');
   const linie=p.map(o=>`      <${t('trkpt')} lat="${o.lat}" lon="${o.lon}">${Number.isFinite(o.ele)?`<${t('ele')}>${o.ele}</${t('ele')}>`:''}</${t('trkpt')}>`).join('\n');
   if(!new RegExp(`<${t('trkpt')}\\b`).test(s)){
     const e=s.search(new RegExp(`[ \\t]*<${t('rte')}\\b`));
@@ -182,5 +198,5 @@ function ausNetz(p,e,z,m,w,immer){
   if(e.an!=null)return{an:e.an,rest:e.rest};const H=e.hin,r=umweg(p,[...H].reverse().concat(H.slice(1)),H[0],m,w,true);if(!r)return null;if(!r.hin)return{...r,rest:e.rest};
   delete r.durch;r.rest=e.rest;if(e.durch){const d=umweg(p,[...e.durch[0]].reverse().concat(e.durch[1].slice(1)),H[0],m,w,true,immer)?.durch;if(d&&(immer||d.mehr<r.hin.mehr-50))r.durch=d}return r;
 }
-return{measure,total,at,passes,place,tidy,legs,parse,esc,safe,rein,short,kurzName,label,breit,kuerze,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
+return{art,fehlt,hat,kein,ausText,dur,infText,measure,total,at,passes,place,tidy,legs,parse,esc,safe,rein,short,kurzName,label,breit,kuerze,edit,hav,nahe,umweg,ausNetz,einbau,ausbau,aus};
 })();
