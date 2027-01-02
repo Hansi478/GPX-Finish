@@ -1,1 +1,1 @@
-Optionen in Gruppen, Standort-Menü am Pfeil mit Dauer bis 24 Stunden, und die Karte kommt beim Ziehen mit.
+Vorschläge gehen mit einem Tipp an den Absender, ohne Link. Neu sind Gruppen in „Wer fährt mit?“, Standorte bleiben 48 Stunden, und die Windstärke steht von Anfang an am Windpfeil.

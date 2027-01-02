@@ -1,5 +1,5 @@
 // Lädt die Web-App ohne Internet und holt neue Fassungen. Eine neue Fassung wird erst übernommen, wenn sie vollständig da ist
-const V = "0.1.18", STAND = "402315258222", NEU = "Optionen in Gruppen, Standort-Menü am Pfeil mit Dauer bis 24 Stunden, und die Karte kommt beim Ziehen mit.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
+const V = "0.1.19", STAND = "46750bff9b8c", NEU = "Vorschläge gehen mit einem Tipp an den Absender, ohne Link. Neu sind Gruppen in „Wer fährt mit?“, Standorte bleiben 48 Stunden, und die Windstärke steht von Anfang an am Windpfeil.", FACH = "gpx-finish-" + V, TEILE = ["manifest.webmanifest", "logo/app-180.png", "logo/app-192.png", "logo/app-512.png", "logo/app-melde-96.png", "logo/app-rund-512.png"], GRUND = new URL("./", self.location).href;
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(FACH), hole = async p => { const r = await fetch(p, { cache: "reload" }); if (!r.ok) throw Error(p + " " + r.status); return r; };
   const seite = await (await hole("./?v=" + V + "-" + STAND)).text();

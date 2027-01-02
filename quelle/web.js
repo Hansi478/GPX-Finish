@@ -507,8 +507,10 @@ async function rueckLink(t) {
   if (!sid) throw Error("Diese Änderungen gehören zu einer Tour, die hier nicht geteilt wurde. Kopiere den Link, öffne GPX-Finish so wie beim Teilen und tippe auf „Zwischenablage“.");
   await oeffneEigene(sid);
 }
+// Vorschläge in der Dropbox eines anderen sind verschlüsselt, ältere noch nicht
+const vorText = async p => { const t = await holeGeteiltes(p.ort); if (!p.pid || !p.wf) return t; let j; try { j = JSON.parse(t); } catch (e) { return t; } return j && typeof j.x === "string" ? JSON.stringify(await vorAuf(p.wf, "d" + p.sid, j.x)) : t; };
 async function teil(o) {
-  if (o.tu === "pruefe") { for (const p of o.L) try { window.teilNeu({ sid: p.sid, pid: p.pid, text: await holeGeteiltes(p.ort) }); } catch (e) {} return; }
+  if (o.tu === "pruefe") { for (const p of o.L) try { window.teilNeu({ sid: p.sid, pid: p.pid, text: await vorText(p) }); } catch (e) {} return; }
   if (o.tu === "datei") return mitDatei(o.text, o.name).catch(e => $("start").hidden ? window.dbxLink({ fehler: e.message }) : meldeAblage(e));
   try {
     await kette;
@@ -576,15 +578,7 @@ async function dbTu(o) {
       await dbFrage("files/upload", { path: o.pfad, mode: "overwrite", mute: true }, { inhalt: o.gpx });
       window.teilAktuell(o.sid, o.sig, o.rev, o.cps);
     } else if (o.tu === "zurueck") {
-      const pfad = o.pfad || "/Zurueck/" + o.sid + (o.kanal ? "" : "-" + o.pid) + ".json"; // je Gerät eine eigene Datei, bis 0.1.3 eine gemeinsame
-      await dbFrage("files/upload", { path: pfad, mode: "overwrite", mute: true }, { inhalt: JSON.stringify(o.paket) });
-      let kanal = o.kanal;
-      if (!kanal) {
-        let u;
-        try { u = (await dbFrage("sharing/create_shared_link_with_settings", { path: pfad, settings: { audience: "public", access: "viewer", allow_download: true } })).url; }
-        catch (e) { if (!/shared_link_already_exists/.test(e.was || "")) throw e; u = ((await dbFrage("sharing/list_shared_links", { path: pfad, direct_only: true })).links[0] || {}).url; }
-        kanal = tourLink(u).split("#tour=")[1];
-      }
+      const { kanal, pfad } = await dbVorschlag(o, JSON.stringify(o.paket));
       window.teilZurueck({ sid: o.sid, kanal, pfad, hand: o.hand });
     } else if (o.tu === "geteilt") await dbGeteilt();
   } catch (e) {
@@ -687,13 +681,13 @@ async function antwort(o) {
   };
   try {
     if (o.tu === "raus") {
-      if (o.os) await ruf({ a: "ende", o: o.os }); else { const t = await wfKurz("t" + o.wf); await ruf({ a: "loesch", t, w: o.ws }); await ruf({ a: "ortweg", t, s: await ortSo(o.ws), e: o.e > 1 ? o.e : 0 }); }
+      if (o.os) await ruf({ a: "ende", o: o.os }); else { const t = await wfKurz("t" + o.wf); await ruf({ a: "vweg", t, w: o.ws }).catch(e => { if (e.code !== 400 && e.code !== 503) throw e; }); await ruf({ a: "loesch", t, w: o.ws }); await ruf({ a: "ortweg", t, s: await ortSo(o.ws), e: o.e > 1 ? o.e : 0 }); }
       return window.antwortDa({ tu: "raus", k: o.k });
     }
     if (o.tu === "lies") {
       const M = await Promise.all(o.T.map(async x => ({ ...x, t: await wfKurz("t" + x.wf), k: await key(x.wf) }))), { L, O, h } = await ruf({ a: "lies", T: [...new Set(M.map(x => x.t))] }), aus = {}, orte = {};
       for (const x of M) {
-        const ich = x.ws ? await wfKurz("p" + x.t + x.ws) : "", mq = x.ws ? await wfKurz("q" + x.t + await ortSo(x.ws)) : "", R = aus[x.sid] = [], P = orte[x.sid] = [];
+        const ich = x.ws ? await wfKurz("p" + x.t + x.ws) : "", mq = x.ws ? await wfKurz("q" + x.t + await ortSo(x.ws)) : "", R = aus[x.sid] = [], P = orte[x.sid] = []; R.zahl = ((L || {})[x.t] || []).length;
         for (const { p, d } of (L || {})[x.t] || []) try { const j = await auf(x.k, x.t + p, d); R.push({ n: j.n, a: j.a, z: j.z, o: j.o, q: j.q, m: j.m, ich: p === ich }); } catch (e) {} // nicht mit dem Schlüssel dieser Tour geschrieben
         for (const { q, d } of (O || {})[x.t] || []) try { P.push({ ...await punkt(x, q, d), q, ich: q === mq }); } catch (e) {} // dito
       }
@@ -710,6 +704,41 @@ async function antwort(o) {
     let r; try { r = await setz(was); } catch (e) { if (e.code !== 400) throw e; const { n, a, z, o: von } = was; r = await setz({ n, a, z, ...(von ? { o: von } : {}) }); }
     window.antwortDa({ tu: "setz", sid: o.sid, z: o.was.z, adr: o.adr, voll: !!r.voll, weg: !!r.weg });
   } catch (e) { window.antwortDa({ tu: o.tu, sid: o.sid, k: o.k, fehler: String(e.message || e), aus: !!e.aus }); }
+}
+// ---- Vorschläge: mit verbundener Dropbox liegen sie dort, und zum Vermittler geht nur einmal der Verweis. Sonst liegt der Vorschlag selbst beim Vermittler. Beides ist verschlüsselt
+const vorKey = async wf => crypto.subtle.importKey("raw", await wfHash("vo" + wf), "AES-GCM", false, ["encrypt", "decrypt"]);
+const vorZu = async (wf, dazu, j) => { const iv = crypto.getRandomValues(new Uint8Array(12)), b = tenc(JSON.stringify(j)), z = await gepackt(b); return zu64url(klebe(iv, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: tenc(dazu) }, await vorKey(wf), z)))); };
+const vorAuf = async (wf, dazu, d) => { const b = aus64url(d); return packAus(zu64url(new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: tenc(dazu) }, await vorKey(wf), b.slice(12))))); };
+async function vorschlag(o) {
+  if (o.tu === "lies") {
+    try {
+      const { V } = await vermittler({ a: "vlies", O: o.T.map(x => ({ o: x.os, ab: x.ab })) }), R = [];
+      for (let i = 0; i < o.T.length; i++) { const x = o.T[i], t = await wfKurz("t" + x.wf); for (const { p, d, z } of V[i] || []) { let j = null; try { j = await vorAuf(x.wf, t + p, d); } catch (e) {} R.push({ sid: x.sid, p, z, j }); } } // j null: nicht mit dem Schlüssel dieser Tour geschrieben
+      if (R.length) window.vorschlaege(R);
+    } catch (e) {} // beim nächsten Nachsehen wieder
+    return;
+  }
+  if (o.tu === "weg") { vermittler({ a: "vweg", o: o.os, p: o.p, z: o.z }).catch(() => {}); return; }
+  let kanal = o.kanal, pfad = o.pfad, dbx = false;
+  if (o.dropbox && dbk) try { ({ kanal, pfad } = await dbVorschlag(o, JSON.stringify({ v: 1, x: await vorZu(o.wf, "d" + o.sid, o.paket) }))); dbx = true; } catch (e) { kanal = o.kanal; dbStand({}); } // dann geht er ganz über den Vermittler
+  const fertig = z => window.vorschlagDa({ sid: o.sid, t: o.paket.t, kanal, pfad, ...z });
+  if (dbx && o.bekannt) return fertig({});
+  try {
+    const t = await wfKurz("t" + o.wf), p = await wfKurz("p" + t + o.ws), d = await vorZu(o.wf, t + p, dbx ? { ...o.paket, ops: [], kanal } : o.paket), r = d.length > 3e5 ? { gross: 1 } : await vermittler({ a: "vsetz", t, w: o.ws, d }, 60);
+    fertig(r.gut ? {} : { fehler: r.weg ? "weg" : r.gross ? "gross" : "voll" });
+  } catch (e) { fertig({ fehler: e.netz && navigator.onLine === false ? "netz" : "aus" }); }
+}
+async function dbVorschlag(o, inhalt) {
+  const pfad = o.pfad || "/Zurueck/" + o.sid + (o.kanal ? "" : "-" + o.pid) + ".json"; // je Gerät eine eigene Datei, bis 0.1.3 eine gemeinsame
+  await dbFrage("files/upload", { path: pfad, mode: "overwrite", mute: true }, { inhalt });
+  let kanal = o.kanal;
+  if (!kanal) {
+    let u;
+    try { u = (await dbFrage("sharing/create_shared_link_with_settings", { path: pfad, settings: { audience: "public", access: "viewer", allow_download: true } })).url; }
+    catch (e) { if (!/shared_link_already_exists/.test(e.was || "")) throw e; u = ((await dbFrage("sharing/list_shared_links", { path: pfad, direct_only: true })).links[0] || {}).url; }
+    kanal = tourLink(u).split("#tour=")[1];
+  }
+  return { kanal, pfad };
 }
 // Das Paket mit den Änderungen fährt gepackt mit, wenn es in die 4 KB einer Meldung passt. Sonst holt es der Empfänger über den Link
 async function baue(an, was) {
@@ -845,7 +874,7 @@ async function erledige(o) {
 }
 // Alles auf einmal nachsehen, still: Was nicht klappt, bleibt einfach, wie es ist
 async function frisch(o) {
-  const J = [holeEingang(), teil({ tu: "pruefe", L: o.L })];
+  const J = [holeEingang(), teil({ tu: "pruefe", L: o.L }), o.T && o.T.length ? vorschlag({ tu: "lies", T: o.T }) : 0];
   if (dbk) J.push(dropbox({ tu: "abgleich" }));
   if (dienst) J.push(dienst.update());
   if (o.coros && konto) J.push(corosKette = corosKette.then(async () => { const l = await liste(); window.coros({ neu: true, routen: l.routen, weiter: l.weiter }); }).catch(() => {}));
@@ -867,6 +896,7 @@ post.push = (...L) => {
     else if (o.art === "teil" && o.tu !== "weg") teil(o);
     else if (o.art === "linkhier") linkOffen(linkh);
     else if (o.art === "scan") { let f = 0; geteilteTour(o.h).catch(e => { f = 1; meldeAblage(e); }).finally(() => { if (!f) window.ablage({}); }); }
+    else if (o.art === "vorschlag") { if (o.tu === "setz") dbKette = dbKette.then(() => vorschlag(o)); else vorschlag(o); }
     else if (o.art === "melden") melden(o).catch(() => {});
     else if (o.art === "frisch") frisch(o);
     else if (o.art === "antwort") { if (/^ort/.test(o.tu)) ortKette = ortKette.then(() => antwort(o)); else antwort(o); }
